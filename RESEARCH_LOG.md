@@ -9,6 +9,44 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-11-28 - Poster updated to the current paper with the taxi application (Claude)
+
+Author, 2026-11-28: clone the poster's Overleaf project "somewhere in a good spot";
+then "this is an old poster. it needs to be updated to the current status and use taxi".
+
+- **Where:** `../poster/`, an Overleaf Git clone of
+  `https://git.overleaf.com/69bc9f97bd54009956d564ed`, beside `../manuscript/` and
+  `../grant/`. Before this update it held the 2025 GPA-probation poster (one commit,
+  620b8c3, 2026-03-20), which stays in its history.
+- **Done** (poster 0d4bdcf): `poster.tex` rewritten from the paper of record
+  (`differing_slopes.tex`, manuscript master 6eafcda): the question with the taxi
+  example; why it is hard; the score split Q = T + eta; model and three assumptions;
+  the supported target; identification, the break-even form U'_eps = -p_eps tau_eps and
+  the root-n limit of the rotated average; the four-role estimator; the simulation
+  checks; the taxi application and its range; limits. Every number was copied from
+  the paper or `differing_slopes_supplement.tex` (tab:taxi-robust), and the taxi
+  headline was rechecked against `experiments/runs/taxi_section6/summary.json`
+  ($12.87, [$12.56, $13.18], 0.65 cents, 999 draws all below $15).
+- **Figures:** `scripts/poster_figures.py` in the poster repository draws
+  `figures/idea.pdf`, a new schematic of the identifying idea (simulated units), and
+  `figures/taxi.pdf`, the paper's taxi figure redrawn at poster size from the same
+  run file. Rerun it if the taxi run changes.
+- **Build:** LuaLaTeX, Gemini theme, 120 x 90 cm, font scale 1.15 (was 1.6); one
+  page, no overfull boxes. TinyTeX gained beamerposter, changepage, anyfontsize,
+  type1cm, ragged2e, lato and raleway from the TeX Live 2024 archive (author approved
+  the install).
+- **811 guidance used** (lecture "Abstract, Intro", slides 10-11; "Numerical results",
+  slides 7-10): a poster is an advertisement, more general, fewer details, "focus on
+  one idea, less of everything"; leave out unfinished work rather than describe it
+  vaguely; self-contained captions; color with line styles or symbols as a backup.
+- **Scope file drift (for the author):** `PROJECT_SCOPE.md` gives the range across
+  the rows where the effect varies with distance as $11.76 to $13.15. The paper's
+  §6.3 says $11.76 to $13.30, which matches tab:taxi-robust (the row "Effect also
+  linear in log distance" is $13.30). The poster uses the paper's range. The scope
+  file was last reviewed 2026-11-16.
+- **Open:** venue, size and deadline unknown, so the size was kept at 120 x 90 cm.
+  The old GPA figures and images are still in the poster repository, unused.
+
 ## 2026-11-23 - Target journal JRSS-B for now; paper reformatted and the supplement split off (Claude)
 
 Author decision (2026-11-23): "I want to change the format to JSRRB" (read as JRSS-B,
