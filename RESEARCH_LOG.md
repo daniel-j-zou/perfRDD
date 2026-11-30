@@ -9,6 +9,48 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-11-30 - Bootstrap validity proved for the estimator of Section 3; Appendix 8 added after an independent review (Claude)
+
+Follow-up to the reviewer report of 2026-11-23 (entry of 2026-11-29). Author: "We are not
+relaxing the independence. Do we really need to prove bootstrap works? How about you send
+out an agent to attempt the proof"; then "Yes, run the proof review"; "Add it to the
+appendix". $X\perp\eta$ stays (consistent with the scope file).
+
+- **Result** (Fable agent; manuscript efc5e8e, supplement Appendix 8, Theorem H1): given
+  the data, $\sqrt n(\hat\phi^{\mathrm b}_{\epsilon,\mathrm{avg}}-\hat\phi_{\epsilon,\mathrm{avg}})$
+  has the limit $N(0,\sigma^2/H^2)$ of Theorem 1, under (A1)-(A7) and implementation
+  conditions only (same tuning and spline sizes, near-maximizers, measurability). The
+  percentile interval is asymptotically exact; the normal interval with the bootstrap
+  standard deviation is only shown conservative, exact under uniform integrability (N4).
+  Key points: given the data, a re-split resample is four independent samples from
+  $P_n$, so re-splitting does not break (A7); the difficulty is reuse (52.8% of
+  evaluation-fold draws repeat an observation in a training fold), handled by entropy
+  bounds that hold because $K,L\ll n^{1/4}$. Not covered: the capped window and
+  restricted effect block of Appendix 5 (the taxi estimator) and day resampling.
+- **Review** (three independent agents, two Fable on the logic, one Sonnet on
+  cross-references and notation; plus a resampling simulation): no blocking finding.
+  Rates rechecked against (A5); the three weakest steps (uniform VC index, part (d) of the
+  partially linear fit at $K\ll n^{1/4}$, bounded variation of the projected density
+  representer) hold. Simulation (`scratchpad`, 20 draws at n = 4,000 to 633,616):
+  overlap share 0.527-0.528 against $1-e^{-3/4}=0.528$; largest multiplicity 3.6-5.4;
+  mean $m^2$ 0.31 within the bound 0.5.
+- **Minor fixes, awaiting the author:** hypotheses missing from lemma statements
+  (Step 0 event and (N3) in the density, density-block and partially linear lemmas;
+  $\sqrt n\|\delta^{\mathrm b}\|=O_p(1)$ in the quantile lemma; $X\perp\eta$, bounded
+  $f_\eta$ and a compact interval $N$ in the entropy lemma; conditioning on
+  $\mathcal C$ in place of independence in the partially linear lemma); data-driven
+  spline sizes (prove for each pair in the finite grid, take the maximum); the uniform VC
+  index argument; the quasi-interpolant with $L_1$-bounded dual functionals and the $L_1$
+  inverse inequality; a radius $2d_n$ and an upper density bound in the ties step; the
+  window inside $\mathcal J'$ in the consistency step; (N2) for the pooled criterion;
+  $\sigma^2>0$ in the corollary; the approximant term $CK^{-3}$; symbol clashes
+  ($\vartheta$, $\bar H$, $\sigma_n$, $c$, $\alpha$, $Z$, $J_i$, $m_{R,i}$); and cosmetic
+  points (a wrong label for the entropy lemma, "Step 3c", wording).
+- **Unchecked:** theorem and lemma numbers of external sources (van der Vaart and Wellner
+  1996; Bickel and Freedman 1981; Cheng and Huang 2010; van der Vaart 1998; de Boor 2001;
+  Shadrin 2001), which are not in `../manuscript/Papers/`; judged only from memory. The
+  bibliography entries of the three new references match Crossref.
+
 ## 2026-11-29 - Reviewer report of 2026-11-23: writing fixes applied, two substantive points open (Claude)
 
 The author received a referee-style report on the paper (PDF dated 2026-11-23, not
