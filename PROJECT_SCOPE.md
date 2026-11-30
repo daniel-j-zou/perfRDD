@@ -356,7 +356,8 @@ only when the author asks; it does not change the sections above.
   - "gradient" for a derivative in gamma, else "coefficient"/"component" (not
     "loading");
   - "utility" (not "welfare"); "independent noise" (not "exogenous noise");
-    "confounding" (not "endogeneity").
+    "confounding" (not "endogeneity"). Exception: the abstract keeps "tackle
+    endogeneity", as the author wrote it (2026-11-30: "Do not change endogeniety").
   Second pass (2026-11-11): "score regression" (not "first stage"; "score-regression
   fold" for I_gamma, "the error in gamma-hat"); "estimated residual / covariate" (not
   "generated residual / regressor"; "data generated under ..." stays); "units at the
