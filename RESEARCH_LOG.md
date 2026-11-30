@@ -9,6 +9,30 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-11-29 - Reviewer report of 2026-11-23: writing fixes applied, two substantive points open (Claude)
+
+The author received a referee-style report on the paper (PDF dated 2026-11-23, not
+tracked) and asked: "The ones with writing fixes, please fix. The ones with more
+substantial claims, let me know what they are". The report raises six comments:
+model interpretation and the undefined $R_W$; the strength of $X\perp\eta$; theory or
+evidence for the bootstrap; guidance on the trim level; the support conditions in the
+application; and minor points ($p_\epsilon$ is a sub-density; "apply on data").
+
+- **Applied** (manuscript 827ecec; details in `../manuscript/CHANGELOG.md`): model
+  intuition and $R_W$ (§2.1), $p_\epsilon$ wording (§2.4), a summary of the bootstrap
+  coverage evidence (§4.3; 0.92 to 0.97 in every model-correct design from
+  $n=16{,}000$ to $633{,}616$, checked against Table 2 and the Appendix 7 tables),
+  trim-level guidance (§2.3 pointer, §5.3 paragraph), and support conditions for the
+  taxi data (§6.1). "Apply on data" was already fixed. Main paper now 33 pages.
+- **Open, author decisions** (task board): (i) relaxing $X\perp\eta$. Mean
+  independence is not enough, because comparing thresholds needs the law of $\eta$
+  among the units at each candidate threshold. The paper's evidence is the
+  location-scale row, §5.6 and the Appendix 7 dependence path. A relaxation is a
+  location-scale theory, outside the agreed scope. (ii) Bootstrap theory. A proof for the
+  re-splitting bootstrap is open. A bounded alternative is a consistent plug-in estimate
+  of $\sigma^2/H^2$ from the role influence functions of Theorem 1, giving Wald
+  intervals with proved coverage.
+
 ## 2026-11-28 - Poster updated to the current paper with the taxi application (Claude)
 
 Author, 2026-11-28: clone the poster's Overleaf project "somewhere in a good spot";
