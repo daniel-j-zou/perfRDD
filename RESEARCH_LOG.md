@@ -9,6 +9,36 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-03 - Taxi: combined spline-score and location-scale row (Claude)
+
+Follow-up to "Weekly scope review" (2026-12-02; author: "Add the combined row").
+
+- **Fit.** The score is a cubic spline in log distance (R3-E1) and the location-scale fit
+  uses the Poisson scale (`taxi_locscale_row.py --spec R3-E1`).
+- **Run.** The point estimate was computed on the Mac and on Great Lakes, and the two
+  agree to 3e-7. The 999 draws ran as job 159169: 8 CPUs, 42 minutes, 5.6 CPU-hours,
+  about $0.08. The results were copied back with sha256 matching, to
+  `experiments/runs/taxi_locscale_row_R3-E1/`.
+- **Estimate.** $12.75, 95% percentile interval [$12.21, $13.14], in the $12.90 cell,
+  the same cell as the main estimate. Across the draws, 603 of 999 land in that cell and
+  none sits on the boundary.
+- **Residual diagnostics.** The standardized residual is close to independent of the
+  covariates: R^2 on the rich covariate functions is 0.002 for the residual and 0.000
+  for its square, and the spread factor across distance deciles is 1.04. For the
+  linear-score location-scale fit these are 0.035, 0.001 and 1.10.
+- **Paired differences** (point difference, then 95% paired bootstrap interval):
+  - from the main estimate (R2-E1): -$0.12, [-$0.70, +$0.31], correlation 0.20. The
+    linear-score location-scale row had -$0.42, [-$0.75, -$0.17].
+  - from the spline score alone (R3-E1, $13.04): -$0.29, [-$0.50, -$0.11].
+- **Reading.**
+  - With the better mean model, the location-scale estimate is no longer
+    distinguishable from the main one.
+  - The scale part of the fit still lowers the spline-score estimate by about 29 cents.
+  - The appendix's statement "we report both: $12.87 … and $12.45" is unchanged. Whether
+    to revise it given this row is an author decision; it has not been asked yet.
+- **Paper.** The row and three sentences are in Appendix 5 (manuscript `3bd5988`).
+  The main text is unchanged, since $12.75 lies inside its $11.76-$13.15 range.
+
 ## 2026-12-03 - Two answers from chat recorded: X dependent on eta; why a spline first stage needs two continuous covariates (Claude)
 
 The author had the project's finished sessions archived and asked to save the theory

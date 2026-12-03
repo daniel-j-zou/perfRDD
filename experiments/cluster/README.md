@@ -182,6 +182,7 @@ months is slower still.
 | 2026-11-19 | 66418945 | merge, afterok:66418944 | done; 500 distinct data sets at each n |
 | 2026-12-02 | none | login: the macOS UMVPN connection dropped twice at "Connecting", but port 22 became reachable anyway; the first password prompt waited too long and was restarted | logged in on gl-login3 at the second prompt; job ids now start near 159,000 (earlier ones were near 66 million) |
 | 2026-12-02 | 159169 | combined taxi row (author, 2026-12-02: "Add the combined row"): R3-E1 spline score with the Poisson location-scale fit, 999 draws, `taxi_locscale_R3E1.sbatch`, 8 CPUs x 3 GB, 2:15 limit, commit 37a2db9 (contains 3821df3), out `experiments/runs/taxi_locscale_row_R3-E1` | submitted; about 8 CPU-hours expected (about $0.12) |
+| 2026-12-03 | 159169 | (result) | COMPLETED in 41:40 on gl3021, 5.6 CPU-hours allocated (billing 20037 per minute, about $0.08), MaxRSS 8.4 GB for 8 workers; $12.75 [$12.21, $13.14]; copied back through the tab (one part, sha256 matched); `~/xfer_locscale_r3e1.tgz` and `~/xfer_lsr3/` left on the cluster |
 
 Lesson (2026-11-15): seconds per replication at n = 64k ranged from 796 to 1637 across
 standard nodes, a factor of two, so a time limit of 1.7 times the median was too tight for
