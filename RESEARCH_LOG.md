@@ -9,6 +9,34 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-02 - Bootstrap note: the reviewers' one-line fixes and renames applied (Claude)
+
+Follow-up to the entry of 2026-11-30 (bootstrap validity) and to the move into
+`../manuscript/bootstrap_validity.tex` below. Author, Technical Writing session: "do the
+one lines ones and 10" (fixes 1, 2, 3, 6, 7, 8, 9, 11 of the minor list and the symbol
+renames, fix 10); asked where, given the scope review's "until a referee asks": "In the
+note" (manuscript 377ee10; details in `../manuscript/CHANGELOG.md`).
+
+- **Applied:** the lemma hypotheses in one sentence after Step 0. This includes
+  nonsingular $\Sigma_{\tilde X}$ from (A1)(ii) and the fold sizes of (A7), which the
+  new review found the rate of $\delta^{\mathrm b}$ also needs. Also applied:
+  conditioning on $\mathcal C$ in Lemma H6; data-chosen $(K,L)$ by grid pair and
+  maximum, with (N1) re-applying the rule to a draw; the $CK^{-3}$ approximant term and a
+  compact interval $N$ in the entropy lemma; radius $2d_n$ and the upper density bound
+  in the ties step; the window inside $\mathcal J'$ in the consistency step; (N2) for the
+  pooled criterion; $\sigma^2>0$ and $z_p$ in the corollary; the cosmetic points.
+- **Renames:** $\vartheta\to\chi$, $\bar H\to\bar f$, $\sigma_n\to\varsigma_n$,
+  $c\to t$, level $1-\alpha\to1-2p$, $J_i\to\iota_i$, $m_{R,i}\to n_{R,i}$; the $N(0,1)$
+  variable $Z$ removed. A check found no clash with the paper or Appendices 1-7 that
+  needs changing: $\chi$ is used only in Appendix 3, and $\varsigma_0,\varsigma_1$ only
+  inside one proof.
+- **Review:** one independent Fable referee checked the diff against Appendix 2 and the
+  paper. It found no blocking error, confirmed each fix (the ties step, the corollary in
+  $p$ and $\mathcal L^{\mathrm b}$, the consistency sentence) and raised wording gaps, all
+  applied. The note builds clean (19 pages).
+- **Still open, in the note:** fix 4 (uniform VC index, Lemma H3), fix 5 (quasi-interpolant
+  and $L_1$ inverse inequality, Lemma H7) and the external theorem numbers.
+
 ## 2026-12-02 - Bootstrap proof moved to a note; taxi log-distance row dropped (Claude)
 
 Follow-up to "Weekly scope review" (same day). Two of the week's agreed edits are done.
