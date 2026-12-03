@@ -9,6 +9,30 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-03 - Taxi: location-scale alternative becomes a range (Claude)
+
+Follow-up to "Taxi: combined spline-score and location-scale row" (same day).
+
+- **Decision.** Appendix 5 had said "we report both: $12.87 … and $12.45". The author
+  asked for a draft revision ("Draft a revision"). Claude drafted three edits, and the
+  author chose "Apply all three" (manuscript `1dd08bf`):
+  1. Appendix 5 now concludes after the combined row: "We therefore report $12.87
+     under the model of Section 2, and $12.45 to $12.75 if the effect depends on the
+     residual relative to its spread". The upper end is the fit whose residual is
+     closest to independent of the covariates. The same paragraph adds that the scale
+     still lowers the spline-score estimate by $0.29 (paired interval -$0.50 to -$0.11).
+  2. §6.3 now reads "$12.45, significantly below the main one, or $12.75, not
+     significantly below it, when the score is also a spline in log distance".
+  3. §7 now says a location-scale score "lowers the estimate by 29 to 42 cents,
+     depending on how the score models the mean". Both figures compare a fit with the
+     same score without the scale.
+- **Builds.** Main paper 33 pages, supplement 101, no undefined references.
+- **Scope file.** Updated in the same commit: the location-scale bullet and one
+  decision-history row.
+- **Not changed.** `811.tex` ("a location-scale score … move it by more than the
+  interval, mostly downward") still holds for the main score. The poster still waits
+  on the author.
+
 ## 2026-12-03 - Taxi: combined spline-score and location-scale row (Claude)
 
 Follow-up to "Weekly scope review" (2026-12-02; author: "Add the combined row").
