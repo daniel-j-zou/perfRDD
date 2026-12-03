@@ -9,6 +9,31 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-02 - Bootstrap proof moved to a note; taxi log-distance row dropped (Claude)
+
+Follow-up to "Weekly scope review" (same day). Two of the week's agreed edits are done.
+Manuscript commit `71bbd79` on Overleaf `master`.
+
+- **Bootstrap proof.** The former Appendix 8 (Theorem H1, Corollary H1, Lemmas H1-H4)
+  is now `manuscript/bootstrap_validity.tex`. It is a standalone, in-progress note,
+  outside the submission, that cross-references the paper and the supplement through
+  xr. It builds on its own from a clean copy: 18 pages, 0 undefined references.
+  No Appendix 8 label was cited from anywhere else.
+  - The supplement is back to Appendices 1-7 (101 pages).
+  - The main text (§1, §4.3, §7, back matter) and `811.tex` are back to the wording
+    before efc5e8e: "supported by simulation, not proved". The coverage summary of
+    2026-11-29 stays (33 pages).
+- **Taxi.** The row "Effect also linear in log distance" ($13.30) is out of
+  `tab:taxi-robust`, which now has seven comparisons. Appendix 5 keeps one validation
+  sentence: that effect fits no better (cell-residual root mean square 3.9 cents
+  against 4.0).
+  - §6.3's range of the estimates in which the effect varies with distance is now
+    $11.76 to $13.15. Its upper end is the $5-$25 sample, and the main estimate is
+    unchanged.
+  - The poster still quotes $11.76 to $13.30; changing it waits for the author.
+- **Still to do this week:** the combined spline-score and location-scale row
+  (Great Lakes; cost to be quoted to the author before submitting).
+
 ## 2026-12-02 - Weekly scope review (Claude)
 
 The session opened with `/perfrdd-start full`: the scope file was 16 days old, with four
