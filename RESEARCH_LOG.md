@@ -9,6 +9,26 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-03 - Poster taxi range back, $11.76 to $13.15; earlier poster note corrected (Claude)
+
+Correction to "Bootstrap proof moved to a note; taxi log-distance row dropped" and
+"Taxi: location-scale alternative becomes a range". Both said the poster still quoted
+$11.76 to $13.30. It did not: the author had removed that line ("All specifications:
+$11.76 to $13.30") on Overleaf on 2026-11-30 (poster a80e70b). Claude had taken the
+claim from the board without checking the poster.
+
+- **Decision.** The author said "Update the poster range to $13.15", then, told the
+  line was gone, "Add it back".
+- **Done (poster 12b5bc0).**
+  - The Result block gets one line, "Other specifications: $11.76 to $13.15".
+  - The taxi figure goes to 0.94 of the column width. At full width even the one-line
+    version overflowed the right column by 31 pt and pushed the third reference off
+    the page.
+  - The two-line wording "Specifications with a distance-varying effect" overflowed
+    by 85 pt.
+  - LuaLaTeX build: one page, no overfull box.
+- **Board.** Corrected in manuscript b5e78e4.
+
 ## 2026-12-03 - Taxi: why the scale lowers the estimate less with the spline score (Claude)
 
 Follow-up to "Taxi: location-scale alternative becomes a range" (same day). The author
