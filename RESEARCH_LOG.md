@@ -9,6 +9,39 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-03 - Shared manuscript checkout moved to origin/master and kept there (Claude)
+
+**What happened.** The shared `../manuscript/` checkout had been on Codex's branch
+`codex/weekly-projection-proof-20260924` since 2026-09-30, 517 commits behind
+`origin/master`. It had no tracked changes, and the branch had no commits missing from
+`origin/master`. A Claude session read paper files from it without checking the branch
+and described the 2026-09-30 `differing_slopes.tex` (no §2.4 "A unique interior optimum",
+`prefRDD.tex` still present) to the author as the current paper. The rule "read from
+`origin/master`" lived only in the `perfrdd-start` skill, which that session had not run.
+
+**Fix (author-approved).** The checkout is now detached at `origin/master` (1dd08bf at the
+time). The branch ref is kept, and the 80 untracked build files were left in place.
+`prefRDD.tex` and `pairwise_theory.tex` are gone from disk with the move, because master
+moved them to `storage/` on 2026-10-27 (615b5dc). A docstring in
+`experiments/methods/two_score.py` still names `manuscript/pairwise_theory.tex`.
+
+**Prevention.**
+- `COLLABORATION.md` has a new section, "The shared `../manuscript/` checkout". The
+  checkout is a read-only mirror of `origin/master`, edits and branch work go in
+  worktrees, and it must be checked as current before anyone reads from it. `AGENTS.md`
+  points to the section.
+- A Claude SessionStart hook, `.claude/hooks/manuscript_mirror.py` (workspace file,
+  untracked like `tex_check.py`), fetches at every session start. It moves the mirror to
+  `origin/master` only when the checkout is clean, detached, has no commits missing
+  upstream and has no rebase, merge or bisect in progress. Otherwise it leaves the
+  checkout alone and warns both the session and the author. It was tested on a throwaway
+  clone in six cases: refresh, a branch, a bisect, a tracked edit, an unpushed commit, and
+  an untracked file blocking the checkout.
+- `perfrdd-start` now describes the mirror instead of "Codex's branch".
+
+**For Codex.** Keep branch work out of the shared checkout, and run the start-up check in
+the new section, since the hook only runs in Claude sessions.
+
 ## 2026-12-03 - Taxi: location-scale alternative becomes a range (Claude)
 
 Follow-up to "Taxi: combined spline-score and location-scale row" (same day).

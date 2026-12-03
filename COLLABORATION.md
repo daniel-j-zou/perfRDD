@@ -76,6 +76,28 @@ instruction files should point here rather than maintain competing versions.
   credentials, private data, generated secrets, or known-broken results.
 - Manuscript claims and reported numbers must remain traceable to verified code and data.
 
+## The shared `../manuscript/` checkout
+
+- `../manuscript/` is a **read-only mirror of `origin/master`** (Overleaf), kept on a
+  detached HEAD. Do not check out a branch, commit, rebase or bisect there. Make edits and
+  do branch work in a separate worktree, e.g.
+  `git -C ../manuscript worktree add --detach <dir> origin/master` (push with
+  `git push origin HEAD:master`) or `git -C ../manuscript worktree add -b <task-branch>
+  <dir> origin/master`.
+- Before reading, quoting, reviewing or teaching from a paper file, make sure the copy is
+  current: fetch, then confirm `git -C ../manuscript status -sb` shows `HEAD (no branch)`
+  at `origin/master`, or read `git -C ../manuscript show origin/master:<file>`. Snapshots
+  in `../work/session_context/` are dated copies, not the paper.
+- Claude sessions run the workspace hook `.claude/hooks/manuscript_mirror.py` at start.
+  It fetches, and moves the mirror to `origin/master` only when the checkout is clean,
+  detached, has no commits missing upstream and no rebase, merge or bisect in progress.
+  Otherwise it leaves the checkout alone and warns. Codex has no such hook: at the start,
+  run `git -C ../manuscript fetch -q && git -C ../manuscript status -sb`, and if the
+  mirror is clean and behind, `git -C ../manuscript checkout --detach origin/master`.
+- Why: on 2026-12-03 the checkout was found on a merged Codex branch from 2026-09-30,
+  517 commits behind, and a session described that draft to the author as the current
+  paper (research log, same date).
+
 ## Avoiding collisions on shared files
 
 Both agents push by default, so simultaneous edits to the same file are the main hazard.
