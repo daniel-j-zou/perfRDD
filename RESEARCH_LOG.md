@@ -9,6 +9,32 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-03 - Taxi: why the scale lowers the estimate less with the spline score (Claude)
+
+Follow-up to "Taxi: location-scale alternative becomes a range" (same day). The author
+asked "Why is there a difference?" ($12.45 against $12.75), then said "Implement what
+you think is reasonable". Manuscript `f8bcb9a`.
+
+- **Decomposition.** The $0.30 gap is +$0.17 from the spline score alone ($12.87 to
+  $13.04, no scale) plus +$0.13 from a smaller scale correction ($0.42 to $0.29, each
+  measured from the paper's estimator with the same score).
+- **Scale alone.** With the scale fixed at one and everything else unchanged
+  (`additive_empirical` in `runs/taxi_locscale_row*/point.json`), the scale accounts
+  for $0.38 with the main score ($12.83 to $12.45) and $0.29 with the spline score
+  ($13.04 to $12.75). With the main score, the paper's estimator and the scale-one fit
+  differ by 4 cents ($12.87 against $12.83), because they estimate the law of the
+  index differently. With the spline score they agree ($13.04).
+- **Finding (verified from the point files).** Much of the main score's apparent spread
+  dependence is its misfit of the mean.
+  - Main score's residual: mean by distance decile -0.07 to +0.10; R^2 of eta-hat^2 on
+    the rich covariate functions 0.203; spread factor 1.48; SD 1.41 in the shortest
+    decile.
+  - Spline score alone: -0.01 to +0.02; 0.019; 1.22; 1.17.
+  - The fitted scale's range shrinks from 0.66-1.64 to 0.64-1.44.
+- **Paper.** One sentence in Appendix 5, in the mean-dependence paragraph. The main
+  text is unchanged; §7's "29 to 42 cents" are differences from the paper's estimator
+  with the same score. Supplement 102 pages, main 33.
+
 ## 2026-12-03 - Shared manuscript checkout moved to origin/master and kept there (Claude)
 
 **What happened.** The shared `../manuscript/` checkout had been on Codex's branch
