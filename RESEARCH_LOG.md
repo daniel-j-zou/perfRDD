@@ -9,6 +9,71 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-02 - Weekly scope review (Claude)
+
+The session opened with `/perfrdd-start full`: the scope file was 16 days old, with four
+drift warnings (stale review; the 2026-11-30 bootstrap proof not reflected; the
+"covers decisions" date not advanced past 2026-11-17; the taxi range $13.15 against the
+paper's $13.30). The author chose "Scope review first". Five rounds of questions;
+`PROJECT_SCOPE.md` updated in the same commit.
+
+**Decisions, in the author's words.**
+- **Bootstrap proof:** "keep the bootstrap validity theorem as an in-progress item outside
+  of the appendix, only to be brought up later, such as during review"; location
+  "Standalone note". Plan: Appendix 8 (Theorem H1) moves to
+  `../manuscript/bootstrap_validity.tex`; the supplement goes back to Appendices 1-7; the
+  main-text sentences changed in manuscript efc5e8e go back to their earlier wording
+  (supported by simulation, not proved), keeping the coverage summary of 827ecec. The
+  reviewers' minor fixes and the external theorem numbers (entry of 2026-11-30) wait in
+  the note.
+- **Taxi range:** "Keep the linear distance one. You should get a narrower interval
+  right?" Yes: without the row whose effect is also linear in log distance ($13.30), the
+  rows where the effect varies with distance span $11.76 to $13.15, $1.39 wide instead of
+  $1.54 (top end the $5-$25 sample); the main estimate and its interval, $12.87
+  [$12.56, $13.18], do not change. Then "Drop row, keep a sentence": the row leaves
+  tab:taxi-robust and the range, and Appendix 5 keeps one validation sentence that the
+  log-distance effect fits no better (out-of-fold error 3.9 against 4.0 cents).
+- **Taxi score and X-eta dependence** (open since 2026-11-18): "Add the combined row", the
+  spline score R3-E1 together with the location-scale fit, on Great Lakes with the cost
+  stated first.
+- **Headline taxi interval** (open since 2026-11-17): "Rides as headline"; days and
+  day-hours stay robustness rows.
+- **Abstract:** "Scope follows my abstract" (the 2026-11-19 Overleaf version; the novelty
+  claim stays in §1).
+- **Length:** "No trim for now" (main paper 33 pages).
+- **Refresh pass:** "Still right" for goal and positioning; for model, target and theory;
+  and for application, out of scope and how we work. "Still right, with update" for the
+  estimator and simulations: full-sample reuse is a §5.2 paragraph with simulations and
+  no theory.
+- **Recorded without a question:** X independent of eta stays (2026-11-30); §5 recast and
+  §6 cut to the companion papers' depth (author's requests, 2026-11-19); the fifth key
+  word (2026-11-23); the RSS-template preview (manuscript b5ba4cd, 2026-11-30, recorded in
+  `../manuscript/CHANGELOG.md` but not in this log until now).
+
+**Open questions:** none left in the scope file.
+
+**Priorities through 2026-12-09.** Author: "for you, the easily computable stuff, for me
+the proof review"; then "Edits and the taxi row" and "Both".
+- Claude: Appendix 8 out to the note with the main text restored; the log-distance row
+  dropped and the range set to $11.76-$13.15 (paper, supplement, `811.tex` if it
+  quotes the range); the combined taxi row on Great Lakes after a cost quote.
+- Author: review the ported identification and consistency proofs (Propositions 1 and 3,
+  Appendices 3 and 4), then the bootstrap note.
+
+**Agent notes from the session-start reading (findings, not decisions).**
+- Both prior papers leave bootstrap validity open: Mukherjee et al. §6.2, and Wibisono et
+  al. §3.1 and §6 (bootstrap variance checked by simulation, proof left for future work).
+  If the proof is brought up in review, it is new relative to both.
+- Mukherjee et al.'s efficiency bound (supplement Section 3.2, eq. 3.16) is written with
+  the Fisher information of eta equal to 1. Read that way, their Theorem 2.10 needs eta
+  Gaussian with var(eta) = var(eps), not only Gaussian eps. Not checked further; it
+  matters only if the notebook's stacked-gamma result is reopened, since the paper makes
+  no efficiency claim.
+- The notebook's taxi-theory section still says "Nothing here is in the paper yet"; it has
+  been Corollary ds-taxi in Appendix 5 since the port. The notebook was not edited.
+
+— Claude
+
 ## 2026-11-30 - Bootstrap validity proved for the estimator of Section 3; Appendix 8 added after an independent review (Claude)
 
 Follow-up to the reviewer report of 2026-11-23 (entry of 2026-11-29). Author: "We are not

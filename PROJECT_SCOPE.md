@@ -4,8 +4,8 @@ The current agreed scope and methodology of the paper, in one place. Start every
 session by reading this file, then the newest entries in `RESEARCH_LOG.md` and
 `../manuscript/TODO.md`.
 
-- **Last reviewed with the author:** 2026-11-16, a full refresh pass (Claude)
-- **Covers decisions up to:** research log entry of 2026-11-17 ("Coverage across the first-stage R^2 and the treated share; taxi bootstrap by day")
+- **Last reviewed with the author:** 2026-12-02, a full refresh pass (Claude)
+- **Covers decisions up to:** research log entry of 2026-12-02 ("Weekly scope review")
 
 This file holds author decisions only. Evidence and derivations stay in `RESEARCH_LOG.md`;
 tasks stay in `../manuscript/TODO.md`. Every item below can be traced through the
@@ -22,9 +22,12 @@ decision history at the end. How to change this file is described in "Updating t
   `../manuscript/differing_slopes_supplement.tex`. Shared preamble `ds_preamble.tex`;
   `latexmkrc` builds each document's cross-references to the other. The main text
   carries the argument; complete proofs go in the supplement. JRSS-B asks for under 30
-  pages in its format (the main paper with references is 32; author: no trim for now),
-  an abstract of at most 200 words without citations, and five or six key words in
-  alphabetical order.
+  pages in its format (the main paper with references is 33 since the writing fixes of
+  2026-11-29; author: no trim for now, confirmed 2026-12-02), an abstract of at most
+  200 words without citations, and five or six key words in alphabetical order (five
+  since 2026-11-23: "Semiparametric estimation" added). An RSS-template preview,
+  `differing_slopes_rss.tex`, reads the same text (author's request, 2026-11-30); the
+  submission files are unchanged by it.
 - **Frozen:** `prelim/prelim.tex` and `prelim/slides.tex` are the prelim record. Do not edit
   them unless the author asks.
 - **Name:** "Performative RDD" is a legacy name. The paper does not model units reacting to
@@ -36,14 +39,18 @@ decision history at the end. How to change this file is described in "Updating t
     follows the covariate composition of each counterfactual margin (2026-10-21: no
     longer described as a "correction");
   - the limit theory for trimming with a generated regressor.
-- **Abstract** (2026-11-04): states the novelty claim, folded into its root-n sentence:
-  the utility-maximizing threshold is point identified from data collected under a
-  single deterministic threshold.
+- **Abstract** (the author's Overleaf rewrite of 2026-11-19; confirmed 2026-12-02,
+  "Scope follows my abstract"): the threshold rule, the question whether the threshold
+  in use is the best one, the score residual to "tackle endogeneity" (kept, 2026-11-30),
+  the conditional treatment effect and the threshold, root-n, and the taxi. It no
+  longer states the novelty claim; that stays in §1. (Before: the 2026-11-04 abstract
+  folded the novelty claim into its root-n sentence.)
 
 ## Model and target
 
 - **Score:** Q = gamma' X~ + eta, a linear index plus a latent residual. X is independent of
-  eta.
+  eta (kept after the reviewer report of 2026-11-23; author, 2026-11-30: "We are not
+  relaxing the independence").
 - **Effect:** given (X, eta), W has mean alpha(eta) + X' beta2. X is centered, so
   alpha(eta) = E(W | eta), the average effect at latent type eta. Differing slopes is the
   model and common slope is a special case. The effect is linear in X.
@@ -120,7 +127,10 @@ decision history at the end. How to change this file is described in "Updating t
 - **Spline sizes** (2026-10-20): a fixed deterministic rule inside the (A5) range (the
   n^{11/60} rule of the simulations). Cross-validation over a grid inside that range is a
   robustness check only.
-- **Full-sample reuse:** a simulation remark only, with no theory.
+- **Full-sample reuse:** a §5.2 paragraph and simulations (within 0.03 of the rotated
+  average's mean in every setting of the Appendix 7 dependence path), with no theory
+  (author, 2026-11-19: "mention what happens to full sample reuse somewhere in the main
+  paper"; confirmed 2026-12-02).
 - **No efficiency or debiasing in the paper** (2026-10-19): the paper keeps the plug-in
   estimator with the OLS first stage and makes no efficiency claim. The debiased
   evaluation score and the efficient first stage stay in the notebook as a record.
@@ -152,8 +162,18 @@ decision history at the end. How to change this file is described in "Updating t
 
 ## Inference
 
-- Bootstrap confidence intervals, supported by coverage simulations. There is no bootstrap
-  validity theorem.
+- Bootstrap confidence intervals, supported by coverage simulations. The paper has no
+  bootstrap validity theorem.
+- **Bootstrap proof, in progress outside the paper** (author, 2026-12-02: "keep the
+  bootstrap validity theorem as an in-progress item outside of the appendix, only to be
+  brought up later, such as during review"). The proof written on 2026-11-30 (Theorem H1:
+  given the data, the re-split bootstrap of the rotated average has the limit of
+  Theorem 1, so the percentile interval is asymptotically exact; not the taxi estimator
+  or day resampling) moves from the supplement's Appendix 8 to a standalone note,
+  `../manuscript/bootstrap_validity.tex`. The supplement goes back to Appendices 1-7 and
+  the main text to its wording before 2026-11-30 (supported by simulation, not proved),
+  keeping the 2026-11-29 summary of the coverage evidence. The reviewers' minor fixes and
+  the check of the external theorem numbers wait in the note.
 - The paper reports percentile intervals, with 999 draws in the coverage simulations
   (2026-10-20).
 - The analytic four-role variance is used only as a cross-check in simulations.
@@ -216,6 +236,12 @@ decision history at the end. How to change this file is described in "Updating t
   $13.15 across the rows where the effect varies with distance, $12.42 to $13.15 with the
   square-root fare; the gain is under one cent per ride in the main specification only.
   No ridge penalty is used for any reported number (stated in §6.3).
+  The row with the effect also linear in log distance ($13.30, added 2026-11-19, which
+  had widened the paper's range to $13.30) is dropped; the effect stays linear in
+  distance, and Appendix 5 keeps one validation sentence that an effect also linear in
+  log distance fits no better (author, 2026-12-02: "Keep the linear distance one").
+  **Headline interval** (author, 2026-12-02): resampling rides, $12.87 [$12.56, $13.18];
+  resampling days ([$12.42, $13.28]) and day-hours stay robustness rows.
 - **Spline score R3-E1** (2026-11-04, revised the same day): a robustness row, not a
   second use case; R2-E1 stays the single use case. R3-E1 keeps the square-root fare and
   the effect linear in distance, with a spline in log distance plus the indicators in
@@ -225,7 +251,10 @@ decision history at the end. How to change this file is described in "Updating t
   the $5–$25 sample are robustness rows; CMT is an external benchmark only.
 - **Location-scale first stage** (2026-10-22): a robustness check for the taxi
   application only (notebook §8). The model keeps X independent of eta; the paper's
-  theory is not extended to the location-scale model.
+  theory is not extended to the location-scale model. A comparison row that combines
+  the spline score (R3-E1) with the location-scale fit is added (author, 2026-12-02,
+  answering the open question on the taxi score and X-eta dependence), run on Great
+  Lakes with the cost stated first.
 
 ## Positioning
 
@@ -386,14 +415,9 @@ only when the author asks; it does not change the sections above.
 
 ## Open questions for the author
 
-- **Taxi score and X-eta dependence** (from the 2026-11-18 simulations): with the taxi's
-  dependence of eta on the covariates in mean as well as spread, an effect that depends
-  on the residual of a correctly specified score sends the linear-score estimate far
-  off. Should the application add a more flexible score (the R3-E1 spline row) together
-  with the location-scale fit? An exploratory check says a spline score repairs most of
-  it.
-- **Headline taxi interval:** day resampling or ride resampling? In the 31-group
-  simulation, resampling units covers 0.51 at n = 256k and resampling groups 0.96.
+None after the review of 2026-12-02. Both questions of the 2026-11-16 file were
+answered then: the taxi score gets a combined spline-score and location-scale row, and
+the headline interval resamples rides (see "Application").
 
 ## Updating this file
 
@@ -437,6 +461,12 @@ asks whether to update the file first.
 
 | Date | Decision | Source |
 | --- | --- | --- |
+| 2026-12-02 | Bootstrap proof (Theorem H1, Appendix 8 since 2026-11-30) taken out of the paper and kept as an in-progress note, `bootstrap_validity.tex`, to bring up later (for example in review); supplement back to Appendices 1-7; main text back to "supported by simulation, not proved", keeping the 2026-11-29 coverage summary; minor fixes and external theorem numbers wait in the note (revises 2026-11-30 "Add it to the appendix") | Author: "keep the bootstrap validity theorem as an in-progress item outside of the appendix, only to be brought up later, such as during review"; "Standalone note" (2026-12-02); log "Weekly scope review" (2026-12-02) |
+| 2026-12-02 | Taxi: the row with the effect also linear in log distance ($13.30) is dropped, with one validation sentence kept in Appendix 5; the effect stays linear in distance; the range across rows where the effect varies with distance is $11.76 to $13.15 again ($1.39 wide instead of $1.54) | Author: "Keep the linear distance one. You should get a narrower interval right?"; "Drop row, keep a sentence" (2026-12-02); log "Weekly scope review" (2026-12-02) |
+| 2026-12-02 | Taxi score and X-eta dependence (open question since 2026-11-18): add one comparison row with the spline score (R3-E1) and the location-scale fit together, run on Great Lakes with the cost stated first | Author: "Add the combined row" (2026-12-02); log "Weekly scope review" (2026-12-02) |
+| 2026-12-02 | Headline taxi interval (open question since 2026-11-17): resample rides, $12.87 [$12.56, $13.18]; days and day-hours stay robustness rows | Author: "Rides as headline" (2026-12-02); log "Weekly scope review" (2026-12-02) |
+| 2026-12-02 | Abstract: the author's Overleaf rewrite of 2026-11-19 is the record; it no longer states the novelty claim, which stays in §1; "tackle endogeneity" kept (2026-11-30) | Author: "Scope follows my abstract" (2026-12-02); "Do not change endogeniety" (2026-11-30); manuscript 9a9a963; log "Weekly scope review" (2026-12-02) |
+| 2026-12-02 | Weekly review: main paper 33 pages after the 2026-11-29 writing fixes, no trim for now; recorded without change: X independent of eta kept (2026-11-30), full-sample reuse as a §5.2 paragraph (2026-11-19, manuscript 3396717), §5 recast as question-test-results-conclusion and §6 cut to the companion papers' depth (author's requests, 2026-11-19, manuscript 87ef34e, e2bb7e7), the fifth key word (2026-11-23, manuscript 6eafcda), the RSS-template preview (2026-11-30, manuscript b5ba4cd); goal, positioning, model, target, theory, estimator, simulations, application, out of scope and how we work confirmed unchanged | Author: "No trim for now"; "Still right" for each section; "Still right, with update" for the estimator (2026-12-02); "We are not relaxing the independence" (2026-11-30); log "Weekly scope review" (2026-12-02) |
 | 2026-11-23 | Target journal JRSS-B for now (not final), replacing Biometrika style; reformatted with article.cls (12 pt, A4, double-spaced); Appendices 1-7 split into a Supplementary Material document; main text not trimmed (32 pages with references against the 30-page guidance) | Author: "I want to change the format to JSRRB"; "jrssb is the goal for now, but its not final. please reformat"; article.cls; "Split only" (2026-11-23); manuscript 291b46a |
 | 2026-11-19 | Treatment Intensities (dose schedules, UI): the goal stays "fewer weeks paid at today's benefit spending" for now, a stylized proof-of-concept goal (cost side only); the open alternative is a welfare goal, insurance value of benefits minus their cost, which needs one assumed parameter | Author: "Keep it as is for now" (2026-11-19), after the options were laid out; log "UI goal kept for now" |
 | 2026-11-18 | Simulations for predicted referee concerns, not built from the taxi data (the plasmode design dropped); all five run; the author chose the cheaper plan, but the full run went through when the login dropped (about 5,200 CPU-hours); a spending rule added under How we work (2026-11-19) | Author: "do all five"; "its better if the simulations are not from taxi"; "lets be a bit more careful"; log "Simulations for the predicted referee concerns; Appendix 6 rerun with the four-role estimator" (2026-11-18); manuscript 1aabdca |
