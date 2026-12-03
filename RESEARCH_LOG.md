@@ -9,6 +9,114 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-03 - Two answers from chat recorded: X dependent on eta; why a spline first stage needs two continuous covariates (Claude)
+
+The author had the project's finished sessions archived and asked to save the theory
+answers that had stayed in chat ("do the save theory answers that you want"). These
+two were given in the sessions "Theory Simplification" (2026-10-21) and "Debiased +
+Nonlinear Q" (2026-10-28) and never reached this log. Both are derivation sketches from
+chat, not reviewed by a second agent. Nothing in the paper, `PROJECT_SCOPE.md` or the
+task board changes. Results are named, not numbered, since sections renumber.
+
+**1. What breaks if X and eta are uncorrelated but not independent** (author's
+question). Bears on the scope's position against Wibisono et al. and on the author's
+decision of 2026-11-30 to keep independence; sharpens the conjecture in the entry of
+2026-10-14 (score redesign).
+- Uncorrelatedness buys almost nothing: $E(\tilde X\eta)=0$ holds by construction,
+  because $\gamma$ is the least-squares coefficient. It keeps the OLS first stage
+  root-n consistent and little else.
+- **The plug-in targets the wrong utility.** The display in "Utility-maximizing
+  threshold" uses independence to write
+  $U(\phi)=E[(\alpha(\eta)-c)\bar G(\phi-\eta)+\beta_2^\top H_X(\phi-\eta)]$, with
+  $\bar G$ and $H_X$ from the marginal law of X. The estimator copies this: $g$ and
+  $\rho_X$ are fitted on the density fold from $(\hat T,X)$ alone, then averaged over the
+  evaluation fold's $\hat\eta$. Under dependence it estimates the product-measure
+  utility $\iint(\alpha(e)-c+x^\top\beta_2)\ind\{t>\phi-e\}\,dP_X(x)\,dP_\eta(e)$, so
+  $\hat\phi$ converges at root-n to the maximizer of a different function. This holds
+  even under mean independence $E(\eta\mid X)=0$, because the conditional spread of eta
+  given X enters U. The taxi data are in this position (spread ratio 2.3 across
+  distance deciles, as measured in that session).
+- **The root-n rate is lost, not only this estimator.** U stays identified, since eta is
+  observed through the first stage, and $U'(\phi)=-f_Q(\phi)E(W-c\mid Q=\phi,I_0=1)$
+  still holds. Under independence the margin $\{Q=\phi\}$ is a shifted copy of the law
+  of T, so $U'$ is an average over eta of a smooth function: an integrated functional,
+  much like a second-order U-statistic over pairs $(T_j,\eta_i)$, and root-n estimable.
+  Without it only the diagonal pairs $Q_i=T_i+\eta_i$ carry the joint law. Estimating
+  $U'$ near $\phi^*$ is then local smoothing in Q, with rates like $n^{-2/5}$, and
+  maximizing the unsmoothed own-score criterion would be cube-root, as for maximum
+  score. So independence is what makes the threshold root-n estimable, not what
+  identifies it.
+- **Identification survives, with conditional conditions:**
+  - overlap given $\eta=e$, i.e. $E[\tilde X\tilde X^\top\ind(D=d)\mid\eta=e]$
+    nonsingular (the identification argument uses independence to drop the
+    conditioning);
+  - the trim window: its definition through quantiles of T uses
+    $P(D=1\mid\eta)=\bar G(\phi_0-\eta)$, monotone in eta. Under dependence the
+    propensity must be modelled given eta, and the overlap set need not be an interval;
+  - $\alpha(\eta)=E(W\mid\eta)$ no longer follows from centering X;
+  - the three-channel decomposition and the log-concavity conditions assume the
+    product structure and would have to be restated for the joint law.
+- **If the estimator were kept anyway:**
+  - the evaluation-fold lemma regains the general form with
+    $m_\eta(t)=E(\tilde X\mid\eta=t)$, including a slope block (location invariance
+    still holds, since the intercept coordinate of $m_\eta$ is one);
+  - the outcome representer's arm moments become conditional on eta and still exist
+    under conditional overlap;
+  - "Uncorrelated role influence functions" fails: $\mathrm{Cov}(\psi_T,\psi_U)\ne0$,
+    $\mathrm{Cov}(\psi_\gamma,\psi_U)\ne0$, and $\mathrm{Cov}(\psi_\gamma,\psi_T)=0$
+    needs $E(\eta\mid X)=0$. The factor of four between a fixed role assignment and the
+    rotated average is lost, and "Role rotation" holds only with the variance of the
+    summed influence functions;
+  - unaffected: the density-block lemmas (they involve the law of X only), the outcome
+    normal equations, Block D and shift invariance.
+- **Practical reading:** under dependence $\hat\phi$ estimates a product-measure
+  pseudo-target at root-n. The true target needs a smoothing estimator at a
+  nonparametric rate, or extra structure such as eta independent of X within a few
+  strata, which restores the convolution within each stratum.
+
+**2. Why an additive spline first stage needs two continuous covariates** (author's
+question). Follow-up to the entry of 2026-10-20 (nonlinear first stage, parked for the
+next paper or a revision); author: "leave this for the revision too". It makes that
+entry's condition "no single covariate determines the index" precise.
+- $\delta(x)=\hat h(x)-h(x)$ is the first-stage error, with $\hat T=T+\delta(X)$ and
+  $\hat\eta=\eta-\delta(X)$. Under the hard trim the estimator depends on
+  $m(t)=E[\delta(X)\mid T=t]$ at the four trim points (the trim corners and quantiles).
+- With an additive fit $\delta=\sum_j\delta_j(X_j)$, write $T=h_j(X_j)+R_j$. Given
+  $T=t$, $X_j$ solves $h_j(X_j)=t-R_j$:
+  - $R_j$ continuous: $X_j$ given $T=t$ has a density, and
+    $E[\delta_j(X_j)\mid T=t]$ is a weighted integral of $\delta_j$, a smooth
+    functional: root-n;
+  - $R_j$ discrete (dummies only) or constant: $X_j$ given $T=t$ takes finitely many
+    values, one per dummy cell, and the term is a point evaluation of the spline error,
+    of order $\sqrt{K/n}$.
+- So every spline component needs another continuous covariate in its $R_j$, and two
+  is the minimum. As assumptions: $T-h_j(X_j)$ has a bounded density for every j, plus
+  the usual additive stability $\|\sum_j\delta_j\|^2\ge c\sum_j\|\delta_j\|^2$.
+- Covariates that enter linearly are fine for their own terms (a finite coefficient
+  vector) but cannot spread a continuous covariate given T, since they only shift T by
+  fixed amounts. If $R_j$ has small spread s, the average acts like a kernel average
+  with bandwidth s: still root-n, with variance of order $1/(ns)$.
+- **Taxi:** the first-stage prediction is h(distance) plus hour, day and group dummies.
+  Within each cell a value of T pins down distance, which is the point-evaluation case,
+  so this route would not let the application use growing splines. With the paper's
+  linear first stage $m(t)=E[\tilde X\mid T=t]^\top d$, finitely many root-n numbers;
+  under a fixed smooth trim the issue does not arise.
+- **Shrinking ramp** (same session): a ramp of width $b_n$ moves the target by
+  $O(b_n)$, or $O(b_n^2)$ if symmetric, so root-n for $\phi^*_\epsilon$ needs
+  $b_n=o(n^{-1/4})$ with a symmetric ramp. With a linear or additive (two continuous
+  covariates) first stage this works but gains nothing over the hard trim. With a first
+  stage that can follow T, the band average has variance of order $1/(nb_n)$, the best
+  rate is $n^{-2/5}$ at $b_n\sim n^{-1/5}$, and $\phi^*_\epsilon$ is not root-n
+  estimable. The way out is a fixed ramp with $\phi^*_\omega$ as the target and a
+  sensitivity check in the ramp width, as the paper does for epsilon.
+- **Hard-trim lemma for the additive route** (estimated at a few supplement pages):
+  representation (easy); root-n linearization of the level-set averages (the new step:
+  the clean route needs a smooth additive projection of the weight, and the fallback
+  undersmooths, $K_h\gg n^{1/6}$, window $n^{1/6}\ll K_h\ll n^{1/3}$, which excludes the
+  cross-validation rate); a plain Bahadur step for the trim quantiles (easier with four
+  roles, since $\hat h$ comes from its own fold); trim corners (routine). Low payoff for
+  this paper because of the taxi point above.
+
 ## 2026-12-02 - Bootstrap note: the reviewers' one-line fixes and renames applied (Claude)
 
 Follow-up to the entry of 2026-11-30 (bootstrap validity) and to the move into
