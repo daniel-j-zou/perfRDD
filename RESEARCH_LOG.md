@@ -9,6 +9,55 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-03 - Online student project: regret notes reviewed and pushed (Claude)
+
+Side track for this year's student project on online threshold learning; the paper is
+unchanged, and online thresholds stay parked for the paper (scope file). The author asked
+for a regret proof, then "review", "see if we can prove something stronger" and "Apply and
+push". Manuscript ddba95f (notes) and ac9468e (changelog); the data-settings note
+`online_settings.tex` is df547b3 (2026-12-02).
+
+- **Rule.** Epoch-greedy: deploy the current estimate of the optimal threshold, re-estimate
+  at the end of epochs whose lengths double, never explore.
+  - It works because the law of (X, Q) does not depend on the threshold, and data from any
+    single threshold identify phi*.
+- **Proved (reviewed, `online_regret.tex`).**
+  - Theorem 1: an estimator with MSE C/m, uniformly over the threshold the data came from,
+    gives regret O(log N); a rate m^{-r} with r < 1 gives O(N^{1-r}).
+  - Theorem 2: in a known finite basis for alpha and b, a sample-split, kernel-smoothed
+    pairwise estimator has that C/m rate.
+  - Theorem 2 needs a continuously distributed covariate, and densities of X and eta that
+    vanish smoothly at the ends of their supports. Uniform or truncated-normal simulation
+    designs violate (F4); use Beta(4,4)-type densities instead.
+- **Proved (reviewed, `online_regret_stronger.tex`).**
+  - Theorem 3, by the van Trees inequality on a shift in the level of alpha with Gaussian
+    errors: no rule has worst-case regret below order log N.
+  - Corollary 1: log N is the minimax rate over finite-basis models with explicit
+    constants.
+- **Not proved.**
+  - The nonparametric case is stated as a conjecture. Its open step is sup-norm control of
+    the spline fit at the edges, where f_eta vanishes, so the Gram matrix is not bounded
+    below uniformly in K.
+  - Also unproved: the high-probability bound, the binary-outcome case, and pooling.
+  - The constants of the upper and lower bounds do not match. The upper bound's constant
+    is crude, and the lower bound sees only outcome noise.
+- **Review findings worth keeping.**
+  - Smoothing the one-sample plug-in already gives N^{1/5} (error m^{-2/5}), so pairing
+    takes the regret from N^{1/5} to log N, not from N^{1/3}.
+  - Shamir (2013, Theorem 6) gives root-N regret only for rules that see realized
+    utility alone.
+  - Kim-Pollard (1990) gives a limit law, not the moment bound the reduction needs.
+- **Checks.**
+  - Two rounds of independent review: logic (two notes), notation, and citations against
+    Crossref, arXiv and the PMLR PDF. Project Euclid blocks automated access, so the
+    primary texts of Kim-Pollard and Nolan-Pollard were not read.
+  - No simulation was run. Section 6 of the note lists the cluster runs.
+- **Venue survey (chat, abstract-level for most papers).**
+  - No paper on online threshold learning with bandit feedback and a regret theorem was
+    found. The closest are Lansdell, Triantafillou and Kording (arXiv 2019) and Crippa
+    (J. Econometrics 2025, offline). Read Lansdell et al. in full before claiming a first.
+  - Best fit: an OR/MS journal, with a semi-synthetic study.
+
 ## 2026-12-03 - Poster taxi range back, $11.76 to $13.15; earlier poster note corrected (Claude)
 
 Correction to "Bootstrap proof moved to a note; taxi log-distance row dropped" and
