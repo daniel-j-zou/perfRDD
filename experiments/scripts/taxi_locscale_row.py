@@ -7,6 +7,12 @@ robustness check only"); the paper's theory does not cover it.
 effect columns of ``taxi_section6.SAMPLES`` (output in runs/taxi_locscale_row/;
 ``--sample allhours`` writes to runs/taxi_locscale_row_allhours/).
 
+``--spec`` (default ``R2-E1``) picks the score of ``taxi_section6.SPECS``.  ``--spec
+R3-E1`` is the combined row (author, 2026-12-02: "Add the combined row"): the cubic
+B-spline score in log distance together with the location-scale fit; output in
+runs/taxi_locscale_row_R3-E1/, and its draws are also paired with R3-E1's
+(runs/taxi_section6_R3-E1/).
+
 Everything is R2-E1 (``taxi_section6.py``) except the first stage:
 
 * Q = 2(sqrt(fare) - 1); score covariates distance, log distance, hour, day-of-week,
@@ -44,6 +50,7 @@ Run (from code/):
     python -m experiments.scripts.taxi_locscale_row --point
     python -m experiments.scripts.taxi_locscale_row --boot 999 --workers 2
     python -m experiments.scripts.taxi_locscale_row --summarize
+    python -m experiments.scripts.taxi_locscale_row --spec R3-E1 --point --keys ls_poisson
 Outputs in experiments/runs/taxi_locscale_row/ (git-ignored).
 """
 from __future__ import annotations
@@ -71,8 +78,10 @@ from experiments.scripts import taxi_section6 as R6
 OUT = M.ROOT / "runs" / "taxi_locscale_row"            # daytime sample
 OUTS = {"daytime": OUT, "allhours": M.ROOT / "runs" / "taxi_locscale_row_allhours"}
 CFG = R6.SAMPLES["daytime"]                          # set from --sample in main()
-SPEC = "R2-E1"
+SPEC = "R2-E1"                                       # set from --spec in main()
 LAM, SCORE = R6.SPECS[SPEC]
+# additive draws of the same score, for pairing (draw b: same resample and split)
+SPEC_DRAWS = {("daytime", "R3-E1"): M.ROOT / "runs" / "taxi_section6_R3-E1"}
 STAGE = {"poisson": "locscale_pois", "harvey": "locscale", "additive": "additive"}
 VARIANTS = {                     # key: (scale fit, scale covariates, both-arms J and caps)
     "ls_poisson": ("poisson", "spline", False),
@@ -355,17 +364,23 @@ def summarize(key, out, boot):
     fares = np.unique(M.load_frame(CFG["frame"])["Fare_Amt"].to_numpy(float))
     s = R6.summarize_boot(est, rows, fares)
     s["seconds_per_draw_median"] = float(np.median([r["seconds"] for r in rows]))
-    # pair with the main specification's draws (same resample and split for each b)
-    main_path = CFG["out"] / f"{SPEC}_draws.jsonl"
-    main = {r["b"]: r["phi"] for r in R6._load(main_path)}
-    common = [r for r in rows if r["b"] in main]
-    if common:
-        diff = np.array([r["phi"] - main[r["b"]] for r in common])
-        s["paired_with_R2E1"] = {"n": len(common), "mean_diff": float(diff.mean()),
-                                 "sd_diff": float(diff.std(ddof=1)),
-                                 "pct95_diff": np.quantile(diff, [0.025, 0.975]).tolist(),
-                                 "corr": float(np.corrcoef([r["phi"] for r in common],
-                                                           [main[r["b"]] for r in common])[0, 1])}
+    # pair with the main specification's draws, and with the additive fit of the same
+    # score when it is not R2-E1's (same resample and split for each b)
+    pairs = {"R2E1": CFG["out"] / "R2-E1_draws.jsonl"}
+    sample = next(k for k, v in R6.SAMPLES.items() if v is CFG)
+    if SPEC != "R2-E1" and (sample, SPEC) in SPEC_DRAWS:
+        pairs[SPEC.replace("-", "")] = SPEC_DRAWS[(sample, SPEC)] / f"{SPEC}_draws.jsonl"
+    for name, main_path in pairs.items():
+        main = {r["b"]: r["phi"] for r in R6._load(main_path)}
+        common = [r for r in rows if r["b"] in main]
+        if common:
+            diff = np.array([r["phi"] - main[r["b"]] for r in common])
+            s[f"paired_with_{name}"] = {
+                "n": len(common), "mean_diff": float(diff.mean()),
+                "sd_diff": float(diff.std(ddof=1)),
+                "pct95_diff": np.quantile(diff, [0.025, 0.975]).tolist(),
+                "corr": float(np.corrcoef([r["phi"] for r in common],
+                                          [main[r["b"]] for r in common])[0, 1])}
     path = out / "summary.json"
     res = json.loads(path.read_text()) if path.exists() else {}
     res[key] = {"estimate": {k: est[k] for k in ("phi", "cell", "phi_pooled", "rotations",
@@ -375,9 +390,9 @@ def summarize(key, out, boot):
     print(f"[{key}] B={s['B']} sd {s['sd']:.3f} 95% pct [{s['pct95'][0]:.2f}, {s['pct95'][1]:.2f}] "
           f"90% [{s['pct90'][0]:.2f}, {s['pct90'][1]:.2f}] boundary {s['share_boundary']:.3f} "
           f"cells {s['cells']}", flush=True)
-    if "paired_with_R2E1" in s:
-        p = s["paired_with_R2E1"]
-        print(f"  paired with R2-E1 (n={p['n']}): mean diff {p['mean_diff']:+.3f}, sd {p['sd_diff']:.3f}, "
+    for name in [k for k in s if k.startswith("paired_with_")]:
+        p = s[name]
+        print(f"  {name} (n={p['n']}): mean diff {p['mean_diff']:+.3f}, sd {p['sd_diff']:.3f}, "
               f"95% [{p['pct95_diff'][0]:+.2f}, {p['pct95_diff'][1]:+.2f}], corr {p['corr']:.2f}")
     return s
 
@@ -402,11 +417,19 @@ def main(argv=None):
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--summarize", action="store_true")
     ap.add_argument("--sample", default="daytime", choices=list(R6.SAMPLES))
-    ap.add_argument("--out", type=Path, default=None, help="default: the sample's run folder")
+    ap.add_argument("--spec", default="R2-E1", choices=["R2-E1", "R3-E1"],
+                    help="score of taxi_section6.SPECS (R3-E1: the combined row)")
+    ap.add_argument("--out", type=Path, default=None,
+                    help="default: the sample's run folder, suffixed by a non-default --spec")
     a = ap.parse_args(argv)
-    global CFG
+    global CFG, SPEC, LAM, SCORE
     CFG = R6.SAMPLES[a.sample]
-    a.out = a.out or OUTS[a.sample]
+    SPEC = a.spec
+    LAM, SCORE = R6.SPECS[SPEC]
+    if a.out is None:
+        a.out = OUTS[a.sample]
+        if SPEC != "R2-E1":
+            a.out = a.out.with_name(f"{a.out.name}_{SPEC}")
     a.out.mkdir(parents=True, exist_ok=True)
     if a.point:
         df = M.load_frame(CFG["frame"])
