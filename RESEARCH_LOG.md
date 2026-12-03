@@ -9,6 +9,62 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-03 - Online student project: the regret upper bounds proved; growing the basis (Claude)
+
+Side track for the student project; the paper is unchanged. The author asked "What is finite basis
+model? Also prove these things and dont run sims yet", then "subagents for proofs", then, about a
+spline basis that grows over time, "yes, write those into the notes". Manuscript 0a5be12 (notes)
+and 3ee10b0 (changelog). No numerical runs.
+
+- **Proved (`online_regret_upper.tex`, the third addendum).**
+  - Theorem 6: (E1+) for the estimator of Theorem 2 with V = V_split. Extra conditions are fourth
+    moments of the errors (F7), a C^2 kernel (K), and h >= m^{-1/3} with m^{1/4}h -> 0 (H). The
+    upper limit is necessary when the third derivative of U is nonzero at phi*. Corollary 4:
+    epoch-greedy's constant is exactly (xi/ln xi)(1/2)|U''|V_split.
+  - Theorem 7: the pooled cross-fitted rule (fixed folds, each fold's estimates paired with the
+    other fold's (X,Q)) has regret constant (xi-1)/ln xi · (1/2)|U''|V_cf for every xi >= 1. This
+    is the first claim of Conjecture 2. Why the fold dependence is harmless:
+    - the (X,Q) are iid whatever the thresholds;
+    - theta-hat enters U-hat linearly;
+    - the outcome regression is a martingale in sigma(all (X,eta)) v sigma(errors so far).
+    The limit needs balanced folds (m_1/N -> 1/2).
+  - Proposition 2 (linear basis): U''^2(V_cf - V*) = (sigma_eta^2 I_eta - 1) H_X' Sigma_X^{-1} H_X
+    + a nonnegative term that vanishes for error variances constant within each treatment group.
+  - Open: the all-pairs U-statistic; the one-step efficient rule (estimated weights break the
+    martingale); the full-sample plug-in without folds; V_cf >= V* beyond the linear basis; the
+    nonparametric case.
+- **Process.**
+  - Two subagents drafted the proofs. Four independent reviewers (logic and notation for each)
+    found no mathematical error.
+  - A subagent merged the drafts with the fix list. Two re-reviews found no blocking issue; their
+    minor fixes are applied.
+  - Fix lists are kept in the scratchpad only.
+- **Growing the basis (`online_regret_stronger.tex`, reviewed).**
+  - The threshold depends on alpha only through the integral of alpha f_eta g(phi - v).
+  - For a Lipschitz index density, g(t)^2 <= 4L min{F_T(t), 1-F_T(t)}. So at phi_0 = phi the
+    heuristic variance of that average is at most 8L sigma_Y^2/m with no overlap condition.
+  - Away from the optimum, the unidentified units carry weight O((phi_0-phi)^2). This suggests
+    the linear regret in "Without (SO)" comes from the fixed trim level.
+  - Rates under (SO): log N for s > 3/2; N^{1-r'} for every r' < 4s/(2s+3) when 1 < s < 3/2.
+  - The paper's K window n^{1/7} << K << n^{1/4} rests on the product bias bound K^{-7/2} and the
+    sup bound K^2/sqrt n (supplement, around lines 837 and 2126).
+- **Corrections to the sharp note.**
+  - The lower bandwidth limit gives the fourth-moment bound, not the consistency of U''-hat.
+  - Design-dependent quantities in Remark 13 are evaluated at phi_0.
+  - "The plug-in is efficient in the linear Gaussian design" needs constant error variances within
+    each treatment group, which the Section 4 designs have.
+- **Open check for the author.** By Proposition 2, the sharp note's table entry V_cf/V* = 1.0000
+  ("linear, logistic eta") needs H_X to be very small in that design. A quadrature check was not
+  run, as asked.
+- **Answers given in chat** (not in the notes):
+  - pooled epochs should grow as slowly as compute allows ((xi-1)/ln xi: 1.44 at doubling, 1.05 at
+    1.1); without pooling, grow them by about e;
+  - batched regret with M refits should be of order N^{1/(M+1)} (heuristic);
+  - candidate minimax results: covariates that move the score versus pure RDD (polynomial versus
+    log N), smoothness changing only the constant, and the sharp constant.
+  - The paper assumes alpha and b are C^3 on a neighborhood of J (A3), with cubic splines and
+    n^{1/7} << K_n << n^{1/4} (A5).
+
 ## 2026-12-03 - Online student project: sharp regret constant; settings note with how to run it (Claude)
 
 Side track for the student project; the paper is unchanged. The author asked "Keep trying to
