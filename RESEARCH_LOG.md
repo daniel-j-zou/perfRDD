@@ -9,6 +9,67 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-03 - Online student project: sharp regret constant; settings note with how to run it (Claude)
+
+Side track for the student project; the paper is unchanged. The author asked "Keep trying to
+improve it" (the regret bounds), for statistics wording ("outcomes instead of arms"), for a
+better-written settings note, for how to run the experiments ("with what models and with what
+sets of problems") and for the papers that used each setting, then "Yes, push". Manuscript
+ed574ba (notes) and 53cc048 (changelog).
+
+- **Sharp constant (`online_regret_sharp.tex`, reviewed twice, nothing blocking left).**
+  - Proposition 1: efficiency bound V* for phi*, with the efficient influence function. It
+    needs p_e absolutely continuous with finite information.
+  - Theorem 4 (local asymptotic minimax, Gaussian errors, van Trees with a cos^2 prior): no
+    rule has local worst-case regret below (1/2)|U''|V* ln N. The neighborhoods may shrink
+    like 1/ln N.
+  - Theorem 5: an epoch rule whose estimates satisfy second-order MSE conditions has constant
+    C_xi (1/2)|U''|V, with C_xi = (xi-1)/ln xi pooled and xi/ln xi from the last epoch
+    (at least e). Corollary 3 gives the exact epoch-greedy constant under (E1+).
+  - Epoch-greedy as specified is about 5.8 times the bound: x2 split sample, x2 last epoch
+    only, x1.44 doubling.
+  - The full-sample plug-in has V_cf = V* only when the span of psi is closed under
+    differentiation (polynomials). Other bases need the correction c_eta{IF*_gamma0 - eta}.
+  - Conjecture 2: a pooled, cross-fitted, one-step efficient rule attains the bound.
+- **Numerical checks** (`experiments/scripts/online_regret_sharp_numerics.py`,
+  `online_regret_sharp_mc.py`).
+  - Pathwise derivatives agree with the formulas to six digits in both designs.
+  - Linear-Gaussian design: V_cf/V* = 1.0000 (V* = 34.84).
+  - Quadratic-logistic design: V* = 57.67, V_cf = 57.82, V_split = 115.63, epoch-greedy factor
+    5.785.
+  - Monte Carlo of the full estimator at n = 1000 (498 of 500 replications) gives
+    n Var = 75.7 (s.e. 4.8), against V_cf = 57.8. The parameter-only check with the true laws
+    of X and eta gives 70.0, 63.3 and 57.7 (s.e. 1.8) at n = 1000, 4000 and 16000, against
+    57.46. So the gap is a finite-sample effect, and at n = 1000 regret can be 20 to 30% above
+    the asymptotic constant.
+- **Interior optimum (decision recorded in the settings note).** U'(phi) = -f_Q(phi) taubar(phi),
+  with taubar(phi) = E(W - c | Q = phi). The optimum is interior when taubar rises through zero.
+  alpha - c crossing zero is neither necessary nor sufficient, and since c is free in generated
+  data, E(W | Q = phi) increasing is enough.
+- **Settings note (`online_settings.tex`, rewritten, 8 pages).**
+  - New section "Running the experiments": open-weight models (Qwen3/Qwen3.5, Llama 3.1) served
+    with vLLM; problem sets PopQA, GSM8K, MATH, WMT, MT-Bench human judgments; covariates drawn
+    at random (temperature, irrelevant context length); a pool of about 20,000 units; replay.
+  - Great Lakes posted GPU rates (ITS rates page, December 2026): about $0.11/GPU-hour on
+    spgpu (A40, 48 GB) and $0.16 on gpu_mig40 (40 GB A100 slices). A pool is roughly ten
+    GPU-hours. The throughput figure behind that is a rough estimate for the pilot to replace.
+  - Literature, checked on arXiv, ACL Anthology and publisher pages by subagents.
+    - Moskvoretskii et al. (ACL 2025) threshold uncertainty scores for adaptive retrieval with
+      Llama-3.1-8B on six QA sets: the best template.
+    - Jung, Brahman and Choi (ICLR 2025) is exactly the judge-escalation threshold rule.
+    - ThinkSwitcher (arXiv 2025) is a threshold rule for switching on long reasoning.
+    - No published study gates LLM post-editing by a QE threshold.
+    - RouterBench stores per-prompt outcomes of 11 models but apparently no token
+      log-probabilities.
+- **Open.**
+  - (E1+) for the Theorem 2 estimator.
+  - Conjecture 2: the folds are dependent through the thresholds.
+  - The nonparametric case and finite-sample corrections.
+  - Citations to confirm against source texts: Gill-Levit conditions, Bickel (1982), BKRW
+    chapter numbers, and the Self-RAG venue.
+  - Whether to rename "epoch-greedy": a contextual-bandit algorithm of that name exists
+    (not verified); author decision.
+
 ## 2026-12-03 - Online student project: regret notes reviewed and pushed (Claude)
 
 Side track for this year's student project on online threshold learning; the paper is
