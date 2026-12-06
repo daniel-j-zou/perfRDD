@@ -9,6 +9,28 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-06 - Data figure for the taxi application: tip against fare, 600 rides (Claude)
+
+Author asked to add the tip-against-fare panel of the 600-ride taxi preview to Section 6.
+New script `experiments/scripts/taxi_sample_figure.py` draws 600 rides at random (seed
+20261205) from the main specification's sample (R2-E1, n = 633,616) in the style of the
+introduction figures, with gray guides at the suggested tips. It is Figure 3 of the paper,
+in §6.1, and the results figure is now Figure 4.
+
+Verified numbers (printed by the script): of all rides, 51.4% of tips below $15 equal $2,
+$3 or $4, and 51.7% of tips from $15 equal 20%, 25% or 30% of the fare to within a cent
+(the 600-ride sample: 52.2% and 58.6%; 58 treated rides, largest fare $42.10, largest tip
+$9.00, so nothing is clipped). Below $15 a further quarter of tips are exactly $1, which is
+not a suggestion. The paper's new sentence says "about half of all tips equal one of the
+three suggestions".
+
+Why not redraw Figures 1 and 2 from the taxi data (checked with a preview): against eta
+the two menus overlap but the effect (about -$0.8 to +$0.4) is too small next to the
+banded tips to see a gap, and the trim window there is set by the 0.5% caps (99% of rides
+supported), so the trimmed zones are slivers. The simulated introduction figures stay.
+
+---
+
 ## 2026-12-05 - ACA dose screen: support yes, identification no as built; medical scan (Claude)
 
 Author: "Run whatever you would like." Follow-up to "ACA subsidy data fetched; social-science dose
