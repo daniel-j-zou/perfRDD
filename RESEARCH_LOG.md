@@ -21,7 +21,8 @@ then: "yes, run earn_post and check the WA wage records".
   now) give Washington a measured score: WBA = (average of the two highest base-period
   quarters) / 25, nearest dollar (down from 1 July 1983), matches 91.6% of 38,739 claims (95% of
   interior claims with a matching base period; Landais's proxy: 4.5% of interior claims). New
-  `ui_cwbh.wa_frame()` / `load_wa(outcome)`; `SCHED["WA"]["round"]` updated (proxy path unchanged).
+  `ui_cwbh.wa_frame()` / `load_wa(outcome)`, with the rounding in `WA_ROUND` (the proxy path and
+  its 42,247-claim sample are unchanged).
   WA weeks paid reproduces the four-state result (-2.4 weeks at 70% of today's rates, -2.15 in
   LA/ID/MO/NM).
 - **Earnings in dollars are leakage.** Utility of cutting every rate to 60%: WA earnings in

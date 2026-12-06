@@ -90,9 +90,8 @@ SCHED: Dict[str, Dict[str, Steps]] = {
            "max": [("1900-01-01", 126.0), ("1978-01-04", 128.0), ("1979-06-25", 137.0), ("1980-07-06", 150.0),
                    ("1981-07-01", 163.0), ("1982-07-01", 178.0), ("1983-07-01", 185.0)],
            "start": [("1979-06-25", 1.0)],
-           # nearest dollar, down from 1 Jul 1983: read from the wage-record score (wa_frame, 2026-12-06);
-           # the proxy score cannot show the rounding
-           "round": [("1900-01-01", 2.0), ("1983-07-01", 1.0)]},
+           # the proxy score cannot show the rounding; wa_frame uses WA_ROUND instead
+           "round": [("1900-01-01", 0.0)]},
 }
 MAXDUR = {"LA": 28.0, "ID": 26.0, "MO": 26.0, "NM": 26.0, "WA": 30.0}  # LA 26 from 3 Apr 1983
 FRAC_BPW = {"LA": 2 / 5, "ID": np.nan, "MO": 1 / 3, "NM": 3 / 5, "WA": 1 / 3}
@@ -379,6 +378,8 @@ def load_dose(states: Sequence[str] = ("LA", "ID", "MO", "NM"), outcome: str = "
 # --------------------------------------------------------------------------- WA wage records
 WA_WAGES = RAW / "rawdata" / "WAwag.dta"
 N_QTR = 20  # wage records cover 1979Q1 (t = 0) to 1983Q4 (t = 19)
+# WA rounding read from the wage-record score: nearest dollar, down from 1 Jul 1983 (codes as ROUND)
+WA_ROUND = [("1900-01-01", 2.0), ("1983-07-01", 1.0)]
 
 WA_OUTCOMES = {
     "weeks_paid": OUTCOMES["weeks_paid"],
@@ -440,6 +441,8 @@ def wa_frame(rebuild: bool = False) -> pd.DataFrame:
     d["bpw_wages"] = bp.sum(1)
     d["hqw_wages"] = bp.max(1)
     d["s"] = np.sort(bp, 1)[:, -2:].mean(1)
+    d["round_b"] = np.select([d.bby >= pd.Timestamp(day) for day, _ in WA_ROUND[::-1]],
+                             [code for _, code in WA_ROUND[::-1]])
     d["s_cap"] = d.max_b * d.frac_b
     d["s_floor"] = d.min_b * d.frac_b
     d["wba_formula"] = schedule_dollars(d.s, d.frac_b, d.min_b, d.max_b, d.round_b.to_numpy())

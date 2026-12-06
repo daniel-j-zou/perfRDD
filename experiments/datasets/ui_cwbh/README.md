@@ -66,9 +66,9 @@ the employer. `wa_wages()` caches the person columns; `wa_frame()` and `load_wa(
   base-period wages within 2% for 84% (exactly for 43%). With s = the average of the two highest
   quarters, WBA = s / 25 to the nearest dollar (down from 1 July 1983) matches 95% of interior
   claims whose base period matches and 91.6% of all claims; Landais's proxy score matches 4.5%
-  of interior claims. Off-formula claims are dropped, as in the other states. `SCHED["WA"]["round"]`
-  now records this rounding; the proxy path is unaffected (its interior score is imputed from the
-  WBA).
+  of interior claims. Off-formula claims are dropped, as in the other states. The rounding is
+  `WA_ROUND`, used only by `wa_frame`; the proxy path keeps `SCHED["WA"]["round"]` (up), so its
+  sample (42,247 WA claims) is unchanged.
 - **Outcomes** (1984 dollars; missing when the window passes 1983Q4): `earn_q1_3` and `earn_q5_8`
   (mean earnings a quarter in quarters 1-3 and 5-8 after tb), `employed_q1_4` (any earnings in
   quarters 1-4), `recall_q1_4` (earnings in quarters 1-4 from an employer that paid the claimant
