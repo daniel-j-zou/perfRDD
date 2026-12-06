@@ -9,6 +9,34 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-05 - Dose schedules: binary outcomes allowed; first look at what that opens (Claude)
+
+- **Decision (author):** "For the differing intensities setting, I'm also fine with binary
+  outcomes too, since we have machinery to tackle that." Binary outcomes are allowed for the
+  dose-schedule side track, fitted with the logit of `manuscript/binary_outcome_vlbw.tex`.
+  This replaces "continuous outcomes only" (2026-11-02) there; the interpretability criteria
+  (2026-11-12) stay. Recorded in `PROJECT_SCOPE.md` and criterion 6 of
+  `experiments/datasets/DOSE_SCHEDULE_DATASETS_20261028.md`.
+- **In-hand binary outcomes are not better than UI** (numbers from the existing runs):
+  - Medicare DSH, hospital absent from the IPPS file two years on: base rate 2.75%
+    (n = 19,859); at an 8% add-on -2.4 to -2.9 pp (rotation sd 1.4-1.6 pp) in DPP bins
+    10-30, nearly the whole base rate; "exit" also counts conversions to critical access
+    and ID changes.
+  - Lending Club, charged off: +0.6 to +1.8 pp at 15% vs 12%, supported only within about
+    one grade; eta is the platform's information beyond the borrower data, hard to name.
+- **ACA premium subsidies, first check** (the share of income a household pays for the
+  benchmark plan, set by income relative to poverty; schedules 2014-20 and 2021-25, enhanced
+  credits ended after 2025): in our CPS ASEC file (income years 2015-19, adults 26-64, all
+  states), log income-to-poverty on demographics, family, citizenship, state and year has
+  R^2 0.245 overall, 0.187 at 100-600% of poverty and 0.080 at 139-400%; adding weeks and
+  hours worked gives 0.321 / 0.226 / 0.103. Uninsured 15.2%, marketplace 2.4% at 139-400%.
+  So the outcome is the policy's goal and the data are public, but transport would be local
+  (UI CWBH: 0.44), and the 2021 schedule change coincides with pandemic-era Medicaid rules.
+  Script: scratchpad only (`aca_r2.py`, reads `cps_medicaid.adapter.sample_frame`).
+- Nothing built; the candidate list went to the author in chat.
+
+— Claude
+
 ## 2026-12-05 - Online student project: Proposition 2 checked by quadrature; the 1.0000 entry is rounding (Claude)
 
 Follow-up to the 2026-12-03 entry "the regret upper bounds proved". The author said "Yes, run it"

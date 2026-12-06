@@ -319,7 +319,9 @@ only when the author asks; it does not change the sections above.
 - **Dose schedules:** the continuous-dose estimator on real data
   (`experiments/datasets/DOSE_SCHEDULE_DATASETS_20261028.md`). Candidate settings are
   ranked by interpretability: the dose a real lever, eta nameable, a natural X preferred
-  to a higher R^2 (author, 2026-11-12). Chile SEP is on hold. The
+  to a higher R^2 (author, 2026-11-12). Binary outcomes are allowed (author, 2026-12-05),
+  using the GLM note's logit machinery; before that only continuous outcomes were
+  considered (2026-11-02). Chile SEP is on hold. The
   CWBH data asks users to contact its maintainers for a formal agreement, which needs
   an author decision before any publication.
 - **Binary outcomes** (2026-11-11): a generalized linear outcome model for a binary Y.
@@ -463,6 +465,7 @@ asks whether to update the file first.
 
 | Date | Decision | Source |
 | --- | --- | --- |
+| 2026-12-05 | Dose schedules (Treatment Intensities): binary outcomes are allowed, handled with the logit machinery of the GLM note; this replaces "continuous outcomes only" (2026-11-02) for this side track; the interpretability criteria stay | Author: "For the differing intensities setting, I'm also fine with binary outcomes too, since we have machinery to tackle that" (2026-12-05); log "Dose schedules: binary outcomes allowed" |
 | 2026-12-03 | Taxi location-scale alternative reported as a range, $12.45 to $12.75, instead of $12.45 alone; the upper end is the combined spline-score and location-scale row ($12.75 [$12.21, $13.14], paired difference from the main estimate -$0.12 [-$0.70, +$0.31]); §6.3 and §7 changed to match | Author: "Draft a revision", then "Apply all three" (2026-12-03); log "Taxi: location-scale alternative becomes a range" (2026-12-03); manuscript 1dd08bf |
 | 2026-12-02 | Bootstrap proof (Theorem H1, Appendix 8 since 2026-11-30) taken out of the paper and kept as an in-progress note, `bootstrap_validity.tex`, to bring up later (for example in review); supplement back to Appendices 1-7; main text back to "supported by simulation, not proved", keeping the 2026-11-29 coverage summary; minor fixes and external theorem numbers wait in the note (revises 2026-11-30 "Add it to the appendix") | Author: "keep the bootstrap validity theorem as an in-progress item outside of the appendix, only to be brought up later, such as during review"; "Standalone note" (2026-12-02); log "Weekly scope review" (2026-12-02) |
 | 2026-12-02 | Taxi: the row with the effect also linear in log distance ($13.30) is dropped, with one validation sentence kept in Appendix 5; the effect stays linear in distance; the range across rows where the effect varies with distance is $11.76 to $13.15 again ($1.39 wide instead of $1.54) | Author: "Keep the linear distance one. You should get a narrower interval right?"; "Drop row, keep a sentence" (2026-12-02); log "Weekly scope review" (2026-12-02) |

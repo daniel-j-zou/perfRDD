@@ -16,8 +16,10 @@ next paper, outside `PROJECT_SCOPE.md`.
 4. An outcome after the dose, and enough units.
 5. Best: a second schedule for comparable units (another state, year, vendor or rate table),
    which makes the score-direction modifier testable (one one-to-one schedule cannot).
-6. **The outcome is continuous** (author, 2026-11-02): binary outcomes such as exit or default
-   are out.
+6. **The outcome is continuous or binary.** Continuous only from 2026-11-02; binary outcomes
+   such as exit, default or coverage are allowed since 2026-12-05 (author: "I'm also fine with
+   binary outcomes too, since we have machinery to tackle that"), fitted with the logit of
+   `manuscript/binary_outcome_vlbw.tex`.
 7. **Interpretable for a paper** (author, 2026-11-12): "A big component of success is
    interpretability. The goal is to present in a paper. I want the treatment to make sense,
    eta to be mostly interpretable." So the dose should be a lever a policymaker or clinician
