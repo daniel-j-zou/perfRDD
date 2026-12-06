@@ -9,6 +9,45 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-05 - ACA dose screen: support yes, identification no as built; medical scan (Claude)
+
+Author: "Run whatever you would like." Follow-up to "ACA subsidy data fetched; social-science dose
+scan" (same date).
+
+- **Adapter** `experiments/datasets/aca_subsidy/adapter.py` (CPS ASEC survey years 2019-2026,
+  coverage years 2018-2025): adults 26-64, not tax dependents, outside AK and HI, no Medicare,
+  military or VA coverage; 539,025 person-years. Score: log tax-unit income (Census tax-model AGI
+  over the `TAX_ID` unit if it files, total money income otherwise) over the HHS guideline of year
+  t - 1 (ASPE table, read 2026-12-05). Dose: applicable percentage, defined at 139% and above and,
+  before 2021, below 400%. Doses checked by hand (2014 at 140%: 3.41; 2021 at 175%: 1.00).
+- **Screen** `experiments/scripts/aca_dose.py` (first stage on all adults so the dose window does
+  not truncate it; linear probability; reference 8.5; logs `runs/dose_schedule/log_aca_*.txt`):
+  - R^2 of Q on X 0.506, sd of the predicted part 0.94 (UI CWBH 0.44); coverage 78-97% in every
+    income bin and dose. The ACS 2018 check (0.33) was lower because POVPIP is top-coded and has
+    no tax units.
+  - Insured, baseline linear in X: -11.1 to -9.2 points at dose 0 and -8.2 to -9.5 at dose 2
+    against 8.5, the wrong sign; with a spline in the fitted score -9.4 / -7.3 to -7.9. Coverage
+    rises with income itself (employer coverage) and the dose rises with income within a year.
+  - With a spline in the score (effect identified only by the 2021 change): insured -0.4 to +1.2
+    points at doses 0-6 below 400%, rotation sd 1.4-5.8; marketplace -1.0 to +1.0, sd 0.5-2.9.
+  - Weighted means, adults without employer coverage, 2019-20 vs 2021-22: insured +4.2, +5.3,
+    +9.5, +6.4 points in the bins 139-175-200-250-300%, from Medicaid (200-250%: 25.2 -> 34.5%)
+    rather than the marketplace (16.4 -> 17.3%): pandemic continuous enrollment. 2024-25:
+    marketplace up in every bin, +9 to +10 points at 400-600%, where the dose is undefined before
+    2021.
+  - Verdict: the setting has support but not, as built, identification. A redesign (dose =
+    expected contribution relative to the benchmark premium, using state benchmark premiums and
+    the age curve; away from the Medicaid range and the 2020-2024 Medicaid rules) is written in
+    the README and not built.
+- **Medical scan** (Sonnet subagent, web only; claims are its, with URLs, and not re-checked here
+  except where stated): ranking in `experiments/datasets/DOSE_SCHEDULE_DATASETS_20261028.md`.
+  Nothing is open data. PhysioNet credentialing (already an author to-do) would unlock MIMIC-IV
+  and eICU-CRD (208 hospitals, hospital protocols as second schedules); the next routes are the
+  WWARN/IDDO antimalarial weight-band data (application) and NCTN carboplatin trials with the
+  capped Calvert formula (dbGaP).
+
+— Claude
+
 ## 2026-12-05 - Two motivating figures in the paper's Introduction (Claude)
 
 Author: "I want some figures in the paper too, for motivation. Add a polished version

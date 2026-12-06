@@ -1,8 +1,9 @@
 # ACA premium subsidies as a dose schedule (Claude, 2026-12-05)
 
 Requested by the author: "Get the data" (2026-12-05), after this setting was proposed for the
-dose-schedule (Treatment Intensities) side track once binary outcomes were allowed. Data only
-so far: no adapter, no runs.
+dose-schedule (Treatment Intensities) side track once binary outcomes were allowed. Adapter
+(`adapter.py`, CPS ASEC) and a first screen (`experiments/scripts/aca_dose.py`) built the same day;
+verdict at the end.
 
 | Field | Value |
 |---|---|
@@ -83,3 +84,35 @@ passes `unzip -t`).
   employer 60.4%. Over all incomes sd of the predicted part is about half a log point, so
   transport may span about half of the sloped part of the schedule (133-400%, 1.1 log points);
   the coverage check by score bin is the real test.
+
+## Adapter (CPS ASEC, coverage years 2018-2025)
+
+`adapter.load()`: adults 26-64, not tax dependents, outside Alaska and Hawaii, no Medicare, military
+or VA coverage; 539,025 person-years. Score: log of tax-unit income (Census tax-model AGI summed over
+the `TAX_ID` unit when it files, total money income otherwise) over the HHS guideline of year t - 1
+for the unit's size (guidelines from ASPE, read 2026-12-05). Dose: the applicable percentage
+(`applicable_percentage()`), NaN below 139% and, in 2018-2020, at 400% or more. 283,679 person-years
+at 139-600%; 341,779 with a defined dose. `adapter.design()` gives X (demographics, family,
+citizenship, weeks, hours, employment status, major occupation and industry, state, year).
+
+## First screen (2026-12-05): support yes, identification no as built
+
+`python -m experiments.scripts.aca_dose --outcome insured|marketplace --baseline x|t_spline|q_spline`
+(logs `runs/dose_schedule/log_aca_*.txt`). Linear probability fits; reference dose 8.5.
+
+- Support: R^2 of Q on X 0.506 over all adults (sd of the predicted part 0.94); coverage 78-97%
+  in every income bin and dose.
+- Baseline linear in X: insured falls by 9-11 points at doses 0-2 against 8.5, the wrong sign; a
+  spline in the fitted score changes little. Coverage rises steeply with income itself (employer
+  coverage), and within a year the dose rises with income, so the income gradient leaks into the
+  dose effect.
+- Baseline with a spline in the score itself (the effect then comes only from the 2021 change of
+  schedule): insured -0.4 to +1.2 points, rotation sd 1.4-5.8; marketplace -1.0 to +1.0, sd 0.5-2.9.
+- Weighted means, adults without employer coverage, 2019-20 -> 2021-22: insured +4 to +9.5 points
+  at 139-300%, but from Medicaid (200-250%: Medicaid 25.2 -> 34.5%, marketplace 16.4 -> 17.3%),
+  i.e. pandemic continuous enrollment. In 2024-25 marketplace coverage is up everywhere, most at
+  400-600% (+9 to +10 points), the group the 2021 change made eligible and for which the
+  applicable-percentage dose is undefined before 2021.
+- A redesign would take the dose as the expected contribution relative to the benchmark premium
+  (state benchmark premiums by year and the federal age curve), so that "no credit" has a value,
+  and would keep away from the Medicaid range and the 2020-2024 Medicaid rules. Not built.

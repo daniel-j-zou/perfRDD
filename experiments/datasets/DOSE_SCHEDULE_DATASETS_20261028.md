@@ -158,4 +158,23 @@ survey data), Medicare Advantage rebate shares and Italian mayors' pay (weak). P
 leave: the brief's premise was wrong (California SB 83 lengthened leave; SB 951, effective
 2025, raised the low-earner rate) and no public leave-taking data were found.
 
-**Medical:** scan pending.
+**ACA screen (same day):** support is good (R^2 0.51 on the CPS, coverage 78-97%), but the
+additive baseline lets the income gradient of coverage into the dose effect (wrong sign), and with
+a flexible income control only the 2021 change identifies the effect, which coincides with
+pandemic Medicaid continuous enrollment: null and imprecise. Details in `aca_subsidy/README.md`.
+
+**Medical, ranked** (Sonnet subagent, web only; nothing here is open data, every route needs an
+application or credentialing; adherence to the protocol is not verified in any named dataset):
+
+| Rank | Setting | Dose and protocol | Outcome | Access | Main weakness |
+|---|---|---|---|---|---|
+| 1 | Heparin and insulin nomograms in MIMIC-IV plus eICU-CRD (208 hospitals, 2014-15, over 200,000 admissions) | infusion rate by aPTT or glucose; hospitals as second schedules | aPTT or glucose in range (binary), next value (continuous) | one PhysioNet credentialing, separate DUAs | eICU drug rates need reconstruction from mL/h and concentration; hospital protocols not documented |
+| 2 | Artemether-lumefantrine and other antimalarials by weight band (WWARN/IDDO pooled trials; AL dose study 14,327 patients) | tablets by weight band, so mg/kg is a sawtooth in weight; other drugs have other bands | day-7 lumefantrine level (continuous), PCR-adjusted failure (binary) | IDDO data access application (timeline, fee unknown) | dose flat within a band; reference is the lowest band, not zero; eta = weight beyond age and height (nutrition) is nameable |
+| 3 | Carboplatin by the Calvert formula with GFR capped at 125 mL/min (NCTN trial archive, now via dbGaP) | AUC x (min(GFR, 125) + 25): a capped dose, like the UI cap | platelet nadir (continuous), grade 3-4 toxicity (binary) | dbGaP request (steps not verified) | cap often not recorded; few trials share one formula |
+| 4 | ARDSNet ALVEOLI (BioLINCC), lower vs higher PEEP-FiO2 tables | PEEP from FiO2; two randomized tables | mortality, oxygenation | BioLINCC request | 549 patients; FiO2 is itself set by clinicians |
+| 5 | Epoetin dosing by hemoglobin in dialysis (USRDS) | units per week by Hb | Hb, transfusion | free, DUA + IRB, US only | facility protocols vary and are not observed |
+
+Also listed and weaker: Michigan anticoagulation registry (warfarin by INR; collaboration only),
+AmsterdamUMCdb and SICdb, HALF-PINT and NICE-SUGAR insulin trials (availability not found),
+BSA-capped chemotherapy in Vivli or Project Data Sphere (the cap is rarely a recorded variable),
+neonatal dosing (no dataset found), WHO weight-band HIV dosing (no data route found).
