@@ -127,6 +127,10 @@ plain meaning? Settings that run but fail this test are not paper material.
 | All of Us (statins) | LDL before and after statins, the 2026 guideline change (7.5% -> 3% risk) as a second schedule | confirm that U-M has a signed DURA (Confirm DURA tool at https://www.researchallofus.org/register/ or aoudurasupport@vumc.org); then register, verify identity, training, code of conduct; $300 initial credits |
 | Michigan test scores (optional; Proposal A is weak) | outcome for `mi_proposal_a` | MI School Data disallows bots: download M-STEP grades 3-8 district files by hand (https://www.mischooldata.org/grades-3-8-state-testing-includes-psat-data-performance) into `mi_proposal_a/data/raw/mischooldata/` |
 | Chapter 70 archive copies (optional) | FY 2016-22 spreadsheets came from the Internet Archive | say whether archive copies of the official DESE files are acceptable, or ask sfinance@doe.mass.edu |
+| SNF Value-Based Purchasing facility files (FY 2019-2026) | budget-neutral incentive multiplier, logistic in the performance score; FY 2022-23 flat (readmission measure suppressed) as a second schedule; about 14,000 SNFs a year; outcome = readmission rate in the payment year (from the file two years later) | data.cms.gov answers 403 to scripts on provider-data. From a browser, on the "Nursing homes including rehab services" archived-data page of data.cms.gov, download one monthly archive zip per year for 2019-2025 (e.g. the June file) and the current "SNF VBP Facility-Level Dataset" CSV (dataset 284v-j9fz), into `experiments/datasets/snf_vbp/data/raw/` |
+| Canada Child Benefit (Canadian Income Survey public use microdata, catalogue 72M0003X) | benefit by family net income, number and ages of children; the 2016 reform as a second schedule; outcome mother's employment | Statistics Canada's site runs a bot check that Claude does not pass. From a browser, download the CIS PUMF for several years on both sides of July 2016 (e.g. 2014-2019) into `experiments/datasets/ccb/data/raw/` |
+| ARDSNet ALVEOLI (BioLINCC) | two randomized PEEP-FiO2 tables; outcome mortality; 549 patients | BioLINCC request (account, research plan, IRB approval or exemption, data use agreement) |
+| DiaTrend (optional) | insulin pumps with the bolus calculator's suggested correction and the patient's settings (54 subjects); AZT1D failed for lack of these | Synapse account, the Certified User quiz and the data-use click-through (https://www.synapse.org/); expect manual overrides and automatic boluses to limit it |
 
 ## Scan of 2026-12-05: binary outcomes allowed (Claude)
 
@@ -178,3 +182,49 @@ Also listed and weaker: Michigan anticoagulation registry (warfarin by INR; coll
 AmsterdamUMCdb and SICdb, HALF-PINT and NICE-SUGAR insulin trials (availability not found),
 BSA-capped chemotherapy in Vivli or Project Data Sphere (the cap is rarely a recorded variable),
 neonatal dosing (no dataset found), WHO weight-band HIV dosing (no data route found).
+
+## Quick-access tests and figures, 2026-12-05/06 (Claude)
+
+The author: "i need data that does not take weeks. find more data", then "and test them";
+"can you run these?" (CHIP, Canada Child Benefit, ARDSNet); then "try exhaustion as Y for UI.
+Also give me figures for every setting you try, I want utility and the estimation of alpha,
+and in the photos include Y, X, Q, \eta". Only data that could be fetched without an
+application were tested; the rest are in the AUTHOR TO-DO table.
+
+| Setting | Access | Dose and rule | Test | Verdict |
+|---|---|---|---|---|
+| `mips_qpp` (new): MIPS payment adjustments, performance years 2017-2024 | open static CSVs on data.cms.gov (rate-limited) | payment adjustment (% of Part B payments in year t + 2) on the final score; one schedule per year (threshold 3 to 75 points, cuts to 9%, bonus above 70-89) | with a spline in the score, cuts of 1-6% lower "still in MIPS at t + 2" by 2-15 points at scores 15-60, but only through 2020-21; without those years the cells are noise; bonuses null (`mips_qpp/README.md`) | weak |
+| `chip_premiums` (new): CHIP / Medicaid premiums for children, 51 state schedules x 2015-19 | KFF / Georgetown tables (transcribed), ACS children | monthly family premium by income relative to poverty | with a spline in the score, insured flat; public coverage -3 to -4.5 points at $40 a month at 201-400% of poverty (`chip_premiums/README.md`) | partly sticks; cross-state identification only |
+| `sfpark` (new): San Francisco demand-responsive meter rates, 2011-13 | open (SFMTA evaluation page) | rate change by band occupancy in the last period: +$0.25 at 80%+, 0 at 60-80, -$0.25 at 30-60, -$0.50 below 30 | the published rule reproduces at most 65-66% of the 64,908 block-hour rate changes; half of the bands at 30-60% got no change | does not fit: a fuzzy rule |
+| `azt1d` (new): type 1 diabetes pumps and CGM, 25 subjects | open (Mendeley, CC BY 4.0) | correction insulin by glucose, target and sensitivity | within-subject correlation of correction with glucose 0.45-0.49 (manual) and 0.02 (automatic); settings for 2 of 25 subjects | does not fit |
+| SNF Value-Based Purchasing | data.cms.gov provider-data pages, API and archives answer 403 to scripts | incentive multiplier, logistic in the performance score, budget-neutral | not run (Internet Archive copies of files the host blocks were not used) | needs a browser download (to-do) |
+| Canada Child Benefit | StatCan bot check | benefit by family net income and children | not run | needs a browser download (to-do) |
+| ARDSNet ALVEOLI | BioLINCC application | PEEP by FiO2, two randomized tables | not run | needs an application (to-do) |
+| FEMA Individuals and Households Program | OpenFEMA (open) | repair award on verified loss, capped | field lists only | set aside: no outcome after the award |
+| NFIP policies | OpenFEMA (open) | premium from the rate table | field lists only | set aside: no policy identifier, so no take-up or renewal outcome |
+| Hospital Value-Based Purchasing | IPPS impact files on disk (`medicare_dsh`) | adjustment linear in the total performance score | not run | low priority: about +/-2% of base payments, like ESRD QIP (null) |
+
+**UI exhaustion (CWBH, 2026-12-06).** New outcome `exhausted` (tier-1 benefits paid reach the
+tier-1 entitlement; 33.4% of claims). Linear probability, main CWBH specification. Against the
+cap, at the median eta: -24 points at 45% of the cap, -12 at 60%, -7 at 75%, -1 at 90%; larger
+for higher eta at the same benefit. Utility, over claimants whose new benefit is supported:
+every replacement rate cut to 60% lowers exhaustion by 10.8 points (rotations 9.8-11.4; 85% of
+claimants supported); a budget-neutral lower cap with a higher rate (same predicted UI dollars)
+raises it by 1.8-1.9 points at caps 0.84-0.88 (rate x1.30-1.57). Part of the effect is
+mechanical: the entitlement is min(26 x WBA, a share of base-period earnings), so a lower
+benefit lengthens potential weeks.
+
+**Figures** (`experiments/scripts/dose_settings_figures.py`; PNG, PDF and the plotted numbers in
+`simulations/dose_schedule/settings/`): `cwbh_exhausted`, `chip_insured`, `chip_public`,
+`aca_insured`, `aca_marketplace`, `mips_present`, `mips_present_no2020_21`. Each shows
+alpha_hat by eta at three doses, alpha_hat by dose at the eta quartiles, and the utility of a
+one-parameter family, with a box defining Y, A, Q, X, eta and Z. The utility averages over the
+units whose new dose is supported at their eta: the tensor fit is wild where no unit has that
+(eta, dose) pair (CWBH weeks paid at eta = 1.2, a = 0.6: +210, -9 and +59 weeks in the three
+rotations), and averaging over all units let one rotation drive the mean. Utility of "no
+premium / no contribution / no adjustment" against today (percentage points, rotation range):
+CHIP insured -0.02 (-0.07 to +0.02); CHIP public coverage +0.32 (+0.19 to +0.43), over all
+children with a defined premium, 24% of whom pay one; ACA insured -0.8 (-8.2 to +3.6); ACA
+marketplace +1.7 (-0.8 to +4.5); MIPS still in MIPS +0.9 (-1.6 to +2.9; 58% supported);
+MIPS without 2020-21 +0.3 (-1.9 to +2.2; 55% supported). All of these are noise except CHIP public
+coverage, whose effect changes sign with eta (positive below eta = -0.5), a sign of leakage.

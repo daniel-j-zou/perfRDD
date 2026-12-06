@@ -53,7 +53,7 @@ STATES = ("LA", "ID", "MO", "NM", "WA")
 COLS = ["id", "yr", "rectype", "r2v18", "r2v20", "r2v21", "r3v7", "r4v9", "r3v17", "r2v31", "r4v16",
         "r2v51", "r2v52", "r2v23", "r2v24", "r2v25", "r2v27", "r2v28", "r2v30", "r2v36", "r2v10", "r2v11",
         "r2v12", "r2v13", "r2v14", "r3v13", "r3v25", "r3v26", "r3v27", "r3v29", "r3v32", "r3v33", "r3v39",
-        "r3v10"]
+        "r3v10", "r2v26", "r2v37"]
 
 # (start date of the benefit year, value). Sorted; the first value applies before the first date.
 Steps = List[Tuple[str, float]]
@@ -199,6 +199,10 @@ def frame(states: Sequence[str] = STATES, rebuild: bool = False) -> pd.DataFrame
     d["duration"] = (d.end_claim - d.start_claim).dt.days / 7.0
     d["potdur"] = d.r2v30.astype(float)
     d["benefits_t1"] = d.r2v36.astype(float)
+    # tier-1 exhaustion (added 2026-12-06): total tier-1 benefits paid (r2v36) reach the tier-1
+    # entitlement (r2v26, dollars, before dependents' allowances and pension reductions), $1 slack
+    d["entitlement_t1"] = d.r2v26.astype(float)
+    d["exhausted"] = (d.benefits_t1 >= d.entitlement_t1 - 1.0).astype(float).where(d.entitlement_t1 > 0)
     age = (d.yr.astype(float) - d.r2v11.astype(float)).where(d.r2v11 != 99)
     d["age"] = age
     d["male"] = (d.r2v10 == 1).astype(float).where(~d.r2v10.isin([0, 9]))
@@ -254,6 +258,7 @@ OUTCOMES = {
     "weeks_paid": "weeks of UI paid in the benefit year (CWBH r2v52, all tiers)",
     "duration": "claimed duration: weeks from the first to the last certified week (Landais)",
     "weeks_claimed": "weeks claimed in the benefit year (r2v51)",
+    "exhausted": "1 if tier-1 benefits paid (r2v36) reach the tier-1 entitlement (r2v26) less $1",
 }
 
 

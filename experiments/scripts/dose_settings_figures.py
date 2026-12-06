@@ -1,0 +1,440 @@
+"""Figures for the dose-schedule settings tried in the data round of 2026-12-05/06 (Claude, 2026-12-06).
+
+Requested by the author (2026-12-06): "try exhaustion as Y for UI. Also give me figures for every
+setting you try, I want utility and the estimation of alpha, and in the photos include Y, X, Q, eta".
+
+One figure per setting and outcome. Binary outcomes, linear probability fits, shown in percentage
+points. Panels:
+
+  A. alpha_hat(eta, a) + (a - a_ref) mean(Z'tau_hat): the effect of dose a against the reference
+     dose, for units with latent part eta, at three doses. Lines average the three role rotations,
+     bands span them. Solid where eta lies inside the 2.5-97.5% eta range of the units given a dose
+     near a; dashed outside (extrapolation).
+  B. The same surface against the dose, at the quartiles of eta.
+  C. Utility: the change in the mean outcome when today's schedule is replaced by a member of a
+     one-parameter family, averaged over each rotation's evaluation fold (band: rotations). Grey,
+     right axis: share of units whose new dose is supported at their eta.
+  D. (UI only) the budget-neutral family: cap kappa, rate set so that predicted UI dollars paid
+     (weeks paid x weekly benefit, with the weeks response from the weeks-paid fit) stay at today's.
+
+A box under the panels defines Y, A, Q, X, eta, Z and the family. Where the setting's screen used
+a spline in Q as extra baseline columns ("q_spline"), the figures do too: the dose effect then
+comes only from differences between schedules at the same score.
+
+    python -m experiments.scripts.dose_settings_figures cwbh_exhausted aca_insured chip_insured ...
+
+Figures (PNG and PDF) and the plotted numbers (JSON) go to
+experiments/datasets/simulations/dose_schedule/settings/.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import textwrap
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+
+from experiments.methods import dose_schedule as ds  # noqa: E402
+from experiments.scripts import dose_schedule_apply as app  # noqa: E402
+from experiments.scripts.dose_schedule_figures import FIG as FIG0  # noqa: E402
+from experiments.scripts.dose_schedule_redesign import solve_budget  # noqa: E402
+
+FIG = FIG0 / "settings"
+BLUE, ORANGE, GREEN = "#1f5f9e", "#d95f02", "#1b9e77"
+DOSE_COLORS = [BLUE, ORANGE, GREEN]
+ETA_COLORS = ["#3d3c38", "#7a7873", "#b4b2ab"]
+GREY = "#8a8984"
+RC = {"font.family": "serif", "font.serif": ["cmr10"], "mathtext.fontset": "cm",
+      "axes.formatter.use_mathtext": True, "pdf.fonttype": 42, "font.size": 10.5,
+      "axes.labelsize": 10.5, "xtick.labelsize": 9.5, "ytick.labelsize": 9.5, "legend.fontsize": 9,
+      "axes.linewidth": 0.6, "axes.spines.top": False, "axes.spines.right": False,
+      "axes.unicode_minus": False}
+
+
+# --------------------------------------------------------------------------- estimation
+def fits_for(prob, cluster, extra=None, seed=0):
+    """Per rotation: (fit, eta, evaluation mask, fit mask), as in ds.estimate."""
+    fold = ds.make_folds(len(prob.Y), seed, cluster)
+    n_fit = (prob.in_range & (fold == 1)).sum()
+    K, k = max(3, int(round(n_fit ** 0.2))), max(3, int(round(n_fit ** (1 / 7))))
+    out = []
+    for r0, r1, r2 in ds.ROTATIONS:
+        _, eta, _ = ds.first_stage(prob.Q, prob.X, fold == r0)
+        out.append((ds.outcome_fit(prob, eta, fold == r1, K, k, extra_cols=extra), eta, fold == r2, fold == r1))
+    return out, K, k
+
+
+def surface(prob, fits, e, a):
+    """(3, len) array: f_hat(e, a) + (a - a_ref) mean(Z'tau_hat) for each rotation."""
+    a_ref = prob.basis.a_ref
+    out = []
+    for fit, eta, ev, _ in fits:
+        m = ev & prob.in_range
+        zbar = float(np.mean(prob.Z[m] @ fit.tau)) if prob.Z.shape[1] else 0.0
+        out.append(fit.f(e, a) + (np.asarray(a, float) - a_ref) * zbar)
+    return np.array(out)
+
+
+def supported(eta_fit, A_fit, eta_eval, a_new, n_cells=20, probs=(0.025, 0.975)):
+    """Per unit: is the new dose in a dose cell whose fit-fold units have eta ranges covering the
+    unit's eta (the unit-level version of ds.support_share)."""
+    edges = np.unique(np.quantile(A_fit, np.linspace(0, 1, n_cells + 1)))
+    lo, hi = np.full(len(edges) - 1, np.nan), np.full(len(edges) - 1, np.nan)
+    cell = np.clip(np.searchsorted(edges, A_fit, side="right") - 1, 0, len(edges) - 2)
+    for j in range(len(edges) - 1):
+        m = cell == j
+        if m.sum() >= 30:
+            lo[j], hi[j] = np.quantile(eta_fit[m], probs)
+    cn = np.clip(np.searchsorted(edges, a_new, side="right") - 1, 0, len(edges) - 2)
+    return (eta_eval >= lo[cn]) & (eta_eval <= hi[cn])
+
+
+def utility(prob, fits, dose_fn, thetas):
+    """Change in the mean outcome from today's doses to dose_fn(theta, idx), per rotation, among the
+    evaluation units whose new dose is supported at their eta (elsewhere the fitted surface is an
+    extrapolation and can be wild); also the supported share and the all-unit mean (for the record)."""
+    a_ref = prob.basis.a_ref
+    vals, sup, allm = (np.full((3, len(thetas)), np.nan) for _ in range(3))
+    for r, (fit, eta, ev, fi) in enumerate(fits):
+        e = np.where(ev & prob.in_range)[0]
+        f = np.where(fi & prob.in_range)[0]
+        g0 = ds.gain(fit, eta[e], prob.Z[e], prob.A[e], a_ref)
+        for j, th in enumerate(thetas):
+            a1 = dose_fn(th, e)
+            dg = ds.gain(fit, eta[e], prob.Z[e], a1, a_ref) - g0
+            ok = supported(eta[f], prob.A[f], eta[e], a1)
+            vals[r, j], sup[r, j], allm[r, j] = np.mean(dg[ok]), ok.mean(), np.mean(dg)
+    return vals, sup, allm
+
+
+# --------------------------------------------------------------------------- settings
+def q_spline(prob):
+    lo, hi = np.quantile(prob.Q[prob.in_range], [0.005, 0.995])
+    return ds.bspline(prob.Q, lo, hi, 8)[:, 1:]
+
+
+def cwbh_exhausted():
+    from experiments.datasets.ui_cwbh import adapter as ad
+    cfg = app.cwbh(argparse.Namespace(x="linear", outcome="exhausted", seed=0))
+    prob, cluster = cfg["prob"], cfg["cluster"]
+    floor = prob.a_lo
+    # weeks paid for the same claims, for the budget of panel D
+    s = ad.load_dose(outcome="exhausted")
+    keep, _ = app._cwbh_sample(s, "main")
+    d = ad.dose_frame()
+    d = d[np.isfinite(d.exhausted)].reset_index(drop=True)
+    assert len(d) == len(s.Q) and np.allclose((d.s / d.s_cap).to_numpy(), s.Q)
+    weeks = d.weeks_paid.to_numpy(float)[keep]
+    prob_w = ds.DoseProblem(prob.Q, prob.X, prob.A, weeks, prob.Z, prob.basis, a_lo=prob.a_lo)
+    x = np.exp(prob.Q)
+
+    def budget_neutral(fits):
+        fits_w, _, _ = fits_for(prob_w, cluster)
+        kappas = np.round(np.arange(0.84, 1.001, 0.02), 3)   # below ~0.84 no rate spends the budget
+        U, sup, th = (np.full((3, len(kappas)), np.nan) for _ in range(3))
+        for r in range(3):
+            fit_e, eta, ev, fi = fits[r]
+            fit_w = fits_w[r][0]
+            assert np.allclose(fits_w[r][1], eta)
+            idx = np.where(ev & prob.in_range)[0]
+            fidx = np.where(fi & prob.in_range)[0]
+            A0 = np.clip(x[idx], floor, 1.0)
+            gw0 = ds.gain(fit_w, eta[idx], prob.Z[idx], A0, 1.0)
+            ge0 = ds.gain(fit_e, eta[idx], prob.Z[idx], A0, 1.0)
+            w0 = weeks[idx]
+            cost0 = np.mean(w0 * A0)
+            for j, kap in enumerate(kappas):
+                def cost(t):          # weeks response where the new dose is supported, today's weeks elsewhere
+                    a1 = np.clip(t * x[idx], floor, kap)
+                    ok = supported(eta[fidx], prob.A[fidx], eta[idx], a1)
+                    return np.mean((w0 + ok * (ds.gain(fit_w, eta[idx], prob.Z[idx], a1, 1.0) - gw0)) * a1)
+                t = solve_budget(cost, cost0, 0.5, 3.0)
+                if np.isnan(t):
+                    continue
+                a1 = np.clip(t * x[idx], floor, kap)
+                ok = supported(eta[fidx], prob.A[fidx], eta[idx], a1)
+                th[r, j] = t
+                U[r, j] = np.mean((ds.gain(fit_e, eta[idx], prob.Z[idx], a1, 1.0) - ge0)[ok])
+                sup[r, j] = ok.mean()
+        labels = [f"{k:.2f}\n$\\times${t:.2f}" if np.isfinite(t) else f"{k:.2f}" for k, t in zip(kappas, np.nanmean(th, 0))]
+        return dict(thetas=kappas, vals=U, sup=sup, theta0=1.0, ticklabels=labels, budget_param=np.nanmean(th, 0).tolist(),
+                    xlabel="cap $\\kappa$ / today's cap, and the rate multiplier\nthat keeps predicted UI dollars at today's",
+                    title="D. Utility, budget-neutral")
+
+    return dict(
+        title="UI benefits (CWBH: LA, ID, MO, NM claims, 1976-83): Y = exhausted tier-1 benefits",
+        prob=prob, cluster=cluster, extra=None, band=lambda a: 0.05 * (prob.A.max() - prob.A.min()),
+        doses=[0.45, 0.6, 0.75], dose_fmt=lambda a: f"$a$ = {a:.0%} of the cap", a_grid=np.round(np.arange(0.3, 1.0001, 0.025), 3),
+        dose_xlabel="dose $a$ = weekly benefit / cap", ylab="exhaustion vs. the cap (pp)", scale=100.0,
+        families=[dict(fn=lambda th, e: np.clip(th * x[e], floor, 1.0), thetas=np.linspace(0.6, 1.0, 9), theta0=1.0,
+                       xlabel="replacement rate $\\theta$ / today's (cap fixed)", title="C. Utility, no budget")],
+        budget=budget_neutral,
+        defs=[("Y", "1 if the claimant drew the whole tier-1 entitlement (tier-1 benefits paid $\\geq$ entitlement $-$ \\$1); mean "),
+              ("A", "weekly benefit / state maximum $=\\min(e^Q, 1)$ (the schedule of the claim's state and period); reference $a = 1$ (the cap)"),
+              ("Q", "log(high-quarter earnings / the earnings at which the cap starts to bind)"),
+              ("X", "age, age$^2$, education, dependents, household size, sex, race, expects recall, base-period / high-quarter earnings, "
+                    "weeks worked, industry, state $\\times$ quarter-of-claim cells"),
+              ("\\eta", "$Q - X'\\hat\\gamma$: earnings relative to claimants with the same $X$ (latent ability)"),
+              ("Z", "age, sex, education, state (modify the linear dose term)"),
+              ("U", "C: every replacement rate scaled by $\\theta$; D: lower cap $\\kappa$ with a higher rate, same predicted UI dollars. "
+                    "Part of the effect is mechanical: entitlement $=\\min(26\\times$WBA, a share of base-period earnings), so a lower "
+                    "benefit lengthens potential weeks for many claimants")])
+
+
+def chip(outcome):
+    from experiments.scripts import chip_dose as cd
+    d, prob, region = cd.setup(outcome)
+    a_bar = prob.basis.a_bar
+    A = prob.A
+    ylab = {"insured": "insured vs. no premium (pp)", "public": "public coverage vs. no premium (pp)"}[outcome]
+    ydef = {"insured": "1 if the child has any health coverage (ACS HICOV); mean ",
+            "public": "1 if the child has Medicaid, CHIP or other means-tested coverage (ACS HINS4); mean "}[outcome]
+    return dict(
+        title=f"CHIP / Medicaid premiums for children (ACS 2015-19, 51 state schedules): Y = {'child insured' if outcome == 'insured' else 'public coverage'}",
+        prob=prob, cluster=d.hh.to_numpy(), extra=q_spline(prob), band=lambda a: max(2.0, 0.1 * a),
+        doses=[11.0, 20.0, 40.0], dose_fmt=lambda a: f"\\${a:g} a month", a_grid=np.linspace(0.0, a_bar, 31),
+        dose_xlabel="dose $a$ = monthly family premium (\\$)", ylab=ylab, scale=100.0,
+        families=[dict(fn=lambda th, e: np.clip(th * A[e], 0.0, a_bar), thetas=np.linspace(0.0, 1.5, 13), theta0=1.0,
+                       xlabel="every premium scaled by $\\theta$ (0: no premiums)", title="C. Utility")],
+        defs=[("Y", ydef),
+              ("A", "monthly family premium for the child's Medicaid/CHIP at the family's income, state and year (KFF tables; "
+                    "step between 151, 201, 251, 301% of poverty; \\$0 below 151% and in the 21 states without premiums); reference \\$0"),
+              ("Q", "log(family income / poverty line)"),
+              ("X", "child's age, sex, race and ethnicity, citizenship; householder's education, employment, hours, sex, age; "
+                    "family size, number of children; state and year indicators; plus a spline in $Q$ (the effect comes from "
+                    "comparing states' schedules at the same income)"),
+              ("\\eta", "$Q - X'\\hat\\gamma$: family income relative to families with the same $X$"),
+              ("Z", "child's age, householder employed"),
+              ("U", "every premium multiplied by $\\theta$ ($\\theta = 1$ today); children with a defined premium")])
+
+
+def mips(drop=()):
+    from experiments.scripts import mips_dose as md
+    d, prob = md.setup("present", drop_years=drop)
+    a_lo, a_bar = prob.a_lo, prob.basis.a_bar
+    A = prob.A
+    years = ", ".join(str(y) for y in sorted(d.year.unique()))
+    return dict(
+        title=f"MIPS payment adjustments (performance years {years}): Y = still in MIPS two years later",
+        prob=prob, cluster=d.tin.to_numpy(), extra=md.baseline_cols(prob, "q_spline"), band=lambda a: 0.25,
+        doses=[-4.0, -1.0, 1.75], dose_fmt=lambda a: f"$a$ = {a:+g}%", a_grid=np.linspace(a_lo, a_bar, 41),
+        dose_xlabel="dose $a$ = payment adjustment (% of Part B payments)", ylab="present vs. no adjustment (pp)", scale=100.0,
+        families=[dict(fn=lambda th, e: np.clip(th * A[e], a_lo, a_bar), thetas=np.linspace(0.0, 1.5, 13), theta0=1.0,
+                       xlabel="every adjustment scaled by $\\theta$ (0: none)", title="C. Utility")],
+        defs=[("Y", "1 if the clinician (NPI) is in the MIPS file of year $t+2$; mean "),
+              ("A", "payment adjustment in year $t+2$ (% of Part B payments) from the final score, by the year's schedule "
+                    "(threshold 3 to 75 points, cuts to $-9$%, budget-neutral bonus); reference $a = 0$"),
+              ("Q", "MIPS final score (0-100) in performance year $t$"),
+              ("X", "log patients, log allowed charges, log practice size, years in Medicare, group reporting, small, rural, "
+                    "HPSA, hospital-based, non-patient-facing, facility-based, ASC; specialty, state and year indicators; "
+                    "plus a spline in $Q$ (the effect comes from the year-to-year change of schedule)"),
+              ("\\eta", "$Q - X'\\hat\\gamma$: score relative to clinicians with the same practice traits"),
+              ("Z", "group reporting, small practice"),
+              ("U", "every adjustment multiplied by $\\theta$ ($\\theta = 1$ today), kept inside the observed range")])
+
+
+def aca(outcome):
+    from experiments.scripts import aca_dose as acd
+    d, prob, region = acd.setup(outcome)
+    a_bar = prob.basis.a_bar
+    A = prob.A
+    ylab = {"insured": "insured vs. 8.5% (pp)", "marketplace": "marketplace coverage vs. 8.5% (pp)"}[outcome]
+    ydef = {"insured": "1 if insured at any time in the year (CPS ASEC); mean ",
+            "marketplace": "1 if covered by a marketplace plan (CPS ASEC); mean "}[outcome]
+    return dict(
+        title=f"ACA premium tax credit (CPS ASEC, coverage years 2018-25): Y = {'insured' if outcome == 'insured' else 'marketplace coverage'}",
+        prob=prob, cluster=d.hh.to_numpy(), extra=q_spline(prob), band=lambda a: 0.25,
+        doses=[2.0, 4.0, 6.0], dose_fmt=lambda a: f"$a$ = {a:g}% of income", a_grid=np.linspace(0.0, a_bar, 31),
+        dose_xlabel="dose $a$ = applicable percentage (% of income)", ylab=ylab, scale=100.0,
+        families=[dict(fn=lambda th, e: np.clip(th * A[e], 0.0, a_bar), thetas=np.round(np.arange(0.0, 1.1501, 0.1), 2), theta0=1.0,
+                       xlabel="every applicable percentage scaled by $\\theta$", title="C. Utility")],
+        defs=[("Y", ydef),
+              ("A", "applicable percentage: the share of income expected for the benchmark plan (ACA schedule 2018-20, "
+                    "ARPA/IRA schedule 2021-25); undefined below 139% and, before 2021, at 400% or more; reference 8.5%"),
+              ("Q", "log(tax-unit income / HHS poverty guideline)"),
+              ("X", "age, age$^2$, sex, race and ethnicity, education, married, children, tax-unit size, citizenship, weeks and "
+                    "hours worked, employment status, major occupation and industry, state and year indicators; plus a spline "
+                    "in $Q$ (the effect comes from the 2021 change of schedule)"),
+              ("\\eta", "$Q - X'\\hat\\gamma$: income relative to adults with the same $X$"),
+              ("Z", "age, female, bachelor's degree"),
+              ("U", "every applicable percentage multiplied by $\\theta$ ($\\theta = 1$ today); adults with a defined dose")])
+
+
+SETTINGS = {"cwbh_exhausted": cwbh_exhausted,
+            "chip_insured": lambda: chip("insured"), "chip_public": lambda: chip("public"),
+            "mips_present": lambda: mips(), "mips_present_no2020_21": lambda: mips((2020, 2021)),
+            "aca_insured": lambda: aca("insured"), "aca_marketplace": lambda: aca("marketplace")}
+
+
+# --------------------------------------------------------------------------- figure
+def _title(ax, text):
+    ax.set_title(text, loc="left", fontsize=10.5)
+
+
+def _ylim(ax, lo, hi):
+    pad = 0.1 * (hi - lo + 1e-12)
+    ax.set_ylim(lo - pad, hi + pad)
+
+
+def wrap_math(text, width):
+    """textwrap.wrap that never breaks inside $...$ (an escaped \\$ is a literal dollar)."""
+    t = text.replace("\\$", "\x01")
+    parts = t.split("$")
+    for i in range(1, len(parts), 2):
+        parts[i] = parts[i].replace(" ", "\x00")
+    out = textwrap.wrap("$".join(parts), width=width)
+    return [w.replace("\x00", " ").replace("\x01", "\\$") for w in out]
+
+
+def figure(name, cfg):
+    prob, sc = cfg["prob"], cfg["scale"]
+    a_ref = prob.basis.a_ref
+    fits, K, k = fits_for(prob, cfg["cluster"], cfg["extra"])
+    _, eta_all, _ = ds.first_stage(prob.Q, prob.X, np.ones(len(prob.Q), bool))
+    inr = prob.in_range
+    e_grid = np.linspace(*np.quantile(eta_all[inr], [0.025, 0.975]), 200)
+
+    def eta_range(a):
+        near = inr & (np.abs(prob.A - a) <= cfg["band"](a))
+        return np.quantile(eta_all[near], [0.025, 0.975]) if near.sum() > 30 else (np.nan, np.nan)
+
+    record = {"name": name, "title": cfg["title"], "n": int(len(prob.Y)), "n_in_range": int(inr.sum()),
+              "mean_Y": float(prob.Y[inr].mean()), "R2_Q_on_X": float(1 - np.var(eta_all) / np.var(prob.Q)),
+              "K": K, "k": k, "a_ref": a_ref, "panels": {}}
+    fams = list(cfg["families"])
+    n_panels = 2 + len(fams) + (1 if cfg.get("budget") else 0)
+    fig = plt.figure(figsize=(3.9 * n_panels + 0.4, 6.0))
+    gs = fig.add_gridspec(2, n_panels, height_ratios=[3.0, 1.6], hspace=0.6, wspace=0.62)
+
+    # A. effect against eta at three doses
+    ax = fig.add_subplot(gs[0, 0])
+    lo_y, hi_y = 0.0, 0.0
+    rec = []
+    for c, a in zip(DOSE_COLORS, cfg["doses"]):
+        e_lo, e_hi = eta_range(a)
+        inside = (e_grid >= e_lo) & (e_grid <= e_hi)
+        cur = sc * surface(prob, fits, e_grid, np.full(len(e_grid), a))
+        m = cur.mean(0)
+        if inside.any():
+            ax.fill_between(e_grid[inside], cur.min(0)[inside], cur.max(0)[inside], color=c, alpha=0.18, lw=0)
+            lo_y, hi_y = min(lo_y, cur.min(0)[inside].min()), max(hi_y, cur.max(0)[inside].max())
+        ax.plot(e_grid[inside], m[inside], color=c, lw=1.8, label=cfg["dose_fmt"](a))
+        ax.plot(e_grid, np.where(inside, np.nan, m), color=c, ls="--", lw=1.0)
+        rec.append({"a": a, "eta_supported": [float(e_lo), float(e_hi)], "eta": e_grid[::10].tolist(),
+                    "mean": m[::10].tolist(), "min": cur.min(0)[::10].tolist(), "max": cur.max(0)[::10].tolist()})
+    record["panels"]["A"] = rec
+    ax.axhline(0, color=GREY, lw=0.7)
+    _ylim(ax, lo_y, hi_y)
+    ax.set_xlabel("latent part $\\eta$ of the score $Q$")
+    ax.set_ylabel(f"$\\hat\\alpha(\\eta, a)$ (pp)\n{cfg['ylab']}", fontsize=9.5)
+    ax.legend(frameon=False, loc="best", handlelength=1.5)
+    _title(ax, "A. $\\hat\\alpha$ by $\\eta$ (dashed: unsupported)")
+
+    # B. effect against the dose at the quartiles of eta
+    ax = fig.add_subplot(gs[0, 1])
+    grid = cfg["a_grid"]
+    rng = np.array([eta_range(a) for a in grid])
+    lo_y, hi_y = 0.0, 0.0
+    rec = []
+    for c, q in zip(ETA_COLORS, (0.25, 0.5, 0.75)):
+        e = float(np.quantile(eta_all[inr], q))
+        cur = sc * surface(prob, fits, np.full(len(grid), e), grid)
+        m = cur.mean(0)
+        inside = (rng[:, 0] <= e) & (e <= rng[:, 1])
+        if inside.any():
+            ax.fill_between(grid[inside], cur.min(0)[inside], cur.max(0)[inside], color=c, alpha=0.18, lw=0)
+            lo_y, hi_y = min(lo_y, cur.min(0)[inside].min()), max(hi_y, cur.max(0)[inside].max())
+        ax.plot(grid[inside], m[inside], "o-", color=c, lw=1.6, ms=2.5, label=f"$\\eta$ = {e:+.2f} ({q:.0%} quantile)")
+        ax.plot(grid, np.where(inside, np.nan, m), color=c, ls="--", lw=1.0)
+        rec.append({"eta": e, "quantile": q, "a": grid.tolist(), "mean": m.tolist(), "min": cur.min(0).tolist(),
+                    "max": cur.max(0).tolist(), "supported": inside.tolist()})
+    record["panels"]["B"] = rec
+    ax.axhline(0, color=GREY, lw=0.7)
+    ax.axvline(a_ref, color=GREY, lw=0.7, ls=":")
+    _ylim(ax, lo_y, hi_y)
+    ax.set_xlabel(cfg["dose_xlabel"])
+    ax.set_ylabel(f"$\\hat\\alpha(\\eta, a)$ (pp)\n{cfg['ylab']}", fontsize=9.5)
+    ax.legend(frameon=False, loc="lower right", handlelength=1.5, fontsize=8.5)
+    _title(ax, "B. $\\hat\\alpha$ by dose (dotted: reference)")
+
+    # C (and D). utility
+    ucurves = []
+    for f in fams:
+        vals, sup, allm = utility(prob, fits, f["fn"], f["thetas"])
+        ucurves.append(dict(f, vals=vals, sup=sup, all_units=allm))
+    if cfg.get("budget"):
+        ucurves.append(cfg["budget"](fits))
+    for j, u in enumerate(ucurves):
+        ax = fig.add_subplot(gs[0, 2 + j])
+        th, vals, sup = np.asarray(u["thetas"], float), sc * u["vals"], u["sup"]
+        j0 = int(np.argmin(np.abs(th - u["theta0"])))
+        vals = vals - vals[:, [j0]]
+        ok = np.isfinite(vals).all(0)
+        ax.fill_between(th[ok], vals.min(0)[ok], vals.max(0)[ok], color=BLUE, alpha=0.18, lw=0)
+        ax.plot(th[ok], vals.mean(0)[ok], "o-", color=BLUE, lw=1.8, ms=3)
+        ax.axhline(0, color=GREY, lw=0.7)
+        ax.axvline(u["theta0"], color=GREY, lw=0.7, ls=":")
+        ax.set_ylabel("$U(\\theta) - U$(today) (pp)\nmean $Y$ of supported units", fontsize=9.5)
+        ax.set_xlabel(u["xlabel"])
+        if "ticklabels" in u:
+            ax.set_xticks(th)
+            ax.set_xticklabels([t if i % 2 == 0 else "" for i, t in enumerate(u["ticklabels"])], fontsize=8)
+        ax2 = ax.twinx()
+        ax2.plot(th[ok], sup.mean(0)[ok], color=GREY, lw=1.1, ls="--")
+        ax2.set_ylim(0, 1.02)
+        ax2.spines["right"].set_visible(True)
+        ax2.tick_params(axis="y", colors=GREY, labelsize=8.5)
+        ax2.set_ylabel("supported share (dashed)", color=GREY, fontsize=8.5)
+        _title(ax, u["title"] + " (dotted: today)")
+        record["panels"][u["title"][0]] = {"x": th.tolist(), "mean": vals.mean(0).tolist(), "min": vals.min(0).tolist(),
+                                           "max": vals.max(0).tolist(), "supported": sup.mean(0).tolist(),
+                                           "budget_param": u.get("budget_param"),
+                                           "all_units_mean": None if u.get("all_units") is None else
+                                           (sc * (u["all_units"] - u["all_units"][:, [j0]])).mean(0).tolist()}
+        print(f"  {u['title']}: x, mean (pp), rotation min, max, supported share")
+        for t, m_, lo_, hi_, s_ in zip(th, vals.mean(0), vals.min(0), vals.max(0), sup.mean(0)):
+            print(f"    {t:7.3f} {m_:8.3f} {lo_:8.3f} {hi_:8.3f} {s_:6.3f}", flush=True)
+
+    # definitions
+    axt = fig.add_subplot(gs[1, :])
+    axt.axis("off")
+    width = int(44 * n_panels)
+    lines = []
+    for sym, text in cfg["defs"]:
+        if sym == "Y":
+            text = text + f"{record['mean_Y']:.3f}; units with a defined dose: {record['n_in_range']:,}"
+        if sym == "\\eta":
+            text = text + f"; $R^2$ of $Q$ on $X$ = {record['R2_Q_on_X']:.2f}"
+        wrapped = wrap_math(text, width)
+        lines.append(f"${sym}$:  " + wrapped[0])
+        lines += ["        " + w for w in wrapped[1:]]
+    axt.text(0.0, 1.0, "\n".join(lines), transform=axt.transAxes, va="top", ha="left", fontsize=9, linespacing=1.35)
+    fig.suptitle(cfg["title"], x=0.01, y=1.035, ha="left", fontsize=11.5)
+    fig.text(0.01, 0.99, "Model: $E\\{Y(a) \\mid X, \\eta\\} = b(\\eta) + X'\\beta + \\alpha(\\eta, a) + (a - a_{\\rm ref}) Z'\\tau$,"
+             "  $Q = X'\\gamma + \\eta$,  $A = s(Q)$.  Lines: mean of 3 role rotations; bands: their range. "
+             "Utility: mean change among units whose new dose is supported at their $\\eta$.",
+             ha="left", fontsize=9, color="#3d3c38")
+    return fig, record
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("names", nargs="+", choices=sorted(SETTINGS))
+    a = p.parse_args()
+    FIG.mkdir(parents=True, exist_ok=True)
+    for name in a.names:
+        print("==", name, flush=True)
+        with plt.rc_context(RC):
+            fig, rec = figure(name, SETTINGS[name]())
+            fig.savefig(FIG / f"{name}.png", dpi=170, bbox_inches="tight")
+            fig.savefig(FIG / f"{name}.pdf", bbox_inches="tight")
+        plt.close(fig)
+        json.dump(rec, open(FIG / f"{name}.json", "w"), indent=1, default=float)
+        print("wrote", FIG / f"{name}.png", flush=True)
+
+
+if __name__ == "__main__":
+    main()

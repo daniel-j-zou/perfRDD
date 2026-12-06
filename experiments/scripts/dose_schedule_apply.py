@@ -297,7 +297,7 @@ def main():
     p.add_argument("--x", default="linear", choices=["linear", "cubic"], help="taxi: baseline in distance")
     p.add_argument("--cwbh_spec", default="main", choices=["main", "v1"],
                    help="cwbh: main (exact schedule, state in Z) or v1 (rounded dose, Z = age, sex, education)")
-    p.add_argument("--outcome", default=None, help="ui: weeks, benefits, spell or earn_post; cwbh: weeks_paid, duration, weeks_claimed")
+    p.add_argument("--outcome", default=None, help="ui: weeks, benefits, spell or earn_post; cwbh: weeks_paid, duration, weeks_claimed, exhausted")
     args = p.parse_args()
     for name in args.names:
         run(name, args)

@@ -9,6 +9,64 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-06 - UI exhaustion as the outcome; figures for every setting tried; MIPS, CHIP, SFpark, AZT1D (Claude)
+
+Author: "i need data that does not take weeks. find more data", "and test them" (2026-12-05);
+"can you run these?" (CHIP, Canada Child Benefit, ARDSNet); then "try exhaustion as Y for UI.
+Also give me figures for every setting you try, I want utility and the estimation of alpha, and
+in the photos include Y, X, Q, \eta" (2026-12-06). Dataset details:
+`experiments/datasets/DOSE_SCHEDULE_DATASETS_20261028.md` (section "Quick-access tests and
+figures, 2026-12-05/06") and each folder's README.
+
+- **UI exhaustion (CWBH).** New outcome `exhausted` in `ui_cwbh/adapter.py`: tier-1 benefits paid
+  (`r2v36`) reach the tier-1 entitlement (`r2v26`, newly read; claim caches rebuilt, old columns
+  unchanged) less $1. 33.4% of the dose sample; 14,736 of the 15,103 claims with a tier-2
+  payment are exhausted. Screen: `dose_schedule_apply cwbh --outcome exhausted`
+  (log `runs/dose_schedule/cwbh_exhausted.log`). Effect against the cap at the median eta:
+  -24 points at 45% of the cap, -12 at 60%, -7 at 75%, -1 at 90% (mean 33.6%), larger
+  for higher eta. Utility: every rate cut to 60% lowers exhaustion by 10.8 points (rotations 9.8-11.4;
+  85% of claimants supported); the budget-neutral lower cap with a higher rate (same predicted
+  UI dollars, weeks response only where supported) raises it by 1.8-1.9 points at caps 0.84-0.88.
+  Part of the effect is mechanical (entitlement = min(26 x WBA, a share of base-period
+  earnings), so a lower benefit lengthens potential weeks).
+- **Extrapolation in the utility (affects the paper's Fig. 2A number).** The tensor fit
+  f(eta, a) is wild in cells with no claimants (high eta at low doses): at eta = 1.2, a = 0.6 the
+  three rotations give +210, -9 and +59 weeks. The no-budget utility of the paper (Fig. 2A,
+  `dose_schedule_applications.tex` "No budget") averages over all claimants: 3.0 weeks at 70% of
+  today's rate (rotations 2.1-4.7). Over the claimants whose new benefit is supported (90%) it is
+  2.15 (2.0-2.3); at 90% of the rate 0.54 against 0.56. The conclusion (weeks fall with the rate)
+  holds; the number at 70% does not. The budget-neutral panel (2B) was not rechecked. Not
+  changed in the manuscript; reported to the author.
+- **Figures** `experiments/scripts/dose_settings_figures.py`, output
+  `experiments/datasets/simulations/dose_schedule/settings/` (PNG, PDF, JSON of the plotted
+  numbers): for each setting, alpha_hat by eta at three doses, alpha_hat by dose at the eta
+  quartiles, the utility of a one-parameter family (mean change among units whose new dose is
+  supported, with the supported share), and a box defining Y, A, Q, X, eta, Z and the family.
+  Seven figures: `cwbh_exhausted`, `chip_insured`, `chip_public`, `aca_insured`,
+  `aca_marketplace`, `mips_present`, `mips_present_no2020_21`. Utility of removing the dose
+  (no premium, no contribution, no adjustment): CHIP insured -0.02 points, CHIP public +0.32
+  (24% of children pay a premium), ACA insured -0.8 (rotations -8.2 to +3.6), ACA marketplace
+  +1.7 (-0.8 to +4.5), MIPS +0.9 and, without 2020-21, +0.3 (both about +/-2). Only UI is
+  precise; CHIP public coverage changes sign with eta (positive below eta = -0.5), a sign of
+  leakage.
+- **MIPS** (`mips_qpp`, new): weak. Payment adjustment on the final score, one schedule a year, 2.46 million
+  clinician-years. With a spline in the score, cuts of 1-6% lower "still in MIPS at t + 2" by
+  2-15 points at scores 15-60, but the cells come from 2020-21 (first cuts at those scores,
+  automatic COVID hardship exceptions); without those years they are noise. Bonuses null.
+  `mips_qpp/README.md`.
+- **CHIP premiums** (`chip_premiums`, new): partly sticks. Monthly family premium by income relative to poverty, 51 state schedules x
+  2015-19 (transcribed from the KFF / Georgetown tables), 1.57 million ACS children with a
+  defined premium. With a spline in the score, insured is flat and public coverage falls 3-4.5
+  points at $40 a month at 201-400% of poverty; identification is cross-state only.
+  `chip_premiums/README.md`.
+- **Not fitting a deterministic rule:** SFpark (the published rule reproduces at most 65-66% of
+  rate changes) and AZT1D (no correction rule; settings for 2 of 25 subjects), so no alpha and
+  no figure. SNF VBP, Canada Child Benefit, ARDSNet and DiaTrend need the author (to-do rows).
+
+— Claude
+
+---
+
 ## 2026-12-06 - Data figure for the taxi application: tip against fare, 600 rides (Claude)
 
 Author asked to add the tip-against-fare panel of the 600-ride taxi preview to Section 6.
