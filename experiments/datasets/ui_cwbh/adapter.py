@@ -18,6 +18,8 @@ date the benefit year began:
 
 WA reports only base-period wages (bpw) and the highest quarter (hqw); as Landais does, the
 second quarter is proxied by (bpw - hqw) / 3, so the WA score is measured with error.
+``wa_frame`` / ``load_wa`` (2026-12-06) instead compute the WA score from the state's quarterly
+wage records (``WAwag.dta``, 1979-83), which also give post-claim earnings and recall outcomes.
 Rounding was read from the data (see ``rule_check``).
 
 Sample (Landais's ``cleaning_cwbh_v1.do`` and the state programs): monetarily eligible,
@@ -88,7 +90,9 @@ SCHED: Dict[str, Dict[str, Steps]] = {
            "max": [("1900-01-01", 126.0), ("1978-01-04", 128.0), ("1979-06-25", 137.0), ("1980-07-06", 150.0),
                    ("1981-07-01", 163.0), ("1982-07-01", 178.0), ("1983-07-01", 185.0)],
            "start": [("1979-06-25", 1.0)],
-           "round": [("1900-01-01", 0.0)]},
+           # nearest dollar, down from 1 Jul 1983: read from the wage-record score (wa_frame, 2026-12-06);
+           # the proxy score cannot show the rounding
+           "round": [("1900-01-01", 2.0), ("1983-07-01", 1.0)]},
 }
 MAXDUR = {"LA": 28.0, "ID": 26.0, "MO": 26.0, "NM": 26.0, "WA": 30.0}  # LA 26 from 3 Apr 1983
 FRAC_BPW = {"LA": 2 / 5, "ID": np.nan, "MO": 1 / 3, "NM": 3 / 5, "WA": 1 / 3}
@@ -367,6 +371,149 @@ def load_dose(states: Sequence[str] = ("LA", "ID", "MO", "NM"), outcome: str = "
             "bpw": d.bpw.to_numpy(float),
             "potdur": d.potdur.to_numpy(float),
             "claim_id": (d.state + "_" + d.id.astype(str)).to_numpy(),
+            "bby": d.bby.to_numpy(),
+        },
+    )
+
+
+# --------------------------------------------------------------------------- WA wage records
+WA_WAGES = RAW / "rawdata" / "WAwag.dta"
+N_QTR = 20  # wage records cover 1979Q1 (t = 0) to 1983Q4 (t = 19)
+
+WA_OUTCOMES = {
+    "weeks_paid": OUTCOMES["weeks_paid"],
+    "exhausted": OUTCOMES["exhausted"],
+    "earn_q1_3": "mean covered earnings a quarter, quarters 1-3 after the benefit-year quarter (1984 $; WA wage records)",
+    "earn_q5_8": "mean covered earnings a quarter, quarters 5-8 after the benefit-year quarter (1984 $; WA wage records)",
+    "employed_q1_4": "1 if any covered earnings in quarters 1-4 after the benefit-year quarter",
+    "recall_q1_4": ("1 if any covered earnings in quarters 1-4 after the benefit-year quarter from an employer that "
+                    "paid the claimant in that quarter or the one before"),
+    "earn_pre": "placebo: mean covered earnings a quarter in the year before the base period (1984 $)",
+    "employed_pre": "placebo: 1 if any covered earnings in the year before the base period",
+    "rel_earn_q1_3": "earn_q1_3 / the score s (both 1984 $)",
+    "rel_earn_q5_8": "earn_q5_8 / the score s (both 1984 $)",
+    "rel_earn_pre": "placebo: earn_pre / the score s",
+}
+
+
+def wa_wages(rebuild: bool = False) -> pd.DataFrame:
+    """WA quarterly wage records (``WAwag.dta``): one row per person x quarter x employer, 1979-83.
+
+    t = quarter index (0 = 1979Q1); pwages = the person's covered wages from that employer in
+    the quarter (dollars; 99,999 is a topcode, 4 rows); fein = employer id (0 = missing). The
+    file's other columns (emp, totwage, taxwage, taxrate) describe the employer. 3,446,717 rows,
+    325,060 people (65,521 of the 65,753 WA claimants). Cached in data/processed/wa_wages.parquet.
+    """
+    f = PROC / "wa_wages.parquet"
+    if rebuild or not f.exists():
+        _require(WA_WAGES)
+        w = pd.read_stata(WA_WAGES, columns=["id", "yr", "qtr", "fein", "pwages"], convert_categoricals=False)
+        w["t"] = ((w.yr - 79) * 4 + w.qtr - 1).astype(int)
+        PROC.mkdir(parents=True, exist_ok=True)
+        w[["id", "t", "fein", "pwages"]].to_parquet(f)
+    return pd.read_parquet(f)
+
+
+def wa_frame(rebuild: bool = False) -> pd.DataFrame:
+    """WA claims with the score and post-claim outcomes from the wage records.
+
+    Kept: Landais's WA sample (``frame``) with wage records and a base period inside the file
+    (benefit year from 1980Q2; 38,739 claims). Base period = the first four of the last five
+    completed quarters before the benefit-year quarter; it reproduces the reported highest
+    quarter for 89.5% of claims and base-period wages within 2% for 84%. Score s = the average of
+    the two highest base-period quarters; WBA = s / 25 to the nearest dollar (down from
+    1 Jul 1983), clipped to the floor and cap: 90.9% of claims on the formula, against 4.5% of
+    interior claims with the proxy score. Outcomes are in 1984 dollars, relative to the quarter
+    the benefit year began (tb), and missing when the window passes 1983Q4.
+    """
+    d = frame(("WA",), rebuild)
+    w = wa_wages(rebuild)
+    tot = w.groupby(["id", "t"]).pwages.sum().unstack(fill_value=0.0).reindex(columns=range(N_QTR), fill_value=0.0)
+    row = pd.Series(np.arange(len(tot)), index=tot.index).reindex(d.id.to_numpy()).to_numpy()
+    tb = ((d.bby.dt.year - 1979) * 4 + d.bby.dt.quarter - 1).to_numpy()
+    keep = np.isfinite(row) & (tb >= 5)
+    d = d[keep].reset_index(drop=True)
+    r, tb = row[keep].astype(int), tb[keep]
+    M = tot.to_numpy(float)
+    bp = np.column_stack([M[r, tb - k] for k in (5, 4, 3, 2)])
+    d["tb"] = tb
+    d["bpw_wages"] = bp.sum(1)
+    d["hqw_wages"] = bp.max(1)
+    d["s"] = np.sort(bp, 1)[:, -2:].mean(1)
+    d["s_cap"] = d.max_b * d.frac_b
+    d["s_floor"] = d.min_b * d.frac_b
+    d["wba_formula"] = schedule_dollars(d.s, d.frac_b, d.min_b, d.max_b, d.round_b.to_numpy())
+    d["on_schedule"] = d.wba_formula == d.wba
+    defl = _cpi()
+    d["defl"] = defl.reindex(d.bby.dt.to_period("M")).to_numpy()
+    qdefl = np.array([defl[(defl.index.year == 1979 + t // 4) & (defl.index.quarter == t % 4 + 1)].mean()
+                      for t in range(N_QTR)])
+    R = M * qdefl[None, :]
+
+    def window(lo, hi):
+        v = np.column_stack([R[r, np.minimum(tb + k, N_QTR - 1)] for k in range(lo, hi + 1)])
+        return v, tb + hi < N_QTR
+
+    v, ok = window(1, 3)
+    d["earn_q1_3"] = np.where(ok, v.mean(1), np.nan)
+    v, ok = window(5, 8)
+    d["earn_q5_8"] = np.where(ok, v.mean(1), np.nan)
+    v, ok = window(1, 4)
+    d["employed_q1_4"] = np.where(ok, (v.sum(1) > 0).astype(float), np.nan)
+    # recall: earnings in quarters 1-4 from an employer (fein > 0) that paid the claimant in tb or tb - 1
+    key = pd.DataFrame({"id": d.id.to_numpy(), "tb": tb, "k": np.arange(len(d))})
+    x = w[(w.fein > 0) & (w.pwages > 0)].merge(key, on="id")
+    last = x[(x.t == x.tb) | (x.t == x.tb - 1)][["k", "fein"]].drop_duplicates()
+    post = x[(x.t >= x.tb + 1) & (x.t <= x.tb + 4)][["k", "fein"]].drop_duplicates()
+    back = np.isin(np.arange(len(d)), last.merge(post, on=["k", "fein"]).k.unique())
+    d["recall_q1_4"] = np.where(ok, back.astype(float), np.nan)
+    # placebo: the year before the base period (quarters tb-9..tb-6), before the claim
+    pre = np.column_stack([R[r, np.clip(tb - k, 0, N_QTR - 1)] for k in (9, 8, 7, 6)])
+    d["earn_pre"] = np.where(tb >= 9, pre.mean(1), np.nan)
+    d["employed_pre"] = np.where(tb >= 9, (pre.sum(1) > 0).astype(float), np.nan)
+    # earnings relative to the score (both in 1984 $): additive in Q when earnings scale with the score
+    s_real = d.s.to_numpy(float) * d.defl.to_numpy(float)
+    for k in ("earn_q1_3", "earn_q5_8", "earn_pre"):
+        d["rel_" + k] = d[k] / s_real
+    return d
+
+
+def load_wa(outcome: str = "earn_q5_8", on_schedule: bool = True, rebuild: bool = False) -> RDDSample:
+    """WA dose sample with the wage-record score: Q = s / s_cap, A = WBA / max_b, a_ref = 1 (the cap)."""
+    if outcome not in WA_OUTCOMES:
+        raise ValueError(f"outcome must be one of {sorted(WA_OUTCOMES)}")
+    d = wa_frame(rebuild)
+    if on_schedule:
+        d = d[d.on_schedule]
+    d = d[(d.s > 0) & np.isfinite(d[outcome])].reset_index(drop=True)
+    X = design(d)
+    return RDDSample(
+        Q=(d.s / d.s_cap).to_numpy(float),
+        X=X.to_numpy(float),
+        Y=d[outcome].to_numpy(float),
+        threshold=1.0,
+        name="ui_cwbh_wa",
+        feature_names=list(X.columns),
+        description=("CWBH UI claims, Washington, benefit years 1980Q2-1983, score from the state wage records. "
+                     f"Q = average of the two highest base-period quarters / the cap kink; A = WBA / cap; "
+                     f"Y = {WA_OUTCOMES[outcome]}."),
+        citation=("Landais (2015), AEJ: Economic Policy 7(4), openICPSR 114581; Continuous Wage and "
+                  "Benefit History data (US DOL), Washington wage records."),
+        treatment_rule=lambda q: (np.asarray(q) < 1.0).astype(int),
+        extras={
+            "A": (d.wba_formula / d.max_b).to_numpy(float),
+            "a_ref": 1.0,
+            "state": d.state.to_numpy(),
+            "Z_names": [z for z in Z_NAMES if z in X.columns],
+            "outcomes": {k: d[k].to_numpy(float) for k in WA_OUTCOMES},
+            "wba": d.wba_formula.to_numpy(float),
+            "max_b": d.max_b.to_numpy(float),
+            "min_b": d.min_b.to_numpy(float),
+            "frac": d.frac_b.to_numpy(float),
+            "s": d.s.to_numpy(float),
+            "s_cap": d.s_cap.to_numpy(float),
+            "defl": d.defl.to_numpy(float),
+            "claim_id": ("WA_" + d.id.astype(int).astype(str)).to_numpy(),
             "bby": d.bby.to_numpy(),
         },
     )

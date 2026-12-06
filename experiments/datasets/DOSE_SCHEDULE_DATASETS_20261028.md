@@ -228,3 +228,16 @@ children with a defined premium, 24% of whom pay one; ACA insured -0.8 (-8.2 to 
 marketplace +1.7 (-0.8 to +4.5); MIPS still in MIPS +0.9 (-1.6 to +2.9; 58% supported);
 MIPS without 2020-21 +0.3 (-1.9 to +2.2; 55% supported). All of these are noise except CHIP public
 coverage, whose effect changes sign with eta (positive below eta = -0.5), a sign of leakage.
+
+**Next-job outcomes (UI, 2026-12-06).** The author asked whether exhaustion is bad and for a
+next-job outcome. No UI data here measure job satisfaction; the CWBH files of LA, ID, MO and NM
+end with the claim. Two sources give earnings after the claim: Upjohn's `earn_post` and the CWBH
+Washington wage records (`WAwag.dta`, 1979-83, now used by `ui_cwbh.load_wa`; they also give
+Washington a measured score, matching 91.6% of benefits instead of the proxy's 4.5% of interior
+claims). Results (details and table in `ui_cwbh/README.md`): earnings in dollars fail a placebo
+(the same model finds +$1,395 a quarter "from" a 60% benefit in the year before the claim), so
+they are leakage; employment within a year (+10.3 pp at 60%, placebo -1.8) and recall to a recent
+employer (+9.4 pp) pass; earnings relative to the score rise (+0.11 to +0.13 at 60%) in
+Washington but not in the Upjohn data (+0.02). Figures: `upjohn_earn_post`,
+`upjohn_rel_earn_post`, `cwbh_wa_{weeks_paid, earn_q1_3, earn_q5_8, earn_pre, rel_earn_q1_3,
+rel_earn_q5_8, rel_earn_pre, employed_q1_4, employed_pre, recall_q1_4}`.

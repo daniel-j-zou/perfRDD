@@ -263,7 +263,137 @@ def aca(outcome):
               ("U", "every applicable percentage multiplied by $\\theta$ ($\\theta = 1$ today); adults with a defined dose")])
 
 
+def _rate_family(x, floor):
+    return dict(fn=lambda th, e: np.clip(th * x[e], floor, 1.0), thetas=np.linspace(0.6, 1.0, 9), theta0=1.0,
+                xlabel="replacement rate $\\theta$ / today's (cap fixed)", title="C. Utility, no budget")
+
+
+def _winsor(Y, mask, groups, p=0.995):
+    """Set values above the p-quantile (within each group, over mask) to that quantile."""
+    Y = Y.copy()
+    for g in np.unique(groups):
+        m = groups == g
+        Y[m] = np.minimum(Y[m], np.quantile(Y[mask & m], p))
+    return Y
+
+
+EARN_NOTE = "top 0.5% set to the 99.5th percentile"
+WA_Y = {
+    "weeks_paid": dict(label="weeks of UI paid", scale=1.0, unit="weeks", ylab="weeks paid vs. the cap", mean_fmt="{:.2f}",
+                       ydef="weeks of UI paid in the benefit year (all tiers); mean "),
+    "earn_q1_3": dict(label="earnings in quarters 1-3 after the claim", scale=1.0, unit="\\$", mean_fmt="\\${:,.0f}",
+                      ylab="earnings a quarter vs. the cap", winsor=True,
+                      ydef=f"mean covered earnings a quarter in quarters 1-3 after the quarter the benefit year began "
+                           f"(1984 \\$, state wage records; {EARN_NOTE}); mean "),
+    "earn_q5_8": dict(label="earnings in quarters 5-8 after the claim (second year)", scale=1.0, unit="\\$",
+                      mean_fmt="\\${:,.0f}", ylab="earnings a quarter vs. the cap", winsor=True,
+                      ydef=f"mean covered earnings a quarter in quarters 5-8 after the quarter the benefit year began "
+                           f"(1984 \\$, state wage records; {EARN_NOTE}); benefit years 1980Q2-1981; mean "),
+    "employed_q1_4": dict(label="any earnings within a year", scale=100.0, unit="pp", ylab="any earnings vs. the cap",
+                          ydef="1 if any covered earnings in quarters 1-4 after the benefit-year quarter; mean "),
+    "earn_pre": dict(label="PLACEBO: earnings in the year before the base period", scale=1.0, unit="\\$",
+                     mean_fmt="\\${:,.0f}", ylab="pre-claim earnings vs. the cap", winsor=True,
+                     ydef=f"placebo, before the claim: mean covered earnings a quarter in quarters 6-9 before the "
+                          f"benefit-year quarter (1984 \\$; {EARN_NOTE}); benefit years 1981-83; mean "),
+    "employed_pre": dict(label="PLACEBO: any earnings in the year before the base period", scale=100.0, unit="pp",
+                         ylab="any pre-claim earnings vs. the cap",
+                         ydef="placebo, before the claim: 1 if any covered earnings in quarters 6-9 before the benefit-year "
+                              "quarter; benefit years 1981-83; mean "),
+    "rel_earn_pre": dict(label="PLACEBO: earnings in the year before the base period / score", scale=1.0, unit="ratio",
+                         ylab="pre-claim earnings / score vs. the cap", winsor=True,
+                         ydef=f"placebo, before the claim: earn\\_pre / $e^Q \\times$ the cap kink (the score $s$; "
+                              f"{EARN_NOTE}); mean "),
+    "rel_earn_q1_3": dict(label="earnings in quarters 1-3 after the claim / score", scale=1.0, unit="ratio",
+                          ylab="earnings / score vs. the cap", winsor=True,
+                          ydef=f"mean covered earnings a quarter in quarters 1-3 after the benefit-year quarter / the score "
+                               f"$s$ (average of the two highest base-period quarters; both 1984 \\$; {EARN_NOTE}); mean "),
+    "rel_earn_q5_8": dict(label="earnings in quarters 5-8 after the claim / score", scale=1.0, unit="ratio",
+                          ylab="earnings / score vs. the cap", winsor=True,
+                          ydef=f"mean covered earnings a quarter in quarters 5-8 after the benefit-year quarter / the score "
+                               f"$s$ (both 1984 \\$; {EARN_NOTE}); benefit years 1980Q2-1981; mean "),
+    "recall_q1_4": dict(label="back with a recent employer within a year", scale=1.0e2, unit="pp",
+                        ylab="recalled vs. the cap",
+                        ydef="1 if covered earnings in quarters 1-4 after the benefit-year quarter come from an employer "
+                             "that paid the claimant in that quarter or the one before (wage records; employer id); mean "),
+}
+
+
+def cwbh_wa(outcome):
+    """CWBH Washington claims with the score and the outcome from the state wage records (adapter.load_wa)."""
+    from experiments.datasets.ui_cwbh import adapter as ad
+    spec = WA_Y[outcome]
+    s = ad.load_wa(outcome)
+    keep, A = app._cwbh_sample(s, "main")
+    fn = s.feature_names
+    Z = s.X[:, [fn.index(c) for c in ("age", "male", "educ")]]
+    Y = _winsor(s.Y, keep, np.zeros(len(s.Y))) if spec.get("winsor") else s.Y
+    lq = np.log(s.Q)
+    a_lo = float(np.floor(100 * A[keep].min()) / 100)
+    prob = ds.DoseProblem(lq[keep], s.X[keep], A[keep], Y[keep], Z[keep], ds.DoseBasis(1.0, 1.0, l=3, a_lo=a_lo), a_lo=a_lo)
+    x = np.exp(prob.Q)
+    return dict(
+        title=f"UI benefits (CWBH Washington claims 1980-83; score and Y from the state wage records): Y = {spec['label']}",
+        prob=prob, cluster=s.extras["claim_id"][keep], extra=None, band=lambda a: 0.05 * (prob.A.max() - prob.A.min()),
+        doses=[0.45, 0.6, 0.75], dose_fmt=lambda a: f"$a$ = {a:.0%} of the cap", a_grid=np.round(np.arange(0.3, 1.0001, 0.025), 3),
+        dose_xlabel="dose $a$ = weekly benefit / cap", ylab=spec["ylab"], scale=spec["scale"], unit=spec["unit"],
+        mean_fmt=spec.get("mean_fmt", "{:.3f}"), families=[_rate_family(x, a_lo)],
+        defs=[("Y", spec["ydef"]),
+              ("A", "weekly benefit / WA maximum $=\\min(e^Q, 1)$ (the schedule of the claim's period; nearest dollar, "
+                    "down from July 1983); reference $a = 1$ (the cap)"),
+              ("Q", "log(average of the two highest base-period quarters in the wage records / the earnings at which the cap "
+                    "starts to bind); the formula reproduces 92% of reported benefits, off-formula claims dropped"),
+              ("X", "age, age$^2$, education, dependents, household size, sex, race, expects recall, base-period / high-quarter "
+                    "earnings, weeks worked, industry, quarter-of-claim cells"),
+              ("\\eta", "$Q - X'\\hat\\gamma$: earnings relative to claimants with the same $X$"),
+              ("Z", "age, sex, education (modify the linear dose term)"),
+              ("U", "every replacement rate scaled by $\\theta$, cap fixed")])
+
+
+def upjohn_earn(relative=False):
+    """Upjohn WA 1988 and IL 1984 claimants (as dose_schedule_apply.ui), Y = earn_post (relative=True: / the score
+    in dollars), winsorized by state."""
+    import pandas as pd
+    from experiments.datasets.ui_upjohn import adapter as ad
+    s = ad.load_dose()
+    fn = s.feature_names
+    arms = pd.get_dummies(pd.Series(s.extras["bonus_arm"])).drop(columns=["WA_C"]).to_numpy(float)
+    grp = pd.get_dummies(pd.Series(s.extras["group"])).iloc[:, 1:].to_numpy(float)
+    X = np.column_stack([s.X, arms, grp])
+    Y = s.extras["outcomes"]["earn_post"]
+    if relative:
+        Y = Y / s.extras["score_dollars"]
+    with np.errstate(divide="ignore"):
+        lq = np.log(s.Q)
+    keep = (lq > np.quantile(lq, 0.01)) & (lq < np.quantile(lq, 0.99)) & np.isfinite(Y)
+    Y = _winsor(np.where(np.isfinite(Y), Y, 0.0), keep, s.extras["state"])
+    Z = s.X[:, [fn.index(c) for c in ("age", "male", "educ")]]
+    prob = ds.DoseProblem(lq[keep], X[keep], s.extras["A"][keep], Y[keep], Z[keep],
+                          ds.DoseBasis(1.0, 1.0, l=3, a_lo=0.24), a_lo=0.24)
+    x = np.where(prob.A < 1, prob.A, np.exp(prob.Q))     # the uncapped formula for claimants at the cap
+    return dict(
+        title="UI benefits (Upjohn experiments: Washington 1988, Illinois 1984): Y = earnings after the claim"
+              + (" / score" if relative else ""),
+        prob=prob, cluster=None, extra=None, band=lambda a: 0.05 * (prob.A.max() - prob.A.min()),
+        doses=[0.45, 0.6, 0.75], dose_fmt=lambda a: f"$a$ = {a:.0%} of the cap", a_grid=np.round(np.arange(0.3, 1.0001, 0.025), 3),
+        dose_xlabel="dose $a$ = weekly benefit / cap", ylab="earnings" + (" / score" if relative else " a quarter")
+        + " vs. the cap", scale=1.0, unit="ratio" if relative else "\\$",
+        mean_fmt="{:.3f}" if relative else "\\${:,.0f}", families=[_rate_family(x, 0.24)],
+        defs=[("Y", f"mean covered earnings a quarter in the three quarters after the claim quarter (nominal \\$: IL 1984, "
+                    f"WA 1988)" + (" / the score $s$ (average of the two highest base-period quarters)" if relative else "")
+                    + f"; {EARN_NOTE} in each state; mean "),
+              ("A", "weekly benefit / the group's maximum (WA two 1988 schedules; IL with and without dependents); "
+                    "reference $a = 1$ (the cap)"),
+              ("Q", "log(average of the two highest base-period quarters / the earnings at which the cap starts to bind)"),
+              ("X", "age, sex, race, log lag-quarter earnings, claim month, IL indicators; WA only: education, earnings before "
+                    "the base year, dislocation flags, industry, occupation, Job Service office; bonus arms, schedule groups"),
+              ("\\eta", "$Q - X'\\hat\\gamma$: earnings relative to claimants with the same $X$"),
+              ("Z", "age, sex, education (modify the linear dose term)"),
+              ("U", "every replacement rate scaled by $\\theta$, cap fixed")])
+
+
 SETTINGS = {"cwbh_exhausted": cwbh_exhausted,
+            "upjohn_earn_post": upjohn_earn, "upjohn_rel_earn_post": lambda: upjohn_earn(True),
+            **{f"cwbh_wa_{k}": (lambda k=k: cwbh_wa(k)) for k in WA_Y},
             "chip_insured": lambda: chip("insured"), "chip_public": lambda: chip("public"),
             "mips_present": lambda: mips(), "mips_present_no2020_21": lambda: mips((2020, 2021)),
             "aca_insured": lambda: aca("insured"), "aca_marketplace": lambda: aca("marketplace")}
@@ -291,6 +421,7 @@ def wrap_math(text, width):
 
 def figure(name, cfg):
     prob, sc = cfg["prob"], cfg["scale"]
+    unit = cfg.get("unit", "pp")
     a_ref = prob.basis.a_ref
     fits, K, k = fits_for(prob, cfg["cluster"], cfg["extra"])
     _, eta_all, _ = ds.first_stage(prob.Q, prob.X, np.ones(len(prob.Q), bool))
@@ -329,7 +460,7 @@ def figure(name, cfg):
     ax.axhline(0, color=GREY, lw=0.7)
     _ylim(ax, lo_y, hi_y)
     ax.set_xlabel("latent part $\\eta$ of the score $Q$")
-    ax.set_ylabel(f"$\\hat\\alpha(\\eta, a)$ (pp)\n{cfg['ylab']}", fontsize=9.5)
+    ax.set_ylabel(f"$\\hat\\alpha(\\eta, a)$ ({unit})\n{cfg['ylab']}", fontsize=9.5)
     ax.legend(frameon=False, loc="best", handlelength=1.5)
     _title(ax, "A. $\\hat\\alpha$ by $\\eta$ (dashed: unsupported)")
 
@@ -356,7 +487,7 @@ def figure(name, cfg):
     ax.axvline(a_ref, color=GREY, lw=0.7, ls=":")
     _ylim(ax, lo_y, hi_y)
     ax.set_xlabel(cfg["dose_xlabel"])
-    ax.set_ylabel(f"$\\hat\\alpha(\\eta, a)$ (pp)\n{cfg['ylab']}", fontsize=9.5)
+    ax.set_ylabel(f"$\\hat\\alpha(\\eta, a)$ ({unit})\n{cfg['ylab']}", fontsize=9.5)
     ax.legend(frameon=False, loc="lower right", handlelength=1.5, fontsize=8.5)
     _title(ax, "B. $\\hat\\alpha$ by dose (dotted: reference)")
 
@@ -377,7 +508,7 @@ def figure(name, cfg):
         ax.plot(th[ok], vals.mean(0)[ok], "o-", color=BLUE, lw=1.8, ms=3)
         ax.axhline(0, color=GREY, lw=0.7)
         ax.axvline(u["theta0"], color=GREY, lw=0.7, ls=":")
-        ax.set_ylabel("$U(\\theta) - U$(today) (pp)\nmean $Y$ of supported units", fontsize=9.5)
+        ax.set_ylabel(f"$U(\\theta) - U$(today) ({unit})\nmean $Y$ of supported units", fontsize=9.5)
         ax.set_xlabel(u["xlabel"])
         if "ticklabels" in u:
             ax.set_xticks(th)
@@ -405,7 +536,7 @@ def figure(name, cfg):
     lines = []
     for sym, text in cfg["defs"]:
         if sym == "Y":
-            text = text + f"{record['mean_Y']:.3f}; units with a defined dose: {record['n_in_range']:,}"
+            text = text + cfg.get("mean_fmt", "{:.3f}").format(record["mean_Y"]) + f"; units with a defined dose: {record['n_in_range']:,}"
         if sym == "\\eta":
             text = text + f"; $R^2$ of $Q$ on $X$ = {record['R2_Q_on_X']:.2f}"
         wrapped = wrap_math(text, width)

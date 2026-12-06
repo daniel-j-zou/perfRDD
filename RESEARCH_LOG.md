@@ -9,6 +9,39 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-06 - UI next-job outcomes: Washington wage records, earnings placebo, Upjohn earn_post (Claude)
+
+The author asked whether exhaustion is bad, whether a next-job (satisfaction) outcome exists,
+then: "yes, run earn_post and check the WA wage records".
+
+- **Exhaustion** is a cost outcome (long spell, UI spending), not welfare: a lower benefit also
+  lengthens potential weeks mechanically, and exhaustion cannot tell a fast good job from a
+  forced bad one. No UI data here measure job satisfaction.
+- **Washington wage records** (`WAwag.dta`, quarterly, person x employer, 1979-83; unused until
+  now) give Washington a measured score: WBA = (average of the two highest base-period
+  quarters) / 25, nearest dollar (down from 1 July 1983), matches 91.6% of 38,739 claims (95% of
+  interior claims with a matching base period; Landais's proxy: 4.5% of interior claims). New
+  `ui_cwbh.wa_frame()` / `load_wa(outcome)`; `SCHED["WA"]["round"]` updated (proxy path unchanged).
+  WA weeks paid reproduces the four-state result (-2.4 weeks at 70% of today's rates, -2.15 in
+  LA/ID/MO/NM).
+- **Earnings in dollars are leakage.** Utility of cutting every rate to 60%: WA earnings in
+  quarters 1-3 +$1,341, quarters 5-8 +$1,614, Upjohn `earn_post` +$769; but the same model gives
+  +$1,395 (1,341 to 1,436) for earnings in the year before the base period, before the claim.
+  Earnings scale with the score, which b(eta) + X'beta cannot absorb.
+- **Passing placebos:** employment within a year +10.3 pp (7.5 to 12.2; placebo employment
+  before -1.8 pp), recall to a recent employer +9.4 pp (5.3 to 12.7); earnings / score +0.108
+  (q1-3) and +0.128 (q5-8) in WA (placebo -0.031) but +0.024 (-0.008 to +0.047) in the Upjohn
+  data, so relative earnings are not yet credible.
+- Figures `upjohn_*` and `cwbh_wa_*` in `experiments/datasets/simulations/dose_schedule/settings/`;
+  details in `experiments/datasets/ui_cwbh/README.md` (Washington wage records) and
+  `ui_upjohn/README.md`.
+- Browser downloads opened for the author in the app's browser: SNF VBP (June archive zips
+  2019-2025 and dataset 284v-j9fz on data.cms.gov), the Canadian Income Survey PUMF (StatCan bot
+  check), LCFF 2016-17 (CDE now shows a Radware check). The HRRP FY 2023 page link is broken on
+  cms.gov, so there is nothing to click there.
+
+---
+
 ## 2026-12-06 - Adaptive-retrieval pilot on Great Lakes: realistic prompt settings barely move the score (Claude)
 
 Author asked to run the adaptive-retrieval setting of `online_settings.tex` §4.1 on the cluster

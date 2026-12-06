@@ -273,3 +273,14 @@ ratio at placebo points 0.80-1.20 x k:
   status, not a choice at the margin.
 - **Other benefit schedules.** WA potential duration also varies with base-year wages
   (third schedule above). Extended benefits / FSC weeks may be in `weeks` (IL up to 48).
+
+## Earnings after the claim (Claude, 2026-12-06)
+
+`python -m experiments.scripts.dose_settings_figures upjohn_earn_post upjohn_rel_earn_post`
+(sample and X as `dose_schedule_apply.ui`; earnings winsorized at each state's 99.5th
+percentile; 26,809 claimants). Utility of cutting every rate to 70% and 60% of today's, cap
+fixed (95% supported): `earn_post` (mean $2,422 a quarter) +$497 and +$769 (rotations 678 to 925);
+`earn_post` / score (mean 0.586) +0.010 and +0.024 (-0.008 to +0.047). The dollar result is
+leakage: in the CWBH Washington wage records the same model gives a +$1,395 "effect" on earnings
+before the claim (`ui_cwbh/README.md`, Washington wage records). The relative version is null.
+
