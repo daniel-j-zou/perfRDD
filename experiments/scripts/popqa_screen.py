@@ -96,18 +96,73 @@ def fmt(x, d=3):
     return "nan" if x is None or not np.isfinite(x) else f"{x:.{d}f}"
 
 
-def report(rows, info=None):
+SCORES = dict(Q="average surprisal, all answer tokens (the note's score)",
+              Q_text="average surprisal, without the end-of-answer token",
+              Q_max="largest token surprisal", Q_first="surprisal of the first token",
+              Q_sum="total surprisal (minus the log-probability of the answer)")
+
+
+def add_scores(rows):
+    """Alternative scores from the stored token log-probabilities of the closed-book answer."""
+    for r in rows:
+        lp = r.get("logprobs0")
+        if lp:
+            s = [-x for x in lp]
+            r.update(Q_max=max(s), Q_first=s[0], Q_sum=sum(s))
+        else:
+            r.update(Q_max=r["Q"], Q_first=r["Q"], Q_sum=r["Q"])
+    return rows
+
+
+def auc(score, bad):
+    """P(score of a unit with bad = 1 > score of a unit with bad = 0), ties counted half."""
+    rk = stats.rankdata(score)
+    n1 = bad.sum(); n0 = len(bad) - n1
+    return (rk[bad == 1].sum() - n1 * (n1 + 1) / 2) / (n1 * n0)
+
+
+def compare_scores(rows):
+    out = ["## S. Candidate scores\n",
+           "AUC for a wrong closed-book answer (Y(0) = 0); Spearman correlation with W = Y(1) - Y(0); "
+           "R^2 of the score (and of its log) on the randomized settings; ties and zeros. "
+           "Answer length matters because filler tokens lower an average.\n",
+           "| score | AUC, Y(0)=0 | Spearman with W | R^2 settings | R^2 settings, log | distinct | zeros | Spearman with answer length |",
+           "|---|---|---|---|---|---|---|---|"]
+    gi = np.unique([r["qid"] for r in rows], return_inverse=True)[1]
+    Y0 = np.array([r["Y0"] for r in rows]); W = np.array([r["Y1"] - r["Y0"] for r in rows])
+    L = np.array([len(r.get("logprobs0") or [1]) for r in rows])
+    X, _ = design(rows, ["typo_rate", "temperature", "history_tokens", "n_examples"])
+    for k, lab in SCORES.items():
+        q = np.array([r[k] for r in rows], float)
+        pos = q > 0
+        r2 = ols(q, X, gi)[2]
+        r2l = ols(np.log(q[pos]), X[pos], gi[pos])[2] if pos.sum() > 50 else np.nan
+        out.append(f"| {k}: {lab} | {auc(q, 1 - Y0):.3f} | {stats.spearmanr(q, W)[0]:.3f} | {r2:.3f} | {r2l:.3f} | "
+                   f"{len(np.unique(q))} | {np.sum(~pos)} | {stats.spearmanr(q, L)[0]:.3f} |")
+    out.append("")
+    out.append(f"Answer length: median {np.median(L):.0f} tokens; more than 10 tokens in {np.mean(L > 10):.3f} of units. "
+               f"Closed-book accuracy {Y0[L <= 10].mean():.3f} for answers of at most 10 tokens and {Y0[L > 10].mean():.3f} for longer ones.")
+    Xl, names = design(rows, ["typo_rate", "temperature", "history_tokens", "n_examples"])
+    c, se, r2, _ = ols(np.log(L), Xl, gi)
+    out.append("Effect of the settings on log answer length (t): " +
+               ", ".join(f"{LABEL.get(nm, nm)} {c[1 + j]:.3f} ({c[1 + j] / se[1 + j]:.1f})" for j, nm in enumerate(names)) +
+               f"; R^2 = {r2:.3f}.\n")
+    return "\n".join(out)
+
+
+def report(rows, info=None, score="Q"):
     out = []
     P = lambda *a: out.append(" ".join(str(x) for x in a))
-    rows = [r for r in rows if np.isfinite(r["Q"])]
+    rows = [r for r in add_scores(rows) if np.isfinite(r[score])]
     qid = np.array([r["qid"] for r in rows])
     _, gi = np.unique(qid, return_inverse=True)
-    Q = np.array([r["Q"] for r in rows]); Y0 = np.array([r["Y0"] for r in rows], float)
+    Q = np.array([r[score] for r in rows]); Y0 = np.array([r["Y0"] for r in rows], float)
     Y1 = np.array([r["Y1"] for r in rows], float); W = Y1 - Y0
     n, G = len(rows), gi.max() + 1
 
-    P("# Covariate screening, adaptive retrieval pilot\n")
-    P(f"{n} units, {G} questions, cost c = {COST}.\n")
+    P(f"# Covariate screening, adaptive retrieval pilot: score {score}\n")
+    P(f"{n} units, {G} questions, cost c = {COST}. Score Q = {SCORES[score]}.\n")
+    P(compare_scores(rows))
     P("## A. Outcomes and score\n")
     P(f"- Closed-book accuracy E Y(0) = {Y0.mean():.3f}; with retrieval E Y(1) = {Y1.mean():.3f}; "
       f"E W = {W.mean():.3f}; W = +1 / 0 / -1 in {np.mean(W == 1):.3f} / {np.mean(W == 0):.3f} / {np.mean(W == -1):.3f} of units.")
@@ -238,11 +293,12 @@ def main(argv=None):
     ap.add_argument("--rows")
     ap.add_argument("--info")
     ap.add_argument("--fake", type=int, default=0)
+    ap.add_argument("--score", default="Q", choices=sorted(SCORES))
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     rows = fake_rows(a.fake) if a.fake else [json.loads(l) for l in open(a.rows)]
     info = json.load(open(a.info)) if a.info else None
-    text = report(rows, info)
+    text = report(rows, info, a.score)
     open(a.out, "w").write(text + "\n")
     print(text)
 

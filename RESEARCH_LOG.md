@@ -9,6 +9,53 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-06 - Adaptive-retrieval pilot on Great Lakes: realistic prompt settings barely move the score (Claude)
+
+Author asked to run the adaptive-retrieval setting of `online_settings.tex` §4.1 on the cluster
+with Qwen3-8B ("Let's try qwen then") and to screen better covariates ("Yes, test them").
+Scripts `experiments/scripts/popqa_{units,bm25,generate,screen}.py`, jobs
+`experiments/cluster/popqa_*.sbatch`, run log in `experiments/cluster/README.md`. Rows, passages
+and reports in local `experiments/runs/popqa_pilot/` (git-ignored; `report_Q*.md` there).
+
+Design. 500 PopQA questions (seeded split; 4 worked-example and 1,000 chat-history questions
+held out) x 8 independent draws of the settings = 4,000 units. Settings: one of 4 system
+prompts; 0-4 worked examples; 0-40 earlier chat turns (other PopQA questions with the model's
+own greedy answers; covariate = their token count, 0-1,000); typo rate uniform on [0, 0.08]
+(the retrieval query is the mistyped question); temperature uniform on [0, 1] for both answers;
+log10 popularity tested but not randomized. D = 1 adds the top 5 BM25 passages of
+wikipedia-dpr-100w. Q = average raw surprisal of the closed-book answer (32-token cap); Y =
+gold alias in the answer, case-folded; c = 0.05. Qwen3-8B revision b968826, thinking off, vLLM
+0.34.0, one A40. Cost about $0.05 (13.7 GPU-minutes of generation).
+
+Findings (verified from the rows by `popqa_screen.py`):
+1. Outcomes: E Y(0) = 0.134, E Y(1) = 0.240; W = +1 / 0 / -1 in 14.9% / 80.9% / 4.3% of units, so
+   retrieval rarely hurts on this long-tail set. The gold answer is in the top 5 passages for
+   31.4% of typed queries and 41.0% of clean questions.
+2. Check (i) passes: 4,000 distinct values of Q, no atom; but 1.1% of units have Q < 1e-4.
+3. Check (ii) fails: R^2 of Q on the randomized settings is 0.047 (log Q: 0.009; largest token
+   surprisal: 0.073), below the 0.1 floor. Temperature carries almost all of it (R^2 drop
+   0.040); typos, history, examples and template each move R^2 by 0.003 or less, and popularity
+   by 0.0015.
+4. Additivity fails for temperature on the raw score: its slope is -0.03 for easy questions and
+   0.66 for hard ones (interaction t = 10.5), and the residual sd is 0.24 / 0.32 / 0.52 across
+   temperature terciles. On log Q it is additive (interaction t = 0.6, sd ratio 1.07) but then
+   explains 0.6% of the variance. The typo slope also changes with difficulty (t = -3.8).
+5. Typos give a clear differing slope: they lower Y(1) (answer in passages 0.37 / 0.31 / 0.26
+   and Y(1) 0.29 / 0.24 / 0.19 across typo-rate terciles) but not Y(0); the coefficient of the
+   typo rate on W given a cubic in eta-hat is -1.79 (t = -5.8), i.e. -0.14 at an 8% rate.
+6. Check (iii) passes: E(W - c) rises from -0.063 in the lowest Q decile to about +0.05-0.10 from
+   the third decile on. With c = 0.05 the pilot optimum treats 83% of units (phi* at the 17th
+   percentile of Q); c = 0.12 would put it at the 39th percentile.
+7. Answer format confounds the average: 25% of closed-book answers exceed 10 tokens (full
+   sentences); filler tokens lower the average, and typos (t = 9.1) and history (t = 9.0)
+   lengthen answers. All candidate scores predict a wrong closed-book answer about equally
+   (AUC 0.76-0.80).
+8. Check (iv): 20,000 units would take about 1.1 GPU-hours plus 2 minutes of loading (about
+   $0.15 on spgpu).
+
+Not decided: how to reach R^2 >= 0.1 with covariates that are realistic and additive. The
+author has the options in chat (2026-12-06).
+
 ## 2026-12-06 - UI exhaustion as the outcome; figures for every setting tried; MIPS, CHIP, SFpark, AZT1D (Claude)
 
 Author: "i need data that does not take weeks. find more data", "and test them" (2026-12-05);
