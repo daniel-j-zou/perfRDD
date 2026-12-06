@@ -9,6 +9,31 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-05 - Online student project: Proposition 2 checked by quadrature; the 1.0000 entry is rounding (Claude)
+
+Follow-up to the 2026-12-03 entry "the regret upper bounds proved". The author said "Yes, run it"
+to the open check on the sharp note's table entry V_cf/V* = 1.0000 ("linear, logistic eta"). New
+script `experiments/scripts/online_regret_prop2_check.py`, deterministic quadrature only, about 4
+seconds.
+
+- **Linear-logistic design** (eta logistic with variance 1, so I_eta = pi^2/9):
+  - H_X = -0.01123 and sigma_eta^2 - 1/I_eta = 1 - 9/pi^2 = 0.0881;
+  - first term of Proposition 2: 1.112e-5; second term: 0 to 1e-14 (the error variances are
+    constant within each treatment group);
+  - so V_cf/V* - 1 = 1.06e-5. The table's 1.0000 is rounding. The plug-in's excess over the bound
+    is real but negligible here, because H_X is small.
+- **Agreement with the sharp note's formulas.** The direct difference U''^2(V_cf - V*) from
+  `Model.bounds` in `online_regret_sharp_numerics.py` equals Proposition 2's right-hand side to
+  all printed digits (1.111992e-5) on the 601x601 and 1201x1201 grids. This is an independent
+  numerical check of Proposition 2's identity.
+- **Control.** In the linear-Gaussian design both terms vanish and V_cf = V* to 1e-13, as
+  Proposition 2 says.
+- **Side note on accuracy.** The absolute values move slightly with the grid: V* = 34.8365 at
+  601x601 and 34.8297 at 1201x1201 in the linear-Gaussian design, a relative change of 2e-4. The
+  table's fourth digit is therefore uncertain at that level; the gaps and ratios are not affected.
+- **Not changed.** `online_regret_upper.tex` still says the size of the first term "has not been
+  evaluated with this formula". Updating that sentence awaits the author.
+
 ## 2026-12-03 - Online student project: the regret upper bounds proved; growing the basis (Claude)
 
 Side track for the student project; the paper is unchanged. The author asked "What is finite basis
