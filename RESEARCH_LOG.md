@@ -31,8 +31,8 @@ seconds.
 - **Side note on accuracy.** The absolute values move slightly with the grid: V* = 34.8365 at
   601x601 and 34.8297 at 1201x1201 in the linear-Gaussian design, a relative change of 2e-4. The
   table's fourth digit is therefore uncertain at that level; the gaps and ratios are not affected.
-- **Not changed.** `online_regret_upper.tex` still says the size of the first term "has not been
-  evaluated with this formula". Updating that sentence awaits the author.
+- **Addendum updated** at the author's request ("Yes, update it"): the sentence after
+  Proposition 2 now gives these numbers. Manuscript 1cbb92f (note) and 106b6a9 (changelog).
 
 ## 2026-12-03 - Online student project: the regret upper bounds proved; growing the basis (Claude)
 
