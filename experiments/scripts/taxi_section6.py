@@ -98,6 +98,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import matplotlib.ticker
 import numpy as np
 
 from experiments.scripts import taxi_four_role as M
@@ -378,14 +379,20 @@ def paper_figure(result, out, spec):
     against the latent ability on the trim window; 95% pointwise percentile bands from the
     bootstrap. Drawn at its printed size (the paper's text width, about 6 in), one colour
     for both curves, line styles for the reference lines, panels labelled (a) and (b)
-    (review-6 items m42 and o16, 2026-11-19)."""
+    (review-6 items m42 and o16, 2026-11-19). Restyled 2026-12-05 to match the
+    introduction figures (ds_intro_figures.py): Computer Modern at 10.5 pt, and for the
+    main specification a vector PDF, taxi_section6.pdf, which the paper includes at its
+    natural size; the PNGs are still written."""
     r = result["specs"][spec]
     grid = np.array(result["fare_grid"])
-    rc = {"font.size": 8, "axes.labelsize": 8, "xtick.labelsize": 7, "ytick.labelsize": 7,
-          "axes.linewidth": 0.6, "xtick.major.width": 0.6, "ytick.major.width": 0.6}
+    rc = {"font.family": "serif", "font.serif": ["cmr10"], "mathtext.fontset": "cm",
+          "axes.formatter.use_mathtext": True, "pdf.fonttype": 42, "font.size": 10.5,
+          "axes.labelsize": 10.5, "xtick.labelsize": 10, "ytick.labelsize": 10,
+          "axes.linewidth": 0.6, "xtick.major.width": 0.6, "ytick.major.width": 0.6,
+          "xtick.major.size": 3, "ytick.major.size": 3}
     curve, band = "#1f5f9e", "#1f5f9e"
     with plt.rc_context(rc):
-        fig, (a1, a2) = plt.subplots(1, 2, figsize=(6.3, 2.6))
+        fig, (a1, a2) = plt.subplots(1, 2, figsize=(6.3, 3.0))
         U = 100 * np.array(r["U"])
         has_boot = "boot" in r
         if has_boot:
@@ -403,16 +410,16 @@ def paper_figure(result, out, spec):
         allhours = result.get("sample") == "allhours"
         a1.set_xlabel("threshold on fare + surcharge (\\$)" if allhours else "fare threshold (\\$)")
         a1.set_ylabel("expected tip relative to \\$15\n(cents per ride)")
-        a1.set_title("(a)", loc="left", fontsize=9, fontweight="bold")
+        a1.set_title(r"$\mathbf{(a)}$", loc="left")
         if not allhours:
             a1.set_xticks([6, 9, 12, 15, 18, 21, 24])
         ins = a1.inset_axes([0.56, 0.09, 0.42, 0.50])
         draw_U(ins, 1.2)
         ins.set_xlim(11, 16)
         ins.set_ylim(-1.0, 1.2)
-        ins.set_xticks([11, 12, 13, 14, 15, 16])
-        ins.set_yticks([-1, -0.5, 0, 0.5, 1])
-        ins.tick_params(labelsize=6, length=2, pad=1)
+        ins.set_xticks([12, 13, 14, 15])     # 11 and 16 collided with the frame and y labels
+        ins.set_yticks([-0.5, 0, 0.5, 1])
+        ins.tick_params(labelsize=8, length=2, pad=1.5)
         ins.set_facecolor("white")
         for side in ins.spines.values():
             side.set_linewidth(0.6)
@@ -423,14 +430,16 @@ def paper_figure(result, out, spec):
             a2.fill_between(x, lo, hi, color=band, alpha=0.3, lw=0)
         a2.plot(x, al, color=curve, lw=1.4)
         a2.axhline(0, color="k", lw=0.5)
+        a2.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(nbins=6))
         unit = r"($\sqrt{\$}$)" if r.get("lambda", 1.0) == 0.5 else r"(\$)"
         a2.set_xlabel(r"latent ability $\eta$ " + unit)
         a2.set_ylabel(r"$\hat\alpha(\eta)$ (\$ per ride)")
-        a2.set_title("(b)", loc="left", fontsize=9, fontweight="bold")
+        a2.set_title(r"$\mathbf{(b)}$", loc="left")
         fig.tight_layout(w_pad=1.5)
         fig.savefig(out / f"taxi_section6_{spec}.png", dpi=300, bbox_inches="tight")
         if spec == MAIN:                     # the file the paper includes
             fig.savefig(out / "taxi_section6.png", dpi=300, bbox_inches="tight")
+            fig.savefig(out / "taxi_section6.pdf", bbox_inches="tight")
         plt.close(fig)
 
 
