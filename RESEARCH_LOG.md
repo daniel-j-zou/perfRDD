@@ -9,6 +9,42 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-05 - ACA subsidy data fetched; social-science dose scan (Claude)
+
+Author: "Get the data, and think of other potential data settings", then "I expect good data
+in medical settings with actual doses of treatment, or in social sciences with different
+levels of economic treatment."
+
+- **Data:** new folder `experiments/datasets/aca_subsidy/` (download script, README,
+  `applicable_percentage.csv`). Fetched from www2.census.gov (robots.txt blocks only six named
+  crawlers): ACS 1-year PUMS person and household files 2014-19 and 2021-24 (2020 exists only
+  as the experimental release; 2025 not out) and CPS ASEC 2021-26; 60 files, 8.9 GB, sizes match
+  the server's, every zip passes `unzip -t`. Git-ignored. CPS 2024 has subsidized and
+  unsubsidized marketplace coverage (`MRKS`, `MRKUN`) and the Census tax-model fields (`TAX_ID`,
+  `FILESTAT`, `AGI`), so tax units and their income can be formed.
+- **Schedule table:** applicable percentages for tax years 2014-2026 from IRC 36B and the IRS
+  Revenue Procedures (Sonnet subagent; Claude re-read 2020, Rev. Proc. 2019-29, and 2026, Rev.
+  Proc. 2025-25, and both match). 2021 and 2023 Rev. Procs printed indexed tables that ARPA and
+  the IRA replaced with 0-8.5%.
+- **Support check, ACS 2018** (adults 26-64): R^2 of log income-to-poverty on demographics,
+  household size, citizenship and state 0.202; with weeks, hours and employment status 0.316;
+  with occupation and industry 0.333. At 139-400% of poverty: insured 86.6%, direct purchase
+  13.3%, employer 60.4% (ineligible for the credit; the offer is not observed). The predicted
+  part varies by about half a log point, against 1.1 log points for the sloped part of the
+  schedule; the coverage check by score bin is still to run. This revises my earlier "transport
+  would be local" (log entry "binary outcomes allowed", same date) to "may reach about half the
+  schedule".
+- **Social-science scan** (Sonnet subagent, web only): ranking and drops recorded in
+  `experiments/datasets/DOSE_SCHEDULE_DATASETS_20261028.md` ("Scan of 2026-12-05"). Next best
+  after ACA: CHIP premiums for children (same ACS files; state x year schedules from the
+  KFF/Georgetown surveys, https://www.kff.org/series/medicaid-eligibility-and-enrollment-survey/;
+  prior estimate: a $10 premium rise, -6.7 points in public coverage at 101-150% of poverty,
+  https://www.pubmed.ncbi.nlm.nih.gov/25092836/), then the Canada Child Benefit (Canadian Income
+  Survey). The subagent found no paper reporting R^2 of Q on X for any of them.
+- **Medical scan:** still running; to follow.
+
+— Claude
+
 ## 2026-12-05 - Dose schedules: binary outcomes allowed; first look at what that opens (Claude)
 
 - **Decision (author):** "For the differing intensities setting, I'm also fine with binary

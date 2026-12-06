@@ -127,3 +127,35 @@ plain meaning? Settings that run but fail this test are not paper material.
 | All of Us (statins) | LDL before and after statins, the 2026 guideline change (7.5% -> 3% risk) as a second schedule | confirm that U-M has a signed DURA (Confirm DURA tool at https://www.researchallofus.org/register/ or aoudurasupport@vumc.org); then register, verify identity, training, code of conduct; $300 initial credits |
 | Michigan test scores (optional; Proposal A is weak) | outcome for `mi_proposal_a` | MI School Data disallows bots: download M-STEP grades 3-8 district files by hand (https://www.mischooldata.org/grades-3-8-state-testing-includes-psat-data-performance) into `mi_proposal_a/data/raw/mischooldata/` |
 | Chapter 70 archive copies (optional) | FY 2016-22 spreadsheets came from the Internet Archive | say whether archive copies of the official DESE files are acceptable, or ask sfinance@doe.mass.edu |
+
+## Scan of 2026-12-05: binary outcomes allowed (Claude)
+
+The author allowed binary outcomes (2026-12-05), asked for "better data settings", then "Get
+the data, and think of other potential data settings", with the steer: "I expect good data in
+medical settings with actual doses of treatment, or in social sciences with different levels
+of economic treatment." Two Sonnet subagents scanned (web only, no downloads); Claude ranked
+the results. Details and URLs in the research log entry of the same date.
+
+**Built (data only):** `aca_subsidy/`, the ACA premium tax credit. Dose: the applicable
+percentage (share of income expected for the benchmark plan) by income relative to poverty;
+schedules 2014-20, 2021-25 and 2026, table verified from the IRS Revenue Procedures. Outcome:
+insured (binary). ACS 2014-19, 2021-24 and CPS ASEC 2021-26 on disk. R^2 of log income-to-poverty
+on X in ACS 2018: 0.33 with work and occupation (UI CWBH 0.44).
+
+**Social science, ranked:**
+
+| Rank | Setting | Dose and rule | Outcome | Data | Main weakness |
+|---|---|---|---|---|---|
+| 1 | ACA premium subsidies | applicable percentage by income/poverty | insured | ACS, CPS (open) | income measured with error; employer-offer ineligibility unobserved; 2021 change coincides with pandemic Medicaid rules |
+| 2 | CHIP premiums for children | monthly premium by family income/poverty, state x year schedules; $0 below the premium start | child insured (any coverage) | ACS (open); schedules from the KFF/Georgetown 50-state surveys | schedules listed only at selected incomes; ACS cannot separate CHIP from Medicaid |
+| 3 | Canada Child Benefit | benefit by family net income (believed to be the prior year's; not verified), number and ages of children; 2016 reform as a second schedule | mother's employment; low-income status | Canadian Income Survey public files | reference dose unclear; labour-supply results disagree |
+| 4 | State UI formulas in SIPP | weekly benefit by prior earnings, state x year | UI receipt, re-employment | SIPP (open) | few claimants; adds little to CWBH |
+
+Dropped: TANF (the score is earnings, which the benefit changes), VA disability pay (the
+rating reflects work capacity), Brazil FPM transfers (eta not nameable), German BAfoG (small
+SOEP samples), Massachusetts CommCare (good data restricted), child-care copays (dose not in
+survey data), Medicare Advantage rebate shares and Italian mayors' pay (weak). Paid family
+leave: the brief's premise was wrong (California SB 83 lengthened leave; SB 951, effective
+2025, raised the low-earner rate) and no public leave-taking data were found.
+
+**Medical:** scan pending.

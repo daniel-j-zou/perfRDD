@@ -64,6 +64,7 @@ In the table, "n" is the main sample size in the README (units are rows of `load
 | cms_hrrp | CMS readmissions penalty | dose schedule (six scores) | continuous | 10,608 | partial (FY2023 file missing) | weak fit (2026-10-28) |
 | erate | E-Rate discount bands | dose schedule (also several thresholds) | continuous | 73,434 | yes | partly sticks, bunching and low R^2 (2026-10-28) |
 | chile_sep | Chile SEP concentration subsidy | dose schedule | continuous | not stated (score not built) | partial (score files missing) | on hold, MINEDUC host down (2026-10-29) |
+| aca_subsidy | ACA marketplace premium subsidies: applicable percentage by income/poverty, schedules 2014-20, 2021-25, 2026 | dose schedule | binary (insured; subsidized marketplace in CPS) | ACS about 1.5M adults 26-64 a year; CPS ASEC about 100k | yes (ACS 2014-19, 2021-24; CPS 2021-26; 8.9 GB) | data only, no adapter (added 2026-12-05) |
 | freddie_mac | mortgage credit score by LTV grid | two scores, decision matrix | binary (default) | 925,000 sampled loans | yes (sample files) | does not stick as a dose (2026-11-02) |
 | hrsa_hpsa | HRSA shortage-area scores and NHSC funding | single threshold by year | none (placeholder) | 8,174 | yes | placeholder: no credible outcome |
 | cejst_tracts | CEJST disadvantaged tracts | two scores, both-rule | none (placeholder) | 73,273 | yes | placeholder: no outcome, designation retired |

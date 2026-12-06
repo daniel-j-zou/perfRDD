@@ -1,0 +1,120 @@
+[fetch] https://www2.census.gov/programs-surveys/cps/datasets/2021/march/asecpub21csv.zip
+[done]  cps/2021/asecpub21csv.zip  168.5 MB
+[fetch] https://www2.census.gov/programs-surveys/cps/datasets/2021/march/asec2021_ddl_pub_full.pdf
+[done]  cps/2021/asec2021_ddl_pub_full.pdf  0.6 MB
+[fetch] https://www2.census.gov/programs-surveys/cps/datasets/2021/march/persfmt.txt
+[done]  cps/2021/persfmt.txt  0.0 MB
+[fetch] https://www2.census.gov/programs-surveys/cps/datasets/2021/march/famlfmt.txt
+[done]  cps/2021/famlfmt.txt  0.0 MB
+[fetch] https://www2.census.gov/programs-surveys/cps/datasets/2021/march/hhldfmt.txt
+[done]  cps/2021/hhldfmt.txt  0.0 MB
+[fetch] https://www2.census.gov/programs-surveys/cps/datasets/2022/march/asecpub22csv.zip
+[done]  cps/2022/asecpub22csv.zip  157.7 MB
+[fetch] https://www2.census.gov/programs-surveys/cps/datasets/2022/march/asec2022_ddl_pub_full.pdf
+[done]  cps/2022/asec2022_ddl_pub_full.pdf  0.7 MB
+[fetch] https://www2.census.gov/programs-surveys/cps/datasets/2022/march/persfmt.txt
+[done]  cps/2022/persfmt.txt  0.0 MB
+[fetch] https://www2.census.gov/programs-surveys/cps/datasets/2022/march/famlfmt.txt
+[done]  cps/2022/famlfmt.txt  0.0 MB
+[fetch] https://www2.census.gov/programs-surveys/cps/datasets/2022/march/hhldfmt.txt
+[done]  cps/2022/hhldfmt.txt  0.0 MB
+[fetch] https://www2.census.gov/programs-surveys/cps/datasets/2023/march/asecpub23csv.zip
+[done]  cps/2023/asecpub23csv.zip  150.2 MB
+[fetch] https://www2.census.gov/programs-surveys/cps/datasets/2023/march/asec2023_ddl_pub_full.pdf
+[done]  cps/2023/asec2023_ddl_pub_full.pdf  0.8 MB
+[fetch] https://www2.census.gov/programs-surveys/cps/datasets/2023/march/persfmt.txt
+[done]  cps/2023/persfmt.txt  0.0 MB
+[fetch] https://www2.census.gov/programs-surveys/cps/datasets/2023/march/famlfmt.txt
+[done]  cps/2023/famlfmt.txt  0.0 MB
+[fetch] https://www2.census.gov/programs-surveys/cps/datasets/2023/march/hhldfmt.txt
+[done]  cps/2023/hhldfmt.txt  0.0 MB
+[fetch] https://www2.census.gov/programs-surveys/cps/datasets/2024/march/asecpub24csv.zip
+[done]  cps/2024/asecpub24csv.zip  148.7 MB
+[fetch] https://www2.census.gov/programs-surveys/cps/datasets/2024/march/asec2024_ddl_pub_full.pdf
+[done]  cps/2024/asec2024_ddl_pub_full.pdf  0.7 MB
+[fetch] https://www2.census.gov/programs-surveys/cps/datasets/2024/march/persfmt.txt
+[done]  cps/2024/persfmt.txt  0.0 MB
+[fetch] https://www2.census.gov/programs-surveys/cps/datasets/2024/march/famlfmt.txt
+[done]  cps/2024/famlfmt.txt  0.0 MB
+[fetch] https://www2.census.gov/programs-surveys/cps/datasets/2024/march/hhldfmt.txt
+[done]  cps/2024/hhldfmt.txt  0.0 MB
+[fetch] https://www2.census.gov/programs-surveys/cps/datasets/2025/march/asecpub25csv.zip
+[done]  cps/2025/asecpub25csv.zip  147.3 MB
+[fetch] https://www2.census.gov/programs-surveys/cps/datasets/2025/march/asec2025_ddl_pub_full.pdf
+[done]  cps/2025/asec2025_ddl_pub_full.pdf  1.3 MB
+[fetch] https://www2.census.gov/programs-surveys/cps/datasets/2025/march/persfmt.txt
+[done]  cps/2025/persfmt.txt  0.0 MB
+[fetch] https://www2.census.gov/programs-surveys/cps/datasets/2025/march/famlfmt.txt
+[done]  cps/2025/famlfmt.txt  0.0 MB
+[fetch] https://www2.census.gov/programs-surveys/cps/datasets/2025/march/hhldfmt.txt
+[done]  cps/2025/hhldfmt.txt  0.0 MB
+[fetch] https://www2.census.gov/programs-surveys/cps/datasets/2026/march/asecpub26csv.zip
+[done]  cps/2026/asecpub26csv.zip  139.1 MB
+[fetch] https://www2.census.gov/programs-surveys/cps/datasets/2026/march/asec2026_ddl_pub_full.pdf
+[done]  cps/2026/asec2026_ddl_pub_full.pdf  0.7 MB
+[fetch] https://www2.census.gov/programs-surveys/cps/datasets/2026/march/persfmt.txt
+[done]  cps/2026/persfmt.txt  0.0 MB
+[fetch] https://www2.census.gov/programs-surveys/cps/datasets/2026/march/famlfmt.txt
+[done]  cps/2026/famlfmt.txt  0.0 MB
+[fetch] https://www2.census.gov/programs-surveys/cps/datasets/2026/march/hhldfmt.txt
+[done]  cps/2026/hhldfmt.txt  0.0 MB
+[fetch] https://www2.census.gov/programs-surveys/acs/tech_docs/pums/data_dict/PUMSDataDict14.txt
+[done]  acs/2014/PUMSDataDict14.txt  0.2 MB
+[fetch] https://www2.census.gov/programs-surveys/acs/data/pums/2014/1-Year/csv_hus.zip
+[done]  acs/2014/csv_hus.zip  263.5 MB
+[fetch] https://www2.census.gov/programs-surveys/acs/data/pums/2014/1-Year/csv_pus.zip
+[done]  acs/2014/csv_pus.zip  620.0 MB
+[fetch] https://www2.census.gov/programs-surveys/acs/tech_docs/pums/data_dict/PUMSDataDict15.txt
+[done]  acs/2015/PUMSDataDict15.txt  0.2 MB
+[fetch] https://www2.census.gov/programs-surveys/acs/data/pums/2015/1-Year/csv_hus.zip
+[done]  acs/2015/csv_hus.zip  265.2 MB
+[fetch] https://www2.census.gov/programs-surveys/acs/data/pums/2015/1-Year/csv_pus.zip
+[done]  acs/2015/csv_pus.zip  623.5 MB
+[fetch] https://www2.census.gov/programs-surveys/acs/tech_docs/pums/data_dict/PUMSDataDict16.txt
+[done]  acs/2016/PUMSDataDict16.txt  0.2 MB
+[fetch] https://www2.census.gov/programs-surveys/acs/data/pums/2016/1-Year/csv_hus.zip
+[done]  acs/2016/csv_hus.zip  266.0 MB
+[fetch] https://www2.census.gov/programs-surveys/acs/data/pums/2016/1-Year/csv_pus.zip
+[done]  acs/2016/csv_pus.zip  626.2 MB
+[fetch] https://www2.census.gov/programs-surveys/acs/tech_docs/pums/data_dict/PUMS_Data_Dictionary_2017.csv
+[done]  acs/2017/PUMS_Data_Dictionary_2017.csv  0.3 MB
+[fetch] https://www2.census.gov/programs-surveys/acs/data/pums/2017/1-Year/csv_hus.zip
+[done]  acs/2017/csv_hus.zip  264.1 MB
+[fetch] https://www2.census.gov/programs-surveys/acs/data/pums/2017/1-Year/csv_pus.zip
+[done]  acs/2017/csv_pus.zip  628.8 MB
+[fetch] https://www2.census.gov/programs-surveys/acs/tech_docs/pums/data_dict/PUMS_Data_Dictionary_2018.csv
+[done]  acs/2018/PUMS_Data_Dictionary_2018.csv  0.3 MB
+[fetch] https://www2.census.gov/programs-surveys/acs/data/pums/2018/1-Year/csv_hus.zip
+[done]  acs/2018/csv_hus.zip  234.2 MB
+[fetch] https://www2.census.gov/programs-surveys/acs/data/pums/2018/1-Year/csv_pus.zip
+[done]  acs/2018/csv_pus.zip  562.2 MB
+[fetch] https://www2.census.gov/programs-surveys/acs/tech_docs/pums/data_dict/PUMS_Data_Dictionary_2019.csv
+[done]  acs/2019/PUMS_Data_Dictionary_2019.csv  0.3 MB
+[fetch] https://www2.census.gov/programs-surveys/acs/data/pums/2019/1-Year/csv_hus.zip
+[done]  acs/2019/csv_hus.zip  236.7 MB
+[fetch] https://www2.census.gov/programs-surveys/acs/data/pums/2019/1-Year/csv_pus.zip
+[done]  acs/2019/csv_pus.zip  567.9 MB
+[fetch] https://www2.census.gov/programs-surveys/acs/tech_docs/pums/data_dict/PUMS_Data_Dictionary_2021.csv
+[done]  acs/2021/PUMS_Data_Dictionary_2021.csv  0.3 MB
+[fetch] https://www2.census.gov/programs-surveys/acs/data/pums/2021/1-Year/csv_hus.zip
+[done]  acs/2021/csv_hus.zip  241.8 MB
+[fetch] https://www2.census.gov/programs-surveys/acs/data/pums/2021/1-Year/csv_pus.zip
+[done]  acs/2021/csv_pus.zip  571.2 MB
+[fetch] https://www2.census.gov/programs-surveys/acs/tech_docs/pums/data_dict/PUMS_Data_Dictionary_2022.csv
+[done]  acs/2022/PUMS_Data_Dictionary_2022.csv  0.3 MB
+[fetch] https://www2.census.gov/programs-surveys/acs/data/pums/2022/1-Year/csv_hus.zip
+[done]  acs/2022/csv_hus.zip  248.0 MB
+[fetch] https://www2.census.gov/programs-surveys/acs/data/pums/2022/1-Year/csv_pus.zip
+[done]  acs/2022/csv_pus.zip  591.1 MB
+[fetch] https://www2.census.gov/programs-surveys/acs/tech_docs/pums/data_dict/PUMS_Data_Dictionary_2023.csv
+[done]  acs/2023/PUMS_Data_Dictionary_2023.csv  0.3 MB
+[fetch] https://www2.census.gov/programs-surveys/acs/data/pums/2023/1-Year/csv_hus.zip
+[done]  acs/2023/csv_hus.zip  250.3 MB
+[fetch] https://www2.census.gov/programs-surveys/acs/data/pums/2023/1-Year/csv_pus.zip
+[done]  acs/2023/csv_pus.zip  597.3 MB
+[fetch] https://www2.census.gov/programs-surveys/acs/tech_docs/pums/data_dict/PUMS_Data_Dictionary_2024.csv
+[done]  acs/2024/PUMS_Data_Dictionary_2024.csv  0.3 MB
+[fetch] https://www2.census.gov/programs-surveys/acs/data/pums/2024/1-Year/csv_hus.zip
+[done]  acs/2024/csv_hus.zip  251.5 MB
+[fetch] https://www2.census.gov/programs-surveys/acs/data/pums/2024/1-Year/csv_pus.zip
+[done]  acs/2024/csv_pus.zip  602.8 MB
