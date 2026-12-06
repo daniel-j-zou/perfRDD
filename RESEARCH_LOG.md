@@ -9,6 +9,25 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-05 - Two motivating figures in the paper's Introduction (Claude)
+
+Author: "I want some figures in the paper too, for motivation. Add a polished version
+from the poster. That could be good to explain trimming, so include the trim zone and
+the "supported zone". I also want two side by side figures with Y vs Q and Y vs eta,
+the latter with color for treatment to show the idea of what were doing."
+
+- New script `experiments/scripts/ds_intro_figures.py` draws both from one sample of 600
+  units from the §5.1 design (seed 20261205; 478 units in the trim window
+  [-1.2816, 1.2816] at epsilon = 0.1, 321 treated). Figure 1: outcome against the score
+  and against the latent ability, coloured by treatment, with b and b + alpha and the
+  trimmed zones. Figure 2: the poster's idea figure with the supported zone and the
+  trimmed zones. Vector PDFs at print size, Computer Modern labels at 10.5 pt; the
+  script's output matches the committed figures.
+- Paper: manuscript d6435b7 (figures, captions, references in Section 1 and §2.3; see
+  CHANGELOG 2026-12-05). Clean build, 35 pages.
+- Choice to check with the author: the score panel is coloured by treatment too, which
+  the request asked only for the latent-ability panel.
+
 ## 2026-12-05 - ACA subsidy data fetched; social-science dose scan (Claude)
 
 Author: "Get the data, and think of other potential data settings", then "I expect good data
