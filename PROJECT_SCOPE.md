@@ -347,6 +347,17 @@ only when the author asks; it does not change the sections above.
   plausible cost, an effect that can cross the cost inside the score range); candidate
   lists go in `experiments/datasets/BINARY_OUTCOME_DATASETS_<date>.md`, and the author
   picks before anything is built.
+- **Online threshold learning** (this year's student project, since 2026-12-03): online
+  thresholds stay out of this paper (see "Out of scope"). Notes in `../manuscript/`:
+  `online_regret.tex`, `online_regret_stronger.tex`, `online_regret_upper.tex`,
+  `online_regret_sharp.tex`, and the data-settings note `online_settings.tex`.
+  - **Adaptive retrieval** (`online_settings.tex` §4.1; PopQA with Qwen3-8B on Great Lakes,
+    a 4,000-unit pilot and a 20,000-unit pool). First stage (author, 2026-12-06): the
+    seven randomized prompt settings plus a text score, fitted to log(Q + 0.05). The text
+    score is a ridge fit on character n-grams of the question's subject entity and on its
+    relation type (one column in all), fitted on the pilot and frozen
+    for the pool. A threshold on log(Q + 0.05) is a threshold on Q, so the policy class is
+    unchanged. Relation-type dummies, adopted earlier the same day, were dropped.
 
 ## How we work
 
@@ -465,6 +476,7 @@ asks whether to update the file first.
 
 | Date | Decision | Source |
 | --- | --- | --- |
+| 2026-12-06 | Online threshold learning (student project, side track), adaptive retrieval: the first stage is the seven randomized settings plus a frozen text score, fitted to log(Q + 0.05); relation-type dummies, adopted earlier that day, dropped. Side-track bullet added to this file on 2026-12-07 | Author: "Let's just add the first two, and then use a log scale", then "so only include text score then" (2026-12-06); log "Adaptive retrieval: covariates from the question text and a log score scale" (2026-12-06); recorded on the author's "Yes, add it" (2026-12-07), log "Scope file: adaptive-retrieval first stage recorded" |
 | 2026-12-05 | Dose schedules (Treatment Intensities): binary outcomes are allowed, handled with the logit machinery of the GLM note; this replaces "continuous outcomes only" (2026-11-02) for this side track; the interpretability criteria stay | Author: "For the differing intensities setting, I'm also fine with binary outcomes too, since we have machinery to tackle that" (2026-12-05); log "Dose schedules: binary outcomes allowed" |
 | 2026-12-03 | Taxi location-scale alternative reported as a range, $12.45 to $12.75, instead of $12.45 alone; the upper end is the combined spline-score and location-scale row ($12.75 [$12.21, $13.14], paired difference from the main estimate -$0.12 [-$0.70, +$0.31]); §6.3 and §7 changed to match | Author: "Draft a revision", then "Apply all three" (2026-12-03); log "Taxi: location-scale alternative becomes a range" (2026-12-03); manuscript 1dd08bf |
 | 2026-12-02 | Bootstrap proof (Theorem H1, Appendix 8 since 2026-11-30) taken out of the paper and kept as an in-progress note, `bootstrap_validity.tex`, to bring up later (for example in review); supplement back to Appendices 1-7; main text back to "supported by simulation, not proved", keeping the 2026-11-29 coverage summary; minor fixes and external theorem numbers wait in the note (revises 2026-11-30 "Add it to the appendix") | Author: "keep the bootstrap validity theorem as an in-progress item outside of the appendix, only to be brought up later, such as during review"; "Standalone note" (2026-12-02); log "Weekly scope review" (2026-12-02) |

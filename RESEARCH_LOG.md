@@ -9,6 +9,23 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-07 - Scope file: adaptive-retrieval first stage recorded (Claude)
+
+The drift check of this session found that the author's decision of 2026-12-06 on the
+adaptive-retrieval first stage (log "Adaptive retrieval: covariates from the question text and a
+log score scale") was not in `PROJECT_SCOPE.md`, which had no entry for the online student project
+at all. The author: "Yes, add it" (2026-12-07).
+
+- `PROJECT_SCOPE.md`, "Side tracks": new bullet "Online threshold learning" (the student project,
+  outside the paper; its notes in `../manuscript/`) with the adaptive-retrieval first stage:
+  the seven randomized settings plus a frozen text score, on log(Q + 0.05); relation dummies
+  dropped. One row added to the decision history.
+- Not recorded as decisions: "try the sieve sgd" and "Also test this idea you have" (2026-12-07)
+  asked for runs, not for a rule to adopt. "Covers decisions up to" is left at 2026-12-03, since
+  only this one decision was checked; the weekly review should bring it forward.
+
+— Claude
+
 ## 2026-12-07 - Registry tests green again: dose-schedule adapters opt out with IN_REGISTRY = False (Claude)
 
 The author asked to fix four failing tests in `experiments/tests/test_registry.py`
