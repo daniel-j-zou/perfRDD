@@ -58,22 +58,23 @@ flat FY 2022-23 against the logistic years. Folds by facility. R^2 of Q on X is 
 is nearly the score itself.
 
 Utility of multiplying every adjustment by theta (theta = 1 today), mean change among
-facilities whose new dose is supported (range over the three role rotations):
+facilities whose new and current doses are both supported (range over the three role rotations;
+regenerated 2026-12-07 with that rule, before: the new dose only):
 
 | Outcome (mean) | theta = 0 (no program) | theta = 0.5 | theta = 1.5 | supported at 0 / 0.5 / 1.5 |
 |---|---|---|---|---|
-| readmission rate, FY t (20.36%) | +0.02 pp (-0.04, 0.14) | +0.59 (-0.01, 1.05) | -0.04 (-0.05, -0.03) | 33 / 57 / 58% |
-| **placebo**: rate in FY t-1 (20.18%) | -0.01 (-0.04, 0.06) | **+1.81 (1.55, 2.17)** | +0.02 (-0.01, 0.05) | 33 / 63 / 56% |
-| nurse hours per resident day (3.84) | -0.03 (-0.04, -0.02) | +0.04 (-0.23, 0.36) | +0.014 (0.000, 0.026) | 31 / 55 / 56% |
-| **placebo**: a year earlier (3.84) | -0.01 (-0.04, 0.03) | -0.05 (-0.15, 0.01) | -0.001 (-0.003, 0.003) | 30 / 48 / 56% |
+| readmission rate, FY t (20.36%) | +0.02 pp (-0.04, 0.14) | +0.60 (-0.02, 1.07) | -0.04 (-0.05, -0.03) | 32 / 56 / 57% |
+| **placebo**: rate in FY t-1 (20.18%) | 0.00 (-0.04, 0.06) | **+1.85 (1.58, 2.22)** | +0.02 (-0.02, 0.05) | 32 / 62 / 54% |
+| nurse hours per resident day (3.84) | -0.03 (-0.04, -0.02) | +0.04 (-0.23, 0.37) | +0.013 (-0.001, 0.025) | 30 / 54 / 55% |
+| **placebo**: a year earlier (3.84) | -0.01 (-0.04, 0.03) | -0.05 (-0.16, 0.01) | -0.001 (-0.004, 0.002) | 29 / 47 / 55% |
 
 **Reading.**
 - **Cuts toward zero (theta 0.25-0.875) are not credible.** The readmission "effects" there
-  (+0.25 to +0.59 pp) are matched or exceeded by the placebo's (+0.23 to +3.26 pp; five of
+  (+0.25 to +0.60 pp) are matched or exceeded by the placebo's (+0.24 to +3.31 pp; five of
   the six rotation ranges exclude 0): the year-to-year comparison at the same score picks up differences in how
   scores predict later rates in the COVID years.
 - **Where the placebo is clean** (no program, or adjustments 1.5 times today's), readmissions
-  and staffing move by at most a few hundredths: -0.04 pp of a 20% rate, +0.014 nurse hours
-  per resident day (about 50 seconds). At the program's size (about +/-2% of Medicare Part A
+  and staffing move by at most a few hundredths: -0.04 pp of a 20% rate, +0.013 nurse hours
+  per resident day (about 47 seconds). At the program's size (about +/-2% of Medicare Part A
   payments) the money itself does not detectably change readmissions or staffing.
 - Without the spline in Q (`snf_readmit_nospline`) the readmission curve is the same.

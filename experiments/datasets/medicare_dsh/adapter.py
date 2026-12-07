@@ -15,7 +15,9 @@ Panel: IPPS hospital (CCN) x federal fiscal year t, 50 states and DC (no Marylan
   A   operating DSH adjustment in percent of the DRG payment, from the formula.
   Y   ``outcome="log_cases"`` (default): log Medicare cases in FY t+1 (MedPAR, from the FY
       t+3 Impact File); ``"exit"``: 1 if the hospital is absent from the FY t+2 file;
-      ``"dpp_lead"``: DPP in the FY t+3 file.
+      ``"dpp_lead"``: DPP in the FY t+3 file. Placebos (``control_type``): ``"gov"``,
+      ``"forprofit"``: 1 if the hospital's first CMS-2552-10 cost report (periods from
+      May 2010) gives a government (codes 7-13) or proprietary (3-6) type of control.
 
     from experiments.datasets.medicare_dsh import adapter
     s = adapter.load_dose()               # FY 2008-2013, before the ACA split
@@ -158,6 +160,18 @@ def build_panel(force: bool = False) -> pd.DataFrame:
     return df
 
 
+def control_type(years=(2011, 2012, 2013)) -> pd.Series:
+    """HCRIS type of control (S-2 Part I) by CCN, from each hospital's earliest CMS-2552-10
+    report in the given file years (the form starts with periods beginning May 2010, so FY
+    2008-10 doses come before it). Reads the hospital_340b extracts."""
+    from experiments.datasets.hospital_340b.adapter import read_hcris
+    r = pd.concat([read_hcris(y) for y in years], ignore_index=True)
+    r["fyb"] = pd.to_datetime(r.fyb, format="%m/%d/%Y", errors="coerce")
+    r["ctrl"] = pd.to_numeric(r.ctrl, errors="coerce")
+    r = r.dropna(subset=["ctrl", "fyb"]).sort_values(["ccn", "fyb"]).drop_duplicates("ccn")
+    return r.set_index("ccn").ctrl.astype(int)
+
+
 def _sample_frame(years):
     df = build_panel()
     st = df.provider.str[:2]
@@ -176,8 +190,14 @@ def load_dose(years=(2008, 2013), outcome: str = "log_cases") -> RDDSample:
     df["occupancy"] = df.adc / df.beds.where(df.beds > 0)
     df["log_cases_lag"] = np.log(df.bills.where(df.bills > 0))
     df["mcr_pct"] = df.mcr_pct.where(df.mcr_pct <= 1.5)
-    ycol = {"log_cases": "log_cases", "exit": "exit", "dpp_lead": "dpp_lead"}[outcome]
-    df = df.dropna(subset=CONT + [ycol, "dpp"]).reset_index(drop=True)
+    if outcome in ("gov", "forprofit"):
+        ctrl = df.provider.map(control_type())
+        df["gov"] = ctrl.between(7, 13).astype(float).where(ctrl.notna())
+        df["forprofit"] = ctrl.between(3, 6).astype(float).where(ctrl.notna())
+    ycol = {"log_cases": "log_cases", "exit": "exit", "dpp_lead": "dpp_lead", "gov": "gov",
+            "forprofit": "forprofit"}[outcome]
+    df = df.dropna(subset=CONT + [ycol, "dpp"] + (["log_cases"] if ycol in ("gov", "forprofit") else [])
+                   ).reset_index(drop=True)                    # placebos: the main outcome's sample
     df["lurban"] = df.urspa.eq("LURBAN").astype(int)
     df["rrc"] = df.ptype.isin(RRC).astype(int)
     df["sch"] = df.ptype.isin({16, 17}).astype(int)

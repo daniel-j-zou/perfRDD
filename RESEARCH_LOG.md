@@ -9,6 +9,74 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-07 - Placebos for Medicare DSH, LCFF and taxi; utility support rule fixed (Claude)
+
+Author: "run placebos on DSH and LCFF", then "run the taxi placebo too" (2026-12-07).
+Figures and JSON: `dose_settings_figures.py dsh_* lcff_* taxi_*`
+(`simulations/dose_schedule/settings/`); tables and readings in `ca_lcff/README.md`,
+`medicare_dsh/README.md` and `taxi/README.md`. Numbers are U(theta) - U(today), mean of the
+three role rotations (range); theta = 0 removes the dose.
+
+1. **LCFF placebo data.** Spring-2015 CAASPP (`sb_ca2015_1_csv_v3.zip`, 3.1 MB, ETS research
+   files, downloaded with the author's approval). `ca_lcff.adapter` reads it when present
+   (`PRE_YEAR`) and attaches `_2015` columns; the existing panel columns are unchanged (checked
+   against the previous cache). 2015 is LCFF's second year: CDE's certified gap closure was
+   12.00% and 30.16%, about 38% of the way to the target. Sample with a 2015 score: 8,762
+   LEA-years (918 of 927 districts, 859 of 1,277 charters).
+2. **LCFF results** (no earlier score in X on both sides, the like-for-like comparison):
+   - ELA: t+1 -2.15 (-2.34 to -1.98); placebo 2015 -0.97 (-2.08 to +0.39).
+   - Math: t+1 -2.78 (-3.96 to -1.39); placebo 2015 -2.32 (-2.99 to -1.14).
+   - 2015 score in X: ELA -1.69, math -1.74. Post-LCFF lag in X (the 2026-10-28
+     specification): -0.93 and -1.12, not placebo-testable. A spline in Q leaves only the
+     rate changes and the charter caps: noise (math +1.07 main, +0.80 placebo).
+   - **Verdict: not credible as it stands.** The math placebo is 83% of the main estimate;
+     the ELA placebo is 45%.
+3. **DSH placebo data.** No dose-free year, so ownership: `medicare_dsh.adapter.control_type()`
+   takes the type of control from each hospital's first CMS-2552-10 report (HCRIS file years
+   2011-13, via `hospital_340b.adapter.read_hcris`); government = 7-13, for-profit = 3-6;
+   18,913 of 19,061 hospital-years (99.2%). Corr with the DPP: +0.17 and +0.04.
+4. **DSH results** (main specification, no spline in Q; same rows throughout):
+   - log cases t+1: -6.27% (-10.62 to -0.23) at theta = 0, -2.12 at 0.5, +1.08 at 1.5;
+     with ownership in X -6.04 (-10.78 to -0.15).
+   - Placebos: for-profit +1.89 pp (+0.85 to +2.49) at theta = 0; government -1.15
+     (-1.87 to -0.46) at 0.5; the rest include 0.
+   - In residual sd (given X and a cubic in Q): removing DSH 0.20 sd, largest placebo 0.05;
+     theta = 0.5 and 1.5 (0.07, 0.03 sd) are the size of the placebos (up to 0.06).
+   - Ownership barely predicts cases given X (-0.012, +0.004 log points).
+   - With a spline in Q (only the 12% cap left) the for-profit placebo is -5.43
+     (-7.99 to -3.18) at theta = 0.5: not credible.
+   - **Verdict:** removing DSH lowers Medicare cases by about 6%, above the leakage the
+     placebos show; smaller changes cannot be told from leakage.
+5. **Taxi** (`dose_schedule_apply.taxi` setting, January 2009 Haggag-Paci sample). Placebos:
+   the other vendor's (CMT) 478,012 rides with the VTS schedule assigned; VTS trip minutes
+   (`taxi.adapter.load_raw_frame`; whole-minute, poor VTS clocks: 6.7% dropped, 30% of the
+   rest shorter than the meter's waiting time); passenger count. alpha_hat vs $3 over the
+   supported eta (residual sd units):
+   - $3.75: VTS tip +0.34 (0.32 sd); CMT +0.04 (0.05, rotations around 0); minutes -0.04 sd.
+   - $5.50: VTS +0.88 (0.83 sd); CMT +0.32 (0.38); minutes -1.38 (-0.30); every rotation on
+     one side.
+   - Utility of $3 for everyone: VTS -$0.046 a ride, CMT -$0.011. Passengers: 0 everywhere.
+   - **Verdict:** the $15 jump holds up; the higher doses are partly leakage (CMT about 40%
+     of the VTS estimate at $5.50).
+6. **Utility support rule fixed.** `dose_settings_figures.utility` averaged over units whose
+   *new* dose is supported at their eta. In DSH a few hospitals with very negative eta and a
+   large current dose have a wildly extrapolated gain at today's dose (one -2.8 million); the
+   zero dose is supported for them, so they entered the theta = 0 mean (+526 log points in
+   one rotation; -0.08 without them). The rule now requires today's dose to be supported
+   too (`SUPPORT_RULE = "both"`, recorded in each JSON). All 50 settings figures were
+   regenerated. Changes to earlier settings: UI and SNF under 1% (WA employment +10.3 ->
+   +10.4 pp at 60%, earnings placebo +$1,395 -> +$1,387, SNF placebo +1.81 -> +1.85);
+   CCB at theta = 0 within the rotation ranges (housing need -0.3 -> -0.7, degree placebo at
+   1.5 +1.2 -> +1.1); CHIP, ACA and MIPS by at most 0.16 points, inside their rotation
+   ranges (CHIP public coverage +0.32 -> +0.36, MIPS +0.9 -> +0.8). Verdicts unchanged.
+   The UI, CCB and SNF READMEs and `DOSE_SCHEDULE_DATASETS_20261028.md` quote the
+   regenerated numbers; earlier log entries keep the old ones.
+7. **Where the dose settings stand after their placebos.** UI (Washington wage records):
+   employment and earnings relative to the score pass their placebos, earnings in dollars
+   fail; exhaustion and weeks paid have no placebo of their own. Taxi: the $15 jump passes,
+   higher doses are partly leakage. DSH: removing it passes, smaller changes do not. LCFF:
+   fails. SNF VBP and CCB: null or not credible (2026-12-06).
+
 ## 2026-12-07 - Adaptive retrieval: the 20,000-unit pool with the text-score first stage (Claude)
 
 Author: "so only include text score then, then let me know what the results are like"

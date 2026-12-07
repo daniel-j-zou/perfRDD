@@ -101,3 +101,51 @@ rejecting naive low-fare transport of the positive `alpha(eta)`. See
   the column exists with all-NaN and is excluded from X.
 - `Payment_Type` appears as both "Credit" and "CREDIT" in the raw data;
   the filter uppercases before matching.
+
+## Dose-schedule placebos (2026-12-07)
+
+The author asked for a taxi placebo ("run the taxi placebo too"). The dose model is the
+`dose_schedule_apply.taxi` setting (Q = fare, A = the VTS middle suggestion: $3 below a $15
+fare, 25% of the fare from $15; reference $3; linear X), run through
+`python -m experiments.scripts.dose_settings_figures taxi_tip taxi_cmt_tip taxi_minutes taxi_passengers`
+(figures in `simulations/dose_schedule/settings/`). `adapter.load_raw_frame(vendor)` rebuilds
+the restricted January sample from the raw file with trip minutes; for VTS it is the same
+541,318 rides as `load_haggag_paci()`.
+
+- **Placebos.**
+  - `cmt_tip`: the other vendor's 478,012 rides, with the VTS schedule they never saw assigned
+    as A. Same outcome and fare structure, X standardized on the VTS sample. CMT's own screen
+    suggested 15/20/25% of the fare at every fare, so its tips rise with the fare; the
+    placebo asks whether the model turns that into an effect of VTS's schedule.
+  - `minutes`: drop-off minus pickup, fixed before the tip screen. The 2009 timestamps are
+    whole minutes and VTS's are poor: 6.7% of rides are 0 minutes or less or over 120
+    (dropped), and 30% of the rest are shorter than the waiting time the meter charged.
+    A weak test, but tightly tied to the fare (correlation 0.69).
+  - `passengers`: entered at pickup; dropped from X and Z. Unrelated to the fare (0.001):
+    an easy test.
+- **Results.** alpha_hat(eta, a) against $3, averaged over the supported eta range at each
+  dose (rotation range), and the utility of scaling the percentage above $15 by theta
+  (theta = 0.4: $3 for everyone; 0.8: 20%; 1.2: 30%), dollars or minutes per ride. "sd" is
+  the residual sd given X and a cubic in Q (tip $1.07, CMT tip $0.84, minutes 4.5).
+
+  | Y | $3.75 | $4.50 | $5.50 | U(0.4) - U(1) | U(1.2) - U(1) |
+  |---|---:|---:|---:|---:|---:|
+  | VTS tip | +0.34 (0.26 to 0.44; 0.32 sd) | +0.51 (0.47 to 0.57; 0.48 sd) | +0.88 (0.78 to 0.98; 0.83 sd) | -0.046 | +0.037 |
+  | **placebo** CMT tip | +0.04 (-0.06 to 0.13; 0.05 sd) | +0.11 (0.05 to 0.18; 0.13 sd) | +0.32 (0.25 to 0.39; 0.38 sd) | -0.011 | +0.018 |
+  | **placebo** minutes | -0.19 (-0.49 to 0.16; -0.04 sd) | -0.75 (-0.92 to -0.58; -0.17 sd) | -1.38 (-1.69 to -1.13; -0.30 sd) | +0.087 | -0.048 |
+  | **placebo** passengers | +0.00 (-0.14 to 0.12) | -0.03 (-0.09 to 0.03) | -0.03 (-0.12 to 0.05) | +0.002 | +0.000 |
+
+- **Reading.**
+  - **The jump at $15 passes.** At $3.75 the CMT and minutes placebos are 0.05 and 0.04 sd
+    with rotation ranges around zero, against 0.32 sd for VTS tips. This is the Haggag-Paci
+    contrast, and it holds up in the dose model.
+  - **Higher doses are partly leakage.** At $5.50 (fares near $22) the CMT placebo is 0.38 sd
+    against 0.83 for VTS, and minutes -0.30 sd, both with every rotation on one side. Tips
+    and trip length curve in the fare in a way the additive baseline b(eta) + X'beta does
+    not absorb, and the fit credits it to the 25% slope. Subtracting the CMT placebo leaves
+    +$0.30 at $3.75 and +$0.57 at $5.50. CMT's fare-proportional default may make it overstate
+    the leakage in VTS rides.
+  - **Utility.** Dropping the percentage regime ($3 for everyone) lowers the mean tip by
+    $0.046 a ride; the CMT placebo shows $0.011 (24%). Raising it to 30% adds $0.037
+    (placebo $0.018, half).
+  - Passenger count passes everywhere, as expected for a trait unrelated to the fare.

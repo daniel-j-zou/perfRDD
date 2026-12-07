@@ -246,6 +246,9 @@ The sd of the year-on-year change in UPP is 0.027-0.031. The within-LEA sd of UP
 - **Left out of X because they are the score.** FRPM, English-learner, foster and
   homeless shares, direct certification and CEP status. `upp_calpads` and
   `upc_share_cur` are in `extras` only.
+- **Spring 2015** (`PRE_YEAR`) is read when `data/raw/caaspp/2015/` exists and attached to
+  every row as the `_2015` columns (see "Placebo"); the 2015 and 2019 files are
+  comma-separated, the others caret-separated (the reader checks the header line).
 - **Cache.** The adapter caches `data/processed/ca_lcff_panel.csv.gz`: 15,438 LEA-years,
   about 50 s to build. It is written atomically. Delete it, or call
   `panel(rebuild=True)`, after changing `adapter.py`.
@@ -273,9 +276,10 @@ The sd of the year-on-year change in UPP is 0.027-0.031. The within-LEA sd of UP
 | `enroll/cenroll{1920,2021,2122,2223}.txt` | https://www3.cde.ca.gov/demo-downloads/ce/cenroll1920.txt etc. | 80,416,726 | race and disability shares (cumulative enrollment) |
 | `enroll/cdenroll{2324-v2,2425,2526}.txt` | https://www3.cde.ca.gov/demo-downloads/census/cdenroll2425.txt etc. | 95,995,900 | same (Census Day) |
 | `caaspp/sb_ca{2019,2021..2026}_1_csv_v*.zip` (7) | https://caaspp-elpac.ets.org/caaspp/researchfiles/sb_ca2019_1_csv_v4.zip etc. | 38,287,987 | outcomes and lags |
+| `caaspp/sb_ca2015_1_csv_v3.zip` (2026-12-07) | https://caaspp-elpac.ets.org/caaspp/researchfiles/sb_ca2015_1_csv_v3.zip | 3,088,869 | spring-2015 placebo |
 | `directory/pubschls.txt` | https://sd.cde.ca.gov/schooldirectory/report?rid=dl1&tp=txt | 7,902,844 | district type, charter funding type, virtual, location |
 
-The CAASPP file versions are v4 (2019), v2 (2021) and v1 (2022-2026). The file names came
+The CAASPP file versions are v3 (2015), v4 (2019), v2 (2021) and v1 (2022-2026). The file names came
 from the Internet Archive's public URL index and from direct requests for the version
 numbers.
 
@@ -296,6 +300,65 @@ numbers.
   `.xls`) still answers. Those years are the gap-funded phase-in anyway.
 - **Urbanicity.** The NCES locale code is not in the CDE files. Latitude/longitude and
   county stand in for it.
+
+## Placebo: spring-2015 scores (2026-12-07)
+
+The author asked for placebos ("run placebos on DSH and LCFF"). The placebo outcome is the
+same LEA's CAASPP score in spring 2015, the first Smarter Balanced year, attached to every
+fiscal-year row (`pct_met_*_2015` and the other `_2015` columns; `sb_ca2015_1_csv_v3.zip`,
+downloaded with the author's approval). Figures and numbers:
+`dose_settings_figures.py lcff_*` (settings folder of `simulations/dose_schedule`).
+
+- **Not fully before the dose.** LCFF began in 2013-14. CDE's certified gap closure was
+  12.00% in 2013-14 and 30.16% in 2014-15, so by spring 2015 LEAs were about 38% of the way
+  from their prior funding to the LCFF target. A genuine effect of that partial dose on 2015
+  scores should be well below the effect on the 2022-26 scores. The spring-2013 STAR scores
+  (fully before LCFF) are a different test and are not on disk.
+- **Sample.** LEA-years 2020-21 to 2024-25 with a 2015 score: 8,762 (ELA) and 8,770 (math)
+  of 10,645; 918 of 927 districts and 859 of 1,277 charters (newer charters have none).
+  Every row of the table uses this sample.
+- **Specifications** (`lcff(outcome, control, spline)`). The main specification's lagged
+  score (2019 or t-1) comes after LCFF began and after 2015, so the like-for-like comparison
+  drops it from X and Z on both sides ("no earlier score"). Also shown: the main
+  specification with that lag, the 2015 score in X and Z instead, and a spline in Q.
+
+U(theta) - U(today), in percentage points of students meeting the standard; mean of the
+three role rotations, their range in parentheses. theta = 0 removes the concentration grant,
+1.5 raises it by half.
+
+| Specification | theta = 0 | theta = 0.5 | theta = 1.5 |
+|---|---|---|---|
+| ELA t+1, post-LCFF lag in X | -0.93 (-1.47 to -0.41) | -0.74 (-0.80 to -0.67) | +0.32 (+0.11 to +0.46) |
+| ELA t+1, no earlier score | -2.15 (-2.34 to -1.98) | -1.11 (-1.27 to -0.95) | -0.21 (-0.47 to +0.03) |
+| ELA t+1, 2015 score in X | -1.69 (-2.22 to -1.17) | -1.05 (-1.28 to -0.86) | +0.32 (+0.11 to +0.46) |
+| **PLACEBO ELA 2015**, no earlier score | -0.97 (-2.08 to +0.39) | -0.42 (-0.74 to +0.18) | +0.08 (-0.40 to +0.78) |
+| ELA t+1, no earlier score, spline in Q | -0.39 (-1.52 to +0.58) | -0.98 (-1.29 to -0.67) | -0.27 (-0.69 to -0.05) |
+| **PLACEBO ELA 2015**, spline in Q | -0.09 (-1.94 to +1.39) | -0.62 (-1.48 to -0.17) | -0.03 (-0.68 to +0.53) |
+| math t+1, post-LCFF lag in X | -1.12 (-2.18 to -0.01) | -0.76 (-0.98 to -0.63) | +0.23 (-0.12 to +0.47) |
+| math t+1, no earlier score | -2.78 (-3.96 to -1.39) | -1.29 (-1.60 to -1.12) | +0.18 (-0.14 to +0.34) |
+| math t+1, 2015 score in X | -1.74 (-2.68 to -0.78) | -0.86 (-1.07 to -0.71) | -0.04 (-0.34 to +0.43) |
+| **PLACEBO math 2015**, no earlier score | -2.32 (-2.99 to -1.14) | -0.88 (-1.11 to -0.56) | +0.56 (+0.07 to +1.16) |
+| math t+1, no earlier score, spline in Q | +1.07 (-0.22 to +2.25) | -0.50 (-0.87 to -0.08) | -0.14 (-0.59 to +0.12) |
+| **PLACEBO math 2015**, spline in Q | +0.80 (+0.07 to +2.05) | -0.02 (-0.39 to +0.29) | +0.01 (-0.66 to +0.91) |
+
+Means: ELA 47.4 (t+1) and 45.1 (2015); math 34.0 and 33.1. Residual sd given X and a cubic in
+Q: 10-11 points for all four, so the rows compare directly.
+
+- **ELA: half fails.** Removing the grant lowers the t+1 score by 2.15 points and the 2015
+  score by 0.97, with one rotation of the placebo above zero. About 45% of the main estimate
+  shows up in a year the dose had barely reached.
+- **Math: fails.** 2.78 against 2.32, every placebo rotation below zero. A dose about 38%
+  phased in, for under two years, cannot produce 83% of the later effect, so most of the math
+  estimate is the curvature of scores in the UPP that b(eta) + X'beta does not absorb.
+- **With the 2015 score in X** removing the grant costs 1.69 (ELA) and 1.74 (math) points.
+  The control removes only the persistent part of the leakage, and it also absorbs any
+  genuine 2015 effect; there is no earlier score on the same test to check it with.
+- **With a spline in Q** the effect comes only from the year-to-year rate changes and the
+  charter caps: the main estimates are near zero or the wrong sign (math +1.07) and the math
+  placebo is +0.80 with every rotation above zero. Too noisy to read.
+- **Verdict: not credible as it stands.** The 2026-10-28 estimates (post-LCFF lag in X) are
+  smaller than the no-score ones but cannot be placebo-tested, because no score before 2015
+  is on the same test.
 
 ## Caveats
 

@@ -12,8 +12,9 @@ points. Panels:
      near a; dashed outside (extrapolation).
   B. The same surface against the dose, at the quartiles of eta.
   C. Utility: the change in the mean outcome when today's schedule is replaced by a member of a
-     one-parameter family, averaged over each rotation's evaluation fold (band: rotations). Grey,
-     right axis: share of units whose new dose is supported at their eta.
+     one-parameter family, averaged over each rotation's evaluation fold (band: rotations), among
+     the units whose new and current doses are both supported at their eta (from 2026-12-07; before,
+     the new dose only). Grey, right axis: that share.
   D. (UI only) the budget-neutral family: cap kappa, rate set so that predicted UI dollars paid
      (weeks paid x weekly benefit, with the weeks response from the weeks-paid fit) stay at today's.
 
@@ -92,20 +93,27 @@ def supported(eta_fit, A_fit, eta_eval, a_new, n_cells=20, probs=(0.025, 0.975))
     return (eta_eval >= lo[cn]) & (eta_eval <= hi[cn])
 
 
+SUPPORT_RULE = "both"     # "both" (from 2026-12-07): today's and the new dose supported; "new": the new dose only
+
+
 def utility(prob, fits, dose_fn, thetas):
     """Change in the mean outcome from today's doses to dose_fn(theta, idx), per rotation, among the
-    evaluation units whose new dose is supported at their eta (elsewhere the fitted surface is an
-    extrapolation and can be wild); also the supported share and the all-unit mean (for the record)."""
+    evaluation units whose new dose and today's dose are both supported at their eta (elsewhere the
+    fitted surface is an extrapolation and can be wild); also the supported share and the all-unit
+    mean (for the record). Figures made before 2026-12-07 checked the new dose only (SUPPORT_RULE
+    "new"); in Medicare DSH that let a few hospitals with an extrapolated gain at today's dose into
+    the theta = 0 mean (rotation mean +526 log points instead of -0.08)."""
     a_ref = prob.basis.a_ref
     vals, sup, allm = (np.full((3, len(thetas)), np.nan) for _ in range(3))
     for r, (fit, eta, ev, fi) in enumerate(fits):
         e = np.where(ev & prob.in_range)[0]
         f = np.where(fi & prob.in_range)[0]
         g0 = ds.gain(fit, eta[e], prob.Z[e], prob.A[e], a_ref)
+        ok0 = supported(eta[f], prob.A[f], eta[e], prob.A[e]) if SUPPORT_RULE == "both" else True
         for j, th in enumerate(thetas):
             a1 = dose_fn(th, e)
             dg = ds.gain(fit, eta[e], prob.Z[e], a1, a_ref) - g0
-            ok = supported(eta[f], prob.A[f], eta[e], a1)
+            ok = supported(eta[f], prob.A[f], eta[e], a1) & ok0
             vals[r, j], sup[r, j], allm[r, j] = np.mean(dg[ok]), ok.mean(), np.mean(dg)
     return vals, sup, allm
 
@@ -508,12 +516,204 @@ def ccb(outcome, spline=True, by_kids=False):
               ("U", "every family's benefit multiplied by $\\theta$ ($\\theta = 1$ today); unweighted")])
 
 
+DSH_Y = {
+    "log_cases": dict(label="log Medicare cases in FY $t+1$", unit="%", scale=100.0, ylab="Medicare cases vs. no DSH",
+                      mean_fmt="{:.2f}", ydef="log Medicare discharges in FY $t+1$ (MedPAR counts in the FY $t+3$ "
+                                            "Impact File); mean "),
+    "gov": dict(label="PLACEBO: government-owned", unit="pp", scale=100.0, ylab="government-owned vs. no DSH",
+                mean_fmt="{:.3f}", ydef="placebo, a trait the payment cannot change in a few years: 1 if the hospital's "
+                                        "first CMS-2552-10 cost report (periods from May 2010) gives a government type "
+                                        "of control (codes 7-13); mean "),
+    "forprofit": dict(label="PLACEBO: for-profit", unit="pp", scale=100.0, ylab="for-profit vs. no DSH",
+                      mean_fmt="{:.3f}", ydef="placebo, a trait the payment cannot change in a few years: 1 if the "
+                                              "hospital's first CMS-2552-10 cost report gives a proprietary type of "
+                                              "control (codes 3-6); mean "),
+}
+
+
+def dsh(outcome, spline=False, own=False):
+    """Medicare DSH, FY 2008-13 (as dose_schedule_apply.dsh), on the hospitals with a HCRIS type of control
+    (the placebos' sample: 18,913 of 19,061 hospital-years). own: add government and for-profit indicators to X."""
+    import pandas as pd
+    from experiments.datasets.medicare_dsh import adapter as ad
+    spec = DSH_Y[outcome]
+    s = ad.load_dose(outcome=outcome)
+    e, fn = s.extras, s.feature_names
+    ctrl = ad.control_type()
+    keep = np.isin(e["unit_id"], ctrl.index.to_numpy())
+    A, X = e["A"][keep], s.X[keep]
+    if own:
+        c = pd.Series(e["unit_id"][keep]).map(ctrl).to_numpy()
+        X = np.column_stack([X, (c >= 7).astype(float), ((c >= 3) & (c <= 6)).astype(float)])
+    Z = X[:, [fn.index(c) for c in e["Z_names"] if c in fn]]
+    Z = Z - Z.mean(0)
+    a_bar = float(np.quantile(A, 0.98))
+    prob = ds.DoseProblem(s.Q[keep], X, A, s.Y[keep], Z, ds.DoseBasis(0.0, a_bar, l=3), a_lo=0.0)
+    return dict(
+        title=f"Medicare DSH (IPPS hospitals, FY 2008-13): Y = {spec['label']}" + ("" if spline else ", no spline in $Q$")
+              + (", ownership in $X$" if own else ""),
+        prob=prob, cluster=e["unit_id"][keep], extra=q_spline(prob) if spline else None,
+        band=lambda a: max(0.5, 0.1 * a), doses=[2.5, 6.0, 12.0], dose_fmt=lambda a: f"$a$ = {a:g}%",
+        a_grid=np.round(np.linspace(0.0, a_bar, 31), 3), dose_xlabel="dose $a$ = operating DSH adjustment (% of DRG payment)",
+        ylab=spec["ylab"], scale=spec["scale"], unit=spec["unit"], mean_fmt=spec["mean_fmt"],
+        families=[dict(fn=lambda th, i: np.clip(th * A[i], 0.0, a_bar), thetas=np.linspace(0.0, 1.5, 13), theta0=1.0,
+                       xlabel="every DSH adjustment scaled by $\\theta$ (0: none)", title="C. Utility")],
+        defs=[("Y", spec["ydef"]),
+              ("A", "operating DSH adjustment (% of the DRG payment) from 42 CFR 412.106: 0 below DPP 15%, "
+                    "2.5% + 0.65(DPP $-$ 15) to 20.2%, 5.88% + 0.825(DPP $-$ 20.2) above; 12% cap for small urban and "
+                    "most rural hospitals; reference 0"),
+              ("Q", "disproportionate patient percentage (DPP, %): Medicare SSI days share + Medicaid days share"),
+              ("X", "log beds, occupancy, residents per bed, case-mix index, Medicare share, log Medicare cases two "
+                    "years earlier, wage index, cost-to-charge ratio; rural, large urban, RRC, SCH, MDH, teaching; FY "
+                    "and state indicators" + ("; government and for-profit ownership" if own else "")
+                    + ("; plus a spline in $Q$ (the effect then comes only from the 12% cap "
+                                             "of the small and rural hospitals)" if spline else "")),
+              ("\\eta", "$Q - X'\\hat\\gamma$: DPP relative to hospitals with the same $X$"),
+              ("Z", "log beds, residents per bed, case-mix index, rural (modify the linear dose term)"),
+              ("U", "every hospital's adjustment multiplied by $\\theta$ ($\\theta = 1$ today), kept inside the observed range")])
+
+
+LCFF_Y = {
+    "ela": dict(label="ELA, % meeting the standard in spring of $t+1$", ylab="% meeting ELA standard vs. no grant",
+                ydef="CAASPP English language arts, % of tested students meeting or exceeding the standard (all "
+                     "grades) in spring of fiscal year $t+1$; mean "),
+    "ela_2015": dict(label="PLACEBO: ELA, % meeting the standard in spring 2015", ylab="% meeting ELA standard in 2015",
+                     ydef="placebo: the same score in spring 2015, the first Smarter Balanced year (LCFF's second "
+                          "year, when about 38% of the gap between prior funding and the LCFF target had been closed); mean "),
+    "math": dict(label="math, % meeting the standard in spring of $t+1$", ylab="% meeting math standard vs. no grant",
+                 ydef="CAASPP mathematics, % of tested students meeting or exceeding the standard (all grades) in "
+                      "spring of fiscal year $t+1$; mean "),
+    "math_2015": dict(label="PLACEBO: math, % meeting the standard in spring 2015", ylab="% meeting math standard in 2015",
+                      ydef="placebo: the same score in spring 2015, the first Smarter Balanced year (LCFF's second "
+                           "year, when about 38% of the gap between prior funding and the LCFF target had been closed); mean "),
+}
+LCFF_CONTROL = {"lag": "the latest earlier score (2019 or $t-1$, after LCFF began)", "none": "no earlier score",
+                "2015": "the spring-2015 score"}
+
+
+def lcff(outcome, control="none", spline=False):
+    """California LCFF concentration grant, fiscal years 2021-25 (as dose_schedule_apply.lcff), on the LEAs with a
+    spring-2015 score. control: which earlier score enters X and Z: "lag" (the post-LCFF lagged score of
+    dose_schedule_apply.lcff), "none", or "2015" (the spring-2015 score)."""
+    from experiments.datasets.ca_lcff import adapter as ad
+    spec = LCFF_Y[outcome]
+    subject = outcome.split("_")[0]
+    s = ad.load_dose(subject)
+    d, fn = s.extras["df"], list(s.feature_names)
+    y15 = d[f"pct_met_{subject}_2015"].to_numpy(float)
+    keep = np.isfinite(y15)
+    X, names = s.X, fn
+    if control != "lag":
+        cols = [j for j, c in enumerate(fn) if c not in ("y_lag", "y_lag_missing", "lag_is_2019")]
+        X, names = X[:, cols], [fn[j] for j in cols]
+    if control == "2015":
+        X, names = np.column_stack([X, np.where(keep, y15, 0.0)]), names + ["y_2015"]
+    X = X[keep]
+    sd = X.std(0) > 0
+    X, names = X[:, sd], [c for c, k in zip(names, sd) if k]
+    zn = [c for c in ("charter", "log_enroll", "share_hispanic", "share_swd", "y_lag", "y_2015") if c in names]
+    Z = X[:, [names.index(c) for c in zn]]
+    Z = Z - Z.mean(0)
+    A = s.extras["A"][keep]
+    Y = (y15 if outcome.endswith("_2015") else s.Y)[keep]
+    a_bar = float(np.quantile(A, 0.98))
+    prob = ds.DoseProblem(s.Q[keep], X, A, Y, Z, ds.DoseBasis(0.0, a_bar, l=3), a_lo=0.0)
+    lea = s.extras["lea_id"][keep]
+    return dict(
+        title=(f"California LCFF concentration grant (LEAs, fiscal years 2021-25): Y = {spec['label']}; earlier "
+               f"score in $X$: {control}" + ("; spline in $Q$" if spline else "")),
+        prob=prob, cluster=lea, extra=q_spline(prob) if spline else None,
+        band=lambda a: max(100.0, 0.1 * a), doses=[500.0, 1000.0, 2000.0], dose_fmt=lambda a: f"\\${a:,.0f} per ADA",
+        a_grid=np.round(np.linspace(0.0, a_bar, 31), 1), dose_xlabel="dose $a$ = concentration grant (\\$ per ADA)",
+        ylab=spec["ylab"], scale=1.0, unit="pp", mean_fmt="{:.1f}",
+        families=[dict(fn=lambda th, i: np.clip(th * A[i], 0.0, a_bar), thetas=np.linspace(0.0, 1.5, 13), theta0=1.0,
+                       xlabel="every concentration grant scaled by $\\theta$ (0: none)", title="C. Utility")],
+        defs=[("Y", spec["ydef"]),
+              ("A", "concentration grant per ADA at the year's grades 4-6 base rate: $c_t\\, r_t \\max(\\min(Q, "
+                    "{\\rm cap}) - 0.55, 0)$, $c_t$ = 0.50 (2020-21) or 0.65; a charter's UPP capped at its "
+                    "district's; reference 0"),
+              ("Q", "unduplicated pupil percentage (low-income, English learner, foster; three-year average)"),
+              ("X", "charter, log enrollment, race/ethnicity and disability shares, grade-span ADA shares, district "
+                    f"type, virtual and county-authorized charter, location, county and year indicators; earlier score: "
+                    f"{LCFF_CONTROL[control]}" + ("; plus a spline in $Q$ (the effect then comes from the "
+                                                 "differences between years' rates and the charter caps)" if spline else "")),
+              ("\\eta", "$Q - X'\\hat\\gamma$: UPP relative to LEAs with the same $X$"),
+              ("Z", "charter, log enrollment, Hispanic and disability shares" + {"lag": ", earlier score",
+                    "2015": ", 2015 score", "none": ""}[control] + " (modify the linear dose term)"),
+              ("U", "every LEA's concentration grant multiplied by $\\theta$ ($\\theta = 1$ today), kept inside the "
+                    "observed range")])
+
+
+TAXI_Y = {
+    "tip": dict(label="tip (VTS rides)", unit="\\$", ylab="tip vs. \\$3 suggested", mean_fmt="\\${:.2f}",
+                ydef="tip in dollars, VTS credit-card rides; mean "),
+    "cmt_tip": dict(label="PLACEBO: tip on CMT rides, VTS's schedule assigned", unit="\\$", ylab="CMT tip vs. \\$3 (fake)",
+                    mean_fmt="\\${:.2f}", ydef="placebo: tip in dollars on the other vendor's (CMT) rides, whose screen "
+                                              "suggested 15/20/25% of the fare at every fare; $A$ is the VTS schedule they "
+                                              "never saw; mean "),
+    "minutes": dict(label="PLACEBO: trip minutes (VTS rides)", unit="min", ylab="trip minutes vs. \\$3 suggested",
+                    mean_fmt="{:.1f}", ydef="placebo, fixed before the tip screen: drop-off minus pickup in whole minutes "
+                                            "(VTS clocks are poor: rides with 0 or less or over 120 minutes, 6.7%, dropped); mean "),
+    "passengers": dict(label="PLACEBO: passengers (VTS rides)", unit="passengers", ylab="passengers vs. \\$3 suggested",
+                       mean_fmt="{:.2f}", ydef="placebo, entered by the driver at pickup: number of passengers "
+                                               "(dropped from $X$ and $Z$); mean "),
+}
+
+
+def taxi(outcome):
+    """NYC taxi, January 2009, the Haggag-Paci restricted sample (as dose_schedule_apply.taxi, linear X): the VTS
+    middle tip suggestion, $3 below a $15 fare and 25% of the fare above. Placebos: CMT rides with the VTS schedule
+    assigned, and two VTS ride attributes fixed before the tip screen."""
+    from experiments.datasets.taxi import adapter as ad
+    spec = TAXI_Y[outcome]
+    vts = ad.load_haggag_paci()
+    mean, scale = (np.asarray(vts.extras[k]) for k in ("control_standardization_means", "control_standardization_scales"))
+    f = ad.load_raw_frame("CMT" if outcome == "cmt_tip" else "VTS")
+    if outcome == "minutes":
+        f = f[f.minutes.notna()].reset_index(drop=True)
+    X = (f[ad.PAPER_X_COLS].to_numpy(float) - mean) / scale
+    Y = {"tip": f.Tip_Amt, "cmt_tip": f.Tip_Amt, "minutes": f.minutes, "passengers": f.Passenger_Count}[outcome].to_numpy(float)
+    Z = X[:, [1, 2]]                               # passenger count, hour of day
+    if outcome == "passengers":
+        X, Z = X[:, [0, 2, 3]], X[:, [2]]
+    Q = f.Fare_Amt.to_numpy(float)
+    A = np.where(Q >= 15, 0.25 * Q, 3.0)
+    prob = ds.DoseProblem(Q, X, A, Y, Z, ds.DoseBasis(3.0, 6.25, l=3), a_lo=3.0)
+    return dict(
+        title=f"NYC taxi tip suggestions (January 2009, Haggag-Paci sample): Y = {spec['label']}",
+        prob=prob, cluster=None, extra=None, band=lambda a: 0.25, doses=[3.75, 4.5, 5.5],
+        dose_fmt=lambda a: f"\\${a:.2f} suggested", a_grid=np.round(np.arange(3.0, 6.2501, 0.25), 2),
+        dose_xlabel="dose $a$ = middle tip suggestion (\\$)", ylab=spec["ylab"], scale=1.0, unit=spec["unit"],
+        mean_fmt=spec["mean_fmt"],
+        families=[dict(fn=lambda th, i: np.where(Q[i] >= 15, np.clip(th * 0.25 * Q[i], 3.0, 6.25), 3.0),
+                       thetas=np.round(np.arange(0.4, 1.2001, 0.1), 2), theta0=1.0,
+                       xlabel="suggestion above \\$15 = $\\theta \\times$ 25% of the fare\n(0.4: \\$3 for everyone; 0.8: 20%)",
+                       title="C. Utility")],
+        defs=[("Y", spec["ydef"]),
+              ("A", "middle tip suggestion on the VTS screen: \\$3 below a \\$15 fare, 25% of the fare from \\$15 "
+                    "(\\$3.75-6.25); reference \\$3"),
+              ("Q", "fare (\\$5-25, standard meter: \\$2.50 + \\$0.40 per 1/5 mile or 2 minutes slow)"),
+              ("X", ("trip distance, hour of day, day of week" if outcome == "passengers" else
+                     "trip distance, passengers, hour of day, day of week") + " (standardized on the VTS sample), linear"),
+              ("\\eta", "$Q - X'\\hat\\gamma$: fare beyond distance and time of day (mostly time in slow traffic)"),
+              ("Z", "hour of day" + ("" if outcome == "passengers" else ", passengers") + " (modify the linear dose term)"),
+              ("U", "the percentage above \\$15 multiplied by $\\theta$ ($\\theta = 1$ today), kept inside \\$3-6.25")])
+
+
 SETTINGS = {"cwbh_exhausted": cwbh_exhausted,
             **{f"snf_{k}": (lambda k=k: snf(k)) for k in SNF_Y},
             "snf_readmit_nospline": lambda: snf("readmit", spline=False),
             **{f"ccb_{k}": (lambda k=k: ccb(k)) for k in CCB_Y},
             "ccb_food_insecure_nospline": lambda: ccb("food_insecure", spline=False),
             **{f"ccb_{k}_bykids": (lambda k=k: ccb(k, by_kids=True)) for k in CCB_Y},
+            **{f"dsh_{k}": (lambda k=k: dsh(k)) for k in DSH_Y},
+            **{f"dsh_{k}_spline": (lambda k=k: dsh(k, spline=True)) for k in DSH_Y},
+            "dsh_log_cases_own": lambda: dsh("log_cases", own=True),
+            **{f"lcff_{k}": (lambda k=k: lcff(k)) for k in LCFF_Y},
+            **{f"lcff_{k}_spline": (lambda k=k: lcff(k, spline=True)) for k in LCFF_Y},
+            "lcff_ela_lag": lambda: lcff("ela", control="lag"), "lcff_ela_ctrl2015": lambda: lcff("ela", control="2015"),
+            "lcff_math_lag": lambda: lcff("math", control="lag"), "lcff_math_ctrl2015": lambda: lcff("math", control="2015"),
+            **{f"taxi_{k}": (lambda k=k: taxi(k)) for k in TAXI_Y},
             "upjohn_earn_post": upjohn_earn, "upjohn_rel_earn_post": lambda: upjohn_earn(True),
             **{f"cwbh_wa_{k}": (lambda k=k: cwbh_wa(k)) for k in WA_Y},
             "chip_insured": lambda: chip("insured"), "chip_public": lambda: chip("public"),
@@ -556,7 +756,7 @@ def figure(name, cfg):
 
     record = {"name": name, "title": cfg["title"], "n": int(len(prob.Y)), "n_in_range": int(inr.sum()),
               "mean_Y": float(prob.Y[inr].mean()), "R2_Q_on_X": float(1 - np.var(eta_all) / np.var(prob.Q)),
-              "K": K, "k": k, "a_ref": a_ref, "panels": {}}
+              "K": K, "k": k, "a_ref": a_ref, "support_rule": SUPPORT_RULE, "panels": {}}
     fams = list(cfg["families"])
     n_panels = 2 + len(fams) + (1 if cfg.get("budget") else 0)
     fig = plt.figure(figsize=(3.9 * n_panels + 0.4, 6.0))
@@ -668,7 +868,7 @@ def figure(name, cfg):
     fig.suptitle(cfg["title"], x=0.01, y=1.035, ha="left", fontsize=11.5)
     fig.text(0.01, 0.99, "Model: $E\\{Y(a) \\mid X, \\eta\\} = b(\\eta) + X'\\beta + \\alpha(\\eta, a) + (a - a_{\\rm ref}) Z'\\tau$,"
              "  $Q = X'\\gamma + \\eta$,  $A = s(Q)$.  Lines: mean of 3 role rotations; bands: their range. "
-             "Utility: mean change among units whose new dose is supported at their $\\eta$.",
+             "Utility: mean change among units whose new and current doses are supported at their $\\eta$.",
              ha="left", fontsize=9, color="#3d3c38")
     return fig, record
 

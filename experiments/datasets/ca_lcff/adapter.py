@@ -64,6 +64,9 @@ SPANS = ("ada_k3", "ada_46", "ada_78", "ada_912")
 CERT_ORDER = ("anr1", "an", "p2", "p1")      # latest certification first
 CAASPP_YEARS = (2019, 2021, 2022, 2023, 2024, 2025, 2026)
 LAG_YEARS = (2019, 2022, 2023, 2024, 2025, 2026)   # 2021 had partial, optional testing
+PRE_YEAR = 2015     # first Smarter Balanced year, LCFF's second (CDE gap closure 12.00% in 2013-14 and
+                    # 30.16% in 2014-15: about 38% of the way from prior funding to the LCFF target);
+                    # attached to every row as the ``_2015`` columns, for placebo tests and as a pre-period control
 RACE = {"hispanic": "H", "black": "B", "asian": "A", "filipino": "F", "amind": "I",
         "pacisl": "P", "multi": "T", "white": "W"}
 
@@ -345,7 +348,9 @@ def _enroll() -> pd.DataFrame:
 def _read_caaspp(year: int) -> pd.DataFrame:
     folder = _need(RAW / "caaspp" / str(year))
     f = next(p for p in folder.iterdir() if "entities" not in p.name and p.suffix == ".txt")
-    df = pd.read_csv(f, sep="," if year == 2019 else "^", dtype=str, encoding="latin-1")
+    with open(f, encoding="latin-1") as fh:
+        sep = "^" if "^" in fh.readline() else ","          # 2015 and 2019 are comma-separated
+    df = pd.read_csv(f, sep=sep, dtype=str, encoding="latin-1")
     df.columns = [c.strip() for c in df.columns]
     ren = {"Subgroup ID": "group", "Student Group ID": "group", "Test Id": "test", "Test ID": "test",
            "Students Tested": "tested", "Total Students Tested": "tested",
@@ -374,7 +379,8 @@ def _read_caaspp(year: int) -> pd.DataFrame:
 
 
 def _caaspp() -> pd.DataFrame:
-    d = pd.concat([_read_caaspp(y) for y in CAASPP_YEARS], ignore_index=True)
+    years = CAASPP_YEARS + ((PRE_YEAR,) if (RAW / "caaspp" / str(PRE_YEAR)).exists() else ())
+    d = pd.concat([_read_caaspp(y) for y in years], ignore_index=True)
     w = d.pivot_table(index=["cds", "year"], columns="subject", values=["pct_met", "mss_gap", "tested"])
     w.columns = [f"{a}_{b}" for a, b in w.columns]
     return w.reset_index()
@@ -410,6 +416,7 @@ def build_panel() -> pd.DataFrame:
     attach(d.fy, "_t0")                         # spring of fiscal year t
     d["lag_year"] = [max([y for y in LAG_YEARS if y <= fy - 1]) for fy in d.fy]
     attach(d.lag_year, "_lag")
+    attach(pd.Series(PRE_YEAR, index=d.index), "_2015")      # spring 2015, the same for every year
     return d
 
 

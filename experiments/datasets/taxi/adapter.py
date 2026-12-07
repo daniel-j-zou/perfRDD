@@ -229,6 +229,29 @@ def load_haggag_paci_vendor(
     )
 
 
+def load_raw_frame(vendor: str = "VTS") -> pd.DataFrame:
+    """The paper-restricted January 2009 sample of one vendor, rebuilt from the raw TLC file with
+    trip ``minutes`` (drop-off minus pickup) for placebo tests (Claude, 2026-12-07).
+
+    For VTS this is the same 541,318 rides as ``load_haggag_paci()`` (same order). The
+    timestamps are whole minutes, and VTS's are unreliable: 6.7% of its rides have a duration
+    of zero or less or over two hours (``minutes`` is NaN there), and 30% of the rest are shorter
+    than the waiting time the meter charged. CMT's look sound (0.04% invalid).
+    """
+    requested_vendor = str(vendor).strip().upper()
+    if not RAW_DATA_PATH.exists():
+        raise FileNotFoundError(f"{RAW_DATA_PATH} missing; the local January raw parquet is needed.")
+    frame = pd.read_parquet(RAW_DATA_PATH, columns=[
+        "vendor_name", "Trip_Pickup_DateTime", "Trip_Dropoff_DateTime", "Payment_Type",
+        "Fare_Amt", "Tip_Amt", "Tolls_Amt", "surcharge", "mta_tax", "Trip_Distance", "Passenger_Count"])
+    frame = prepare_haggag_paci_frame(frame, vendor=requested_vendor)
+    frame = frame.loc[frame[PAPER_X_COLS + ["Fare_Amt", "Tip_Amt"]].notna().all(axis=1)].copy()
+    minutes = (pd.to_datetime(frame["Trip_Dropoff_DateTime"])
+               - pd.to_datetime(frame["Trip_Pickup_DateTime"])).dt.total_seconds() / 60.0
+    frame["minutes"] = minutes.where((minutes > 0) & (minutes <= 120))
+    return frame.reset_index(drop=True)
+
+
 def load_haggag_paci() -> RDDSample:
     """Load the public-data analogue of the paper's main $15 VTS RDD sample."""
     sample = load_haggag_paci_vendor("VTS")

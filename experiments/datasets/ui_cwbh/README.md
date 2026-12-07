@@ -79,25 +79,27 @@ the employer. `wa_wages()` caches the person columns; `wa_frame()` and `load_wa(
   today's changes weeks paid by -2.4 (-3.8) weeks; LA, ID, MO, NM give -2.15 at 70%.
 - **Screen** (`python -m experiments.scripts.dose_settings_figures cwbh_wa_<outcome>`; figures in
   `simulations/dose_schedule/settings/`). Utility of cutting every rate to 70% and 60% of today's,
-  cap fixed, over claimants whose new benefit is supported (83-85%); rotation range at 60%:
+  cap fixed, over claimants whose new and current benefits are both supported (81-82% at 60%,
+  87-88% at 70%); rotation range at 60%. Regenerated 2026-12-07 with that support rule (before:
+  the new benefit only; every entry moved by under 1%):
 
   | Y | mean | 70% | 60% (rotations) |
   |---|---:|---:|---:|
-  | earnings q1-3 ($ a quarter) | 2,145 | +877 | +1,341 (1,145 to 1,568) |
-  | earnings q5-8 ($) | 2,429 | +1,043 | +1,614 (1,475 to 1,782) |
-  | **placebo** earnings before the base period ($) | 3,586 | +936 | +1,395 (1,341 to 1,436) |
-  | earnings q1-3 / s | 0.470 | +0.065 | +0.108 (0.086 to 0.129) |
-  | earnings q5-8 / s | 0.553 | +0.076 | +0.128 (0.066 to 0.206) |
-  | **placebo** earnings before / s | 0.724 | -0.023 | -0.031 (-0.037 to -0.023) |
-  | employed in quarters 1-4 | 0.775 | +5.8 pp | +10.3 pp (7.5 to 12.2) |
-  | **placebo** employed before | 0.916 | -1.3 pp | -1.8 pp (-2.2 to -1.1) |
-  | back with a recent employer, quarters 1-4 | 0.464 | +5.3 pp | +9.4 pp (5.3 to 12.7) |
+  | earnings q1-3 ($ a quarter) | 2,145 | +874 | +1,336 (1,135 to 1,563) |
+  | earnings q5-8 ($) | 2,429 | +1,041 | +1,607 (1,465 to 1,782) |
+  | **placebo** earnings before the base period ($) | 3,586 | +932 | +1,387 (1,337 to 1,425) |
+  | earnings q1-3 / s | 0.470 | +0.065 | +0.108 (0.084 to 0.130) |
+  | earnings q5-8 / s | 0.553 | +0.075 | +0.126 (0.064 to 0.207) |
+  | **placebo** earnings before / s | 0.724 | -0.023 | -0.031 (-0.038 to -0.023) |
+  | employed in quarters 1-4 | 0.775 | +5.9 pp | +10.4 pp (7.4 to 12.3) |
+  | **placebo** employed before | 0.916 | -1.3 pp | -1.8 pp (-2.2 to -1.0) |
+  | back with a recent employer, quarters 1-4 | 0.464 | +5.2 pp | +9.5 pp (4.9 to 13.0) |
 
   Reading. Earnings in dollars fail the placebo: they scale with the score (Y roughly
   proportional to e^Q), which the additive baseline b(eta) + X'beta cannot absorb, so the fit
   puts the curvature into the dose. Employment and earnings relative to the score pass their
   placebos (small, opposite sign): lower benefits appear to raise employment within a year,
   mostly through returns to a recent employer. The relative-earnings gain is not replicated in
-  the Upjohn data (`upjohn_rel_earn_post`: +0.024, -0.008 to +0.047) and the sign of the leakage
+  the Upjohn data (`upjohn_rel_earn_post`: +0.024, -0.011 to +0.048) and the sign of the leakage
   depends on the scale of Y, so it is not yet credible.
 

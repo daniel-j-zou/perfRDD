@@ -49,19 +49,20 @@ ccb_degree_bykids`. Linear probability; folds by household; Q trimmed at its 1st
 percentiles. R^2 of Q on X is 0.35-0.42.
 
 Utility of multiplying every family's benefit by theta (theta = 1 today), in percentage points,
-mean change among supported families (range over the three role rotations):
+mean change among families whose new and current benefits are both supported (range over the
+three role rotations; regenerated 2026-12-07 with that rule, before: the new benefit only):
 
 | Outcome (mean) | Specification | theta = 0 (no CCB) | theta = 0.5 | theta = 1.5 |
 |---|---|---|---|---|
-| food insecure (14.5%) | spline in Q | -1.6 (-3.4, -0.2) | -1.0 (-1.2, -0.8) | +0.7 (-0.5, 2.6) |
-| | spline in Q by number of children | -2.4 (-4.0, -1.3) | -0.4 (-1.7, 1.2) | -0.4 (-2.9, 2.8) |
-| | no spline | +0.4 (-0.5, 1.8) | -1.0 (-1.3, -0.6) | +0.9 (-0.3, 2.4) |
-| core housing need (8.5%) | spline in Q | -0.3 (-1.3, 1.2) | 0.0 (-0.5, 0.2) | -0.2 (-1.0, 0.7) |
-| | by number of children | -1.5 (-3.4, 0.6) | -0.9 (-2.2, 0.2) | +0.3 (-0.7, 1.1) |
-| **placebo**: university degree (36.8%) | spline in Q | -4.1 (-9.1, 0.4) | -1.7 (-3.1, -0.1) | **+1.2 (0.7, 1.6)** |
-| | by number of children | -1.9 (-4.1, 0.5) | **-2.2 (-3.2, -1.3)** | **+2.4 (1.5, 3.1)** |
+| food insecure (14.5%) | spline in Q | -1.6 (-3.2, -0.2) | -1.0 (-1.2, -0.8) | +0.8 (-0.6, 2.7) |
+| | spline in Q by number of children | -2.4 (-3.9, -1.5) | -0.4 (-1.8, 1.2) | -0.4 (-2.9, 2.9) |
+| | no spline | +0.2 (-0.5, 1.5) | -1.1 (-1.3, -0.7) | +0.9 (-0.3, 2.4) |
+| core housing need (8.5%) | spline in Q | -0.7 (-1.4, 0.6) | 0.0 (-0.5, 0.3) | -0.2 (-1.0, 0.7) |
+| | by number of children | -1.9 (-3.5, 0.1) | -0.9 (-2.2, 0.1) | +0.3 (-0.8, 1.1) |
+| **placebo**: university degree (36.8%) | spline in Q | -3.7 (-7.8, 0.4) | -1.7 (-3.1, -0.1) | **+1.1 (0.6, 1.5)** |
+| | by number of children | -1.5 (-3.9, 0.2) | **-2.2 (-3.2, -1.3)** | **+2.3 (1.4, 3.1)** |
 
-Supported shares: 44-50% at theta = 0, 83-86% at 0.5, 93% at 1.5.
+Supported shares: 42-47% at theta = 0, 81-84% at 0.5, 91-92% at 1.5.
 
 **Reading: not credible in this data.** The placebo fails in both specifications: the model
 finds that a larger benefit "raises" the chance that the major earner holds a degree. The

@@ -190,6 +190,56 @@ eta = Q - OLS fit, at the reference and by decile of A among A > 0:
 | `impact/fy2026_impact.zip` | https://www.cms.gov/files/zip/fy2026-ipps-fr-impact-file.zip | 1.6 MB |
 | `impact/fy2027_impact.zip` | https://www.cms.gov/files/zip/fy2027-ipps-fr-impact-file.zip | 3.0 MB |
 
+## Placebo: hospital ownership (2026-12-07)
+
+The author asked for placebos ("run placebos on DSH and LCFF"). DSH has no year without the
+dose (it dates from the 1980s; the Impact Files start in FY 2005), and a lagged outcome is not
+dose-free because the DPP is persistent. The placebo is instead a trait the payment cannot
+change within a few years: the hospital's type of control.
+
+- **Data.** `adapter.control_type()`: the S-2 Part I type of control from each hospital's
+  earliest CMS-2552-10 report in HCRIS file years 2011-13, read through
+  `hospital_340b.adapter.read_hcris` (extracts already on disk). Government = codes 7-13,
+  for-profit = 3-6. 18,913 of the 19,061 hospital-years (99.2%) have one, and the main
+  outcome is re-run on the same rows. `load_dose(outcome="gov" | "forprofit")`.
+- **Why it tests the model.** Ownership is related to the score (correlation with the DPP:
+  government +0.17, for-profit +0.04) and is not in X. The 2552-10 starts with periods
+  beginning May 2010, so for FY 2008-10 the trait is measured after the dose; conversions are
+  rare, and one caused by DSH would be a genuine effect.
+- **Specifications.** `dose_settings_figures.py dsh_*`: the main specification (as
+  `dose_schedule_apply.dsh`), with ownership added to X, and with a spline in Q.
+
+U(theta) - U(today): log Medicare cases in % (log points x 100), placebos in percentage
+points; mean of the three role rotations, their range in parentheses. theta = 0 removes DSH,
+1.5 raises every adjustment by half.
+
+| Specification | theta = 0 | theta = 0.5 | theta = 1.5 |
+|---|---|---|---|
+| log cases t+1 | -6.27 (-10.62 to -0.23) | -2.12 (-4.75 to -0.06) | +1.08 (+0.07 to +2.76) |
+| log cases t+1, ownership in X | -6.04 (-10.78 to -0.15) | -2.02 (-4.87 to +0.12) | +0.86 (+0.08 to +2.35) |
+| **PLACEBO government** (mean 16%) | +0.02 (-2.11 to +3.07) | -1.15 (-1.87 to -0.46) | +1.97 (-0.65 to +5.54) |
+| **PLACEBO for-profit** (mean 24%) | +1.89 (+0.85 to +2.49) | +0.07 (-0.41 to +0.58) | -1.03 (-2.14 to +0.30) |
+| log cases t+1, spline in Q | -15.00 (-30.26 to -2.14) | -6.44 (-13.20 to +0.75) | +3.31 (+0.55 to +5.19) |
+| **PLACEBO government**, spline in Q | +2.85 (-14.06 to +11.40) | +0.53 (-7.21 to +4.93) | +2.28 (-1.37 to +4.23) |
+| **PLACEBO for-profit**, spline in Q | -4.89 (-8.83 to +2.34) | -5.43 (-7.99 to -3.18) | +0.35 (-0.95 to +1.30) |
+
+- **Without a spline (the main specification) the placebos fail mildly.** They are 1-2
+  points, with every rotation on one side at one theta each: for-profit +1.89 at theta = 0,
+  government -1.15 at theta = 0.5.
+- **On a common scale** (residual sd given X and a cubic in Q: 31% for log cases, 32 and 36
+  points for the placebos), removing DSH lowers cases by 0.20 sd, four times the largest
+  placebo (0.05 sd). Smaller changes (theta = 0.5: 0.07 sd; 1.5: 0.03 sd) are the size of
+  the placebos (up to 0.06 sd) and cannot be told from leakage.
+- **Ownership itself does not bias the cases estimate.** Given X (which holds cases two years
+  earlier) ownership barely predicts cases (-0.012 and +0.004 log points), and adding it to X
+  moves the estimate from -6.27 to -6.04. The placebo shows how much structure in Q the model
+  can misread, not a confounder of this outcome.
+- **With a spline in Q the only variation left is the 12% cap** of small urban and rural
+  hospitals, which follows hospital type: the for-profit placebo is -5.43 at theta = 0.5 with
+  every rotation below zero. Not credible.
+- **Verdict.** Removing DSH lowers Medicare cases by about 6% (rotations 0.2-10.6%), above the
+  leakage the placebos show; effects of smaller changes are within it.
+
 ## Caveats and possible extensions
 
 - **The dose is a price.** The DSH adjustment raises Medicare's payment per case. Its
@@ -199,11 +249,13 @@ eta = Q - OLS fit, at the reference and by decile of A among A > 0:
     settled DPP. `extras["dpp_lag1"]` is the previous year's file.
   - The Impact File DPP moves within a hospital from year to year as SSI and cost-report
     data update.
-- **Financial outcomes need HCRIS, which this folder does not have.** Operating margin and
-  uncompensated-care cost (S-10) come from the cost reports.
+- **Financial outcomes need HCRIS.** Operating margin and uncompensated-care cost (S-10) come
+  from the cost reports. `hospital_340b` has CMS-2552-10 extracts for file years 2011-24
+  (used here for ownership); they start after most of the FY 2008-13 sample.
   - CMS posts the raw HCRIS files at www.cms.gov (Cost Reports, Hospital-2010 form; about
     60-100 MB per year).
   - Each IPPS final-rule page also posts an "HCRIS data file" (23 MB for FY 2025) and a
     "Medicare DSH supplemental data file" with each hospital's uncompensated-care data.
-  - Both fit the disk budget but need a cost-report parser.
+  - Both fit the disk budget. The `hospital_340b` parser reads the 2552-10; the earlier
+    2552-96 reports (most of FY 2008-10) would need another.
 - **Capital DSH** (a separate formula on the low-income percentage) is not modelled.
