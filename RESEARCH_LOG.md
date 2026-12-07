@@ -9,6 +9,30 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-06 - Browser downloads: SNF VBP, Canadian Income Survey, LCFF before 2019-20 (Claude)
+
+Follow-up to "UI next-job outcomes" below. The author clicked the downloads in the app's
+browser; Claude moved the files into the git-ignored raw folders and checked them.
+
+- **SNF VBP.** June snapshots 2019-2026 of the data.cms.gov nursing-home archive
+  (`snf_vbp/data/raw/archive/`) hold the facility files for FY 2019 to FY 2026, one per
+  year, as expected: CMS replaces the file once a year (FY 2027 released 2026-12-02). Plus
+  the FY 2027 file (13,163 facilities, 89 columns, with "Performance Score" and "Incentive
+  Payment Multiplier"). The FY 2022 and FY 2023 files are 109 MB and 71 MB against 2-10 MB
+  for the others; not yet inspected.
+- **Canadian Income Survey.** The 2017, 2018 and 2019 public-use files are in
+  `ccb/data/raw/cis_pumf/`. The 2016, 2015 and 2014 files are sold only on DVD (Statistics
+  Canada catalogue 72M0003X2018001 etc.), so the July 2016 reform is not available as a
+  second schedule. Proposed instead (author: "sure"): run 2017-2019 first; if promising, add
+  2021 and use the young-child supplement (up to $1,200 per child under 6) as a second
+  schedule, mixed with COVID-era benefits.
+- **LCFF 2016-17 to 2018-19.** No statewide file exists. CDE offers these years only per LEA
+  (LCFF Funding Snapshot) or per county (Web Exhibits); the statewide "Funding Excel Files"
+  are payment summaries without the UPP or the grants. 2018-19 could be rebuilt from the
+  static unduplicated-count and enrollment files; not done.
+- **Bot checks.** Every Statistics Canada page showed a Cloudflare check that the author
+  passed; CDE showed none this time.
+
 ## 2026-12-06 - Adaptive retrieval: covariates from the question text and a log score scale (Claude)
 
 Follow-up to "Adaptive-retrieval pilot on Great Lakes" below. The author asked why the
