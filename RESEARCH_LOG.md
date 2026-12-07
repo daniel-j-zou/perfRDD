@@ -44,7 +44,8 @@ fitted on the pilot and frozen (`popqa_covariates.py --apply`). Local, git-ignor
    Regret grows 1.5-fold from 32k to 128k (2.6-fold on the pilot). Epoch-greedy on the last
    epoch only: 26 / 100 / 296 / 455. Fitted within the replay (median of 20 half-sample splits),
    deployments at the 17th / 50th / 80th percentile pick the 17th / 32nd / 27th (range at the
-   80th: 2nd to 45th).
+   80th: 2nd to 45th). Figure: `figs/fig6_replay_regret.*` (`popqa_replay_figure.py`), regret
+   and regret per unit against N for the four rules.
 6. **Pilot and pool regrets are not directly comparable.** The pool has 5,000 questions,
    against 500, and its U is flatter near the optimum (U at the median is 0.013 below U*,
    against 0.021). The settings-only first stage was not replayed on the pool.
