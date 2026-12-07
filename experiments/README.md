@@ -110,6 +110,13 @@ still run.
    * For **non-default treatment rules** (e.g. `Q < threshold`), pass a
      callable `treatment_rule=lambda Q: ...` that returns a 0/1 ndarray.
      See `experiments/datasets/gpa/adapter.py` for an example.
+   * A **dose-schedule adapter** (a dose A set by the score, not an RDD
+     sample: its `load()` returns a DataFrame, or it has only `load_dose()`)
+     opts out of the registry with a top-level line `IN_REGISTRY = False`.
+     The registry then leaves it out of `list_datasets()`,
+     `iter_available()` and `run_all`, and scripts import the adapter
+     module directly. Without the line, the registry tests fail on it
+     (added 2026-12-07; see `aca_subsidy`, `ui_cwbh`).
 
 3. **Write `README.md`.** Use the table-of-fields format the existing
    datasets use: Q, threshold, treatment, X, Y, n, citation, plus how to

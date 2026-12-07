@@ -43,6 +43,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+# Dose-schedule adapter, not an RDD sample: kept out of experiments._core.registry
+# (list_datasets, iter_available, run_all). Import this module directly.
+IN_REGISTRY = False
+
 HERE = Path(__file__).parent
 RAW = HERE / "data" / "raw" / "cis_pumf"
 CACHE = HERE / "data" / "processed" / "ccb_families.parquet"

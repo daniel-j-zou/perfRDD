@@ -9,6 +9,37 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-07 - Registry tests green again: dose-schedule adapters opt out with IN_REGISTRY = False (Claude)
+
+The author asked to fix four failing tests in `experiments/tests/test_registry.py`
+(`TypeError: aca_subsidy.adapter.load() returned DataFrame, expected RDDSample`).
+
+- **Cause.** `aca_subsidy` (commit 0784e89) was only the first failure in alphabetical order.
+  A probe of every adapter found nine dose-schedule adapters that break the registry contract
+  `load() -> RDDSample`: `aca_subsidy`, `ccb`, `mips_qpp` and `snf_vbp` return a DataFrame from
+  `load()`; `chip_premiums`, `mimic_titration`, `snap_foodaps`, `ui_cwbh` and `wc_injury` have no
+  `load()` (the last four have `load_dose()`). The registry discovers every folder with an
+  `adapter.py`, so each would fail the tests in turn; the tests have been failing at least since
+  2026-11-02, when `ui_cwbh` was added with only `load_dose()` (c00e226).
+- **Fix.** Each of the nine adapters now sets `IN_REGISTRY = False` at top level.
+  `experiments/_core/registry.py` reads that line from the source (by `ast`, without importing
+  the adapter) and leaves those adapters out of `list_datasets()`, `iter_available()` and so
+  `run_all`; `registry.load(name)` on one raises a ValueError that says to import the adapter
+  directly, and a non-conforming adapter without the flag now gets a TypeError naming the flag.
+  Documented in `experiments/README.md` (step 2 of adding a dataset).
+- **Why not rename `load()`.** Making `aca_subsidy.load()` return an RDDSample would have meant
+  renaming the DataFrame loader in four adapters and changing their direct callers
+  (`aca_dose.py`, `mips_dose.py`, `dose_settings_figures.py` for `ccb` and `snf_vbp`), and the five
+  without `load()` have no RDD sample to return. With the flag, no caller changes: the adapters'
+  functions are unchanged.
+- **Checks.** `OMP_NUM_THREADS=1 PYTHONPATH=. python -m unittest experiments.tests.test_registry`:
+  5 tests OK (151 s; was 4 errors). `test_sample` and `test_dose_schedule`: 11 OK. The registry now
+  lists 59 datasets, none of the nine; `aca_subsidy.adapter.load()` still returns the
+  539,025 x 69 DataFrame and `ccb.adapter.load()` a DataFrame; `aca_dose`,
+  `dose_settings_figures` and `mips_dose` import cleanly. No figure or result was rerun.
+
+— Claude
+
 ## 2026-12-07 - Adaptive retrieval: Sieve-SGD and a move limited to the overlap (Claude)
 
 Author: "what about some gradient descent for the spline fit, with growing spline basis?", then

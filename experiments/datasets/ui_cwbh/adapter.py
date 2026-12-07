@@ -47,6 +47,10 @@ import pandas as pd
 
 from experiments._core.sample import RDDSample
 
+# Dose-schedule adapter, not an RDD sample: kept out of experiments._core.registry
+# (list_datasets, iter_available, run_all). Import this module directly.
+IN_REGISTRY = False
+
 HERE = Path(__file__).parent
 RAW = HERE / "data" / "raw" / "Prog_AEJ_RKD" / "Data"
 PROC = HERE / "data" / "processed"
