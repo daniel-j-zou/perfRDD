@@ -9,6 +9,83 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-07 - Adaptive retrieval: spline bases for the sieve rules (Claude)
+
+Author: "why cosine sieve and not cubic splines?", then "Try these out, yes" (2026-12-07), after
+I explained that Sieve-SGD needs a nested basis ordered by roughness with a bounded weighted
+kernel (cosines have all three; cubic B-splines have none), and that the cost of cosines is at
+the ends: the cosine series reflects f about u = 0 and 1, so a smooth f with nonzero end slopes
+has coefficients ~ j^(-2) and lies in the cosine smoothness class only for s < 3/2 (the code
+assumes s = 2). For f(u) = u, 10 cosine terms are off by 0.020 at the ends and 0.004 on
+[0.1, 0.9]. Script `popqa_replay_sieve.py` (new rules), figure `popqa_replay_rules_figure.py
+--layout basis`; outputs in local `runs/popqa_pool/replay_sieve_*.out` and
+`figs/fig8_replay_bases.*`. Pool, first stage, draws and the limit "-tr" as in the entry below.
+
+**New rules.**
+- **spline-ls:** least squares with a natural cubic spline in standardized eta-hat, max(3, J)
+  knots at equally spaced quantiles from 0.05 to 0.95 (linear beyond the end knots), J as for
+  sieve-ls.
+- **sieve-sgd-poly:** Sieve-SGD on the cosines plus sqrt(3)(2u - 1) and sqrt(5)(6u^2 - 6u + 1)
+  with weight 1, like the covariates. The cosine series of what is left has no end-slope term,
+  so its coefficients decay like j^(-4).
+- **dr-sgd:** Sieve-SGD on the Demmler-Reinsch basis of [0, 1], the eigenfunctions of the cubic
+  smoothing-spline penalty int f''^2: 1, sqrt(3)(2u - 1), then the free-free beam modes with
+  cos(b) cosh(b) = 1, the same weights t_j = j^(-1.02). Checked numerically: orthonormal on
+  [0, 1] (error 3e-10), every function bounded by 2, int psi_j'' psi_k'' diagonal with entries
+  b_j^4 (500.6, 3803.5, ...). A cubic smoothing spline is a ridge fit in this basis.
+- Not run: SGD with the cubic-spline kernel (O(n^2) work; the cost Sieve-SGD avoids).
+
+**Step size.** The paper's sufficient bound gamma_0 R^2 < 1 corresponds to a multiple of 0.35 for
+both new bases on the pool (0.40 for cosine). Pilot, 20 runs, regret at 32k for multiples
+0.5 / 1 / 2: cosine + u, u^2 138 / 111 / 89; Demmler-Reinsch 148 / 114 / 89; cosine (earlier)
+158 / 127 / 107. Spline least squares 269 (se 49), with the limit 101 (11); cosine least squares
+226 and 94. The pool uses multiple 1, as for cosine, with 2 as a check.
+
+**Pool.** Regret at N = 2k / 8k / 32k / 128k (se at 128k), and the percentile of the
+last threshold (median, IQR). Optimum: 25th percentile, U* = 0.0512. Step multiple 1 unless noted.
+
+| Rule | regret | last threshold |
+| --- | --- | --- |
+| spline-ls | 25 / 69 / 261 / 628 (82) | 26 (24-32) |
+| spline-ls-tr | 17 / 36 / 70 / 98 (14) | 24 (22-25) |
+| sieve-sgd-poly | 14 / 40 / 60 / **100 (6)** | 25 (24-25) |
+| sieve-sgd-poly-tr | 16 / 40 / 61 / 102 (6) | 25 (24-25) |
+| dr-sgd | 19 / 49 / 69 / **97 (5)** | 24 (24-24) |
+| dr-sgd-tr | 19 / 42 / 62 / 87 (6) | 24 (24-24) |
+| sieve-sgd-poly, multiple 2 | 15 / 32 / 51 / 85 (9) | 24 (24-24) |
+| dr-sgd, multiple 2 | 18 / 43 / 54 / 100 (14) | 24 (24-24) |
+
+At 128k, from the entry below with the same draws: quad 85 (9), quad-tr 54 (3), sieve-ls 498
+(61), sieve-ls-tr 115 (11), sieve-sgd 150 (5), sieve-sgd-tr 146 (6).
+
+Findings:
+1. **Fixing the ends cuts Sieve-SGD's regret by about a third:** at 128k, 100 (cosine + u, u^2)
+   and 97 (Demmler-Reinsch) against 150 (cosine); at 32k, 60 and 69 against 89. Both end at the
+   24th-25th percentile with last-epoch U 0.0511-0.0512. Demmler-Reinsch uses the same weights as
+   the cosines, so its gain comes from the shape of the functions, not the step.
+2. **Sieve-SGD on these bases is now close to the plain quadratic** (85, se 9, at 128k) but
+   still above the quadratic with the limit (54, se 3). From 32k to 128k it grows 1.4-fold
+   (Demmler-Reinsch) and 1.7-fold (cosine + u, u^2), against 1.25-fold for quad-tr.
+3. **Natural splines do not rescue least squares.** Without the limit they do worse than the
+   cosines (628 against 498), with last-epoch U 0.0455: the fit swings where only one outcome
+   was observed. With the limit the two are close (98 and 115).
+4. **The limit barely matters for Sieve-SGD** (Demmler-Reinsch 97 to 87, cosine + u, u^2 100 to
+   102).
+5. **For the theory,** the Demmler-Reinsch basis fits Sieve-SGD's conditions better than the
+   cosines. The penalty int f''^2 is diagonal in it with entries b_j^4, and b_j ~ (j - 3/2) pi.
+   So sum_j j^4 theta_j^2 < infinity (s = 2) is the same as int f''^2 < infinity, the class
+   cubic smoothing splines assume, with no condition at the ends. In the cosine basis, s = 2
+   also needs f'(0) = f'(1) = 0. Here f(u) = g(eta(u)) with u = Phi((eta - mu) / sigma), so the
+   condition is on g in the tails of eta. The functions are orthonormal and bounded by 2, so a
+   fixed gamma_0 meets the step condition. I have not checked whether Zhang and Simon's proof
+   uses anything specific to cosines. The step size (working multiple about 3 times the bound
+   of 0.35) and the adaptive data remain the two gaps noted in the entry below.
+
+Runtime: with OMP_NUM_THREADS=1 the eight pool runs took 20-21 minutes in parallel; the earlier
+runs without it took 40-57 minutes each.
+
+— Claude
+
 ## 2026-12-07 - Scope file: adaptive-retrieval first stage recorded (Claude)
 
 The drift check of this session found that the author's decision of 2026-12-06 on the

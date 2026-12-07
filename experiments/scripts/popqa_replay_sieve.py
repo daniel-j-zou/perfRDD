@@ -21,6 +21,18 @@ The rules differ in g0, g1 and how they are fitted:
              and the Polyak average of the iterates as the estimate; U-hat uses all units so far
              (at most --pair-max of them, drawn at random)
 
+Added 2026-12-07 after "why cosine sieve and not cubic splines?" (author: "Try these out"):
+
+  spline-ls       least squares, g = natural cubic spline in z = (eta - mu) / sigma with
+                  K = max(3, J) knots at equally spaced quantiles of z from 0.05 to 0.95
+                  (linear beyond the end knots), J as for sieve-ls
+  sieve-sgd-poly  Sieve-SGD with cosines plus the shifted Legendre terms sqrt(3)(2u - 1) and
+                  sqrt(5)(6u^2 - 6u + 1), which get weight 1 like the covariates; the cosine
+                  series of the remainder then has no end-slope term (coefficients ~ j^(-4))
+  dr-sgd          Sieve-SGD on the Demmler-Reinsch basis of [0, 1]: the eigenfunctions of the
+                  cubic smoothing-spline penalty int f''^2 (1, sqrt(3)(2u - 1) and the free-free
+                  beam modes), orthonormal on [0, 1], with the same weights t_j = j^(-2 omega)
+
 A suffix "-tr" limits the move: the new threshold must lie in the interval of thresholds around
 the current one for which at most --tr-share of the units it would switch (among the units so
 far) have eta outside the range where both outcomes were observed: the hull of the eta bins (50
@@ -33,8 +45,11 @@ pool's means and sds (covariates only, no outcomes).
 
 Usage:
   python popqa_replay_sieve.py rows.jsonl cov.npz --rules quad sieve-ls sieve-sgd sieve-ls-tr
-                               sieve-sgd-tr [--sizes 2000 8000 32000 128000] [--reps 100]
+                               sieve-sgd-tr spline-ls dr-sgd ...
+                               [--sizes 2000 8000 32000 128000] [--reps 100]
                                [--s 2] [--omega 0.51] [--g0 0.5] [--tr-share 0.1]
+  Several runs in parallel: set OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 first. Without it, eight
+  runs on 8 cores took about ten times as long (threads competing for the cores).
 """
 import argparse
 import os
@@ -42,12 +57,15 @@ import sys
 import time
 
 import numpy as np
+from scipy.optimize import brentq
 from scipy.stats import norm
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from popqa_covariates import COVARIATE_SETS, design, read_jsonl, score_scale  # noqa: E402
 
-RULES = ("quad", "sieve-ls", "sieve-sgd", "quad-tr", "sieve-ls-tr", "sieve-sgd-tr")
+RULES = ("quad", "sieve-ls", "sieve-sgd", "quad-tr", "sieve-ls-tr", "sieve-sgd-tr",
+         "spline-ls", "spline-ls-tr", "sieve-sgd-poly", "sieve-sgd-poly-tr", "dr-sgd", "dr-sgd-tr")
+SGD_BASIS = {"sieve-sgd": "cos", "sieve-sgd-poly": "cospoly", "dr-sgd": "dr"}
 ap = argparse.ArgumentParser()
 ap.add_argument("rows")
 ap.add_argument("cov")
@@ -87,6 +105,45 @@ def cosbasis(u, J):
     B = np.sqrt(2) * np.cos(np.pi * np.outer(u, np.arange(J)))
     B[:, 0] = 1.0
     return B
+
+
+def legendre2(u):
+    """Shifted Legendre polynomials of degree 1 and 2, orthonormal on [0, 1]."""
+    return np.column_stack([np.sqrt(3) * (2 * u - 1), np.sqrt(5) * (6 * u ** 2 - 6 * u + 1)])
+
+
+def _beam_betas(n):
+    """First n positive roots of cos(b) cosh(b) = 1 (free-free beam), near (k + 1/2) pi."""
+    f = lambda b: np.cos(b) * np.cosh(b) - 1  # noqa: E731
+    return np.array([brentq(lambda b: f(b) / np.cosh(b), (k + 0.5) * np.pi - 0.3,
+                            (k + 0.5) * np.pi + 0.3) for k in range(1, n + 1)])
+
+
+def drbasis(u, J):
+    """Demmler-Reinsch basis of [0, 1]: 1, sqrt(3)(2u - 1), then free-free beam modes
+    cosh + cos - sigma (sinh + sin), evaluated without cancellation and normalized on [0, 1]."""
+    u = np.asarray(u, float)
+    B = np.empty((len(u), J))
+    B[:, 0] = 1.0
+    if J > 1:
+        B[:, 1] = np.sqrt(3) * (2 * u - 1)
+    for j, b in enumerate(_beam_betas(max(J - 2, 0))):
+        den = np.sinh(b) - np.sin(b)
+        sig = (np.cosh(b) - np.cos(b)) / den
+        one_m_sig = (np.cos(b) - np.sin(b) - np.exp(-b)) / den
+        # cosh(bu) - sig sinh(bu) = e^{bu}(1 - sig)/2 + e^{-bu}(1 + sig)/2
+        B[:, j + 2] = (np.exp(b * (u - 1)) * np.exp(b) * one_m_sig / 2 + np.exp(-b * u) * (1 + sig) / 2
+                       + np.cos(b * u) - sig * np.sin(b * u))
+    return B
+
+
+def natspline(z, knots):
+    """Natural cubic spline basis (Hastie, Tibshirani and Friedman, eq. 5.4-5.5): K functions."""
+    K = len(knots)
+    dk = lambda k: (np.maximum(z - knots[k], 0) ** 3 - np.maximum(z - knots[-1], 0) ** 3) \
+        / (knots[-1] - knots[k])  # noqa: E731
+    cols = [np.ones_like(z), z] + [dk(k) - dk(K - 2) for k in range(K - 2)]
+    return np.column_stack(cols)
 
 
 def quad(eta):
@@ -162,11 +219,15 @@ def ls_estimate(idx, D, Y, rng, basis):
     I1, I2 = perm[: m // 2], perm[m // 2:]
     g = first_stage(idx[I1])
     eh = eta_of(idx, g)
+    J = int(np.ceil(len(I1) ** RATE))
+    mu, sd = eh[I1].mean(), eh[I1].std()
     if basis == "quad":
         P = quad(eh)
+    elif basis == "ns":
+        z = (eh - mu) / sd
+        P = natspline(z, np.quantile(z[I1], np.linspace(0.05, 0.95, max(3, J))))
     else:
-        mu, sd = eh[I1].mean(), eh[I1].std()
-        P = cosbasis(norm.cdf((eh - mu) / sd), int(np.ceil(len(I1) ** RATE)))
+        P = cosbasis(norm.cdf((eh - mu) / sd), J)
     Xi = Xs[idx]
     z = np.column_stack([P, Xi, D[:, None] * P, D[:, None] * Xi])
     th = np.linalg.lstsq(z[I1], Y[I1], rcond=None)[0]
@@ -178,22 +239,34 @@ def ls_estimate(idx, D, Y, rng, basis):
 
 
 class SieveSGD:
-    """Sieve-SGD on z = [psi_1..J(u), x, D psi_1..J(u), D x], Polyak-averaged."""
+    """Sieve-SGD on z = [psi_1..J(u), p(u), x, D psi_1..J(u), D p(u), D x], Polyak-averaged;
+    psi weighted by t_j, the extra terms p(u) (cospoly only) and x by 1."""
 
-    def __init__(self, n_max):
+    def __init__(self, n_max, basis="cos"):
+        self.basis = basis
         self.J_max = int(np.ceil(n_max ** RATE)) + 1
         J = self.J_max
+        self.e = 2 if basis == "cospoly" else 0
         t = np.arange(1, J + 1, dtype=float) ** (-2 * args.omega)
-        self.wJ = [np.r_[np.where(np.arange(J) < k, t, 0.0), np.ones(d),
-                         np.where(np.arange(J) < k, t, 0.0), np.ones(d)] for k in range(J + 1)]
-        self.beta = np.zeros(2 * (J + d))
+        one = np.ones(self.e + d)
+        self.wJ = [np.r_[np.where(np.arange(J) < k, t, 0.0), one,
+                         np.where(np.arange(J) < k, t, 0.0), one] for k in range(J + 1)]
+        self.beta = np.zeros(2 * (J + self.e + d))
         self.bsum = np.zeros_like(self.beta)
         self.i = 0
         self.gamma0 = None
         self.mu = self.sd = None
 
+    def g_basis(self, eta):
+        """[psi_1..J(u), p(u)] for g0 and g1."""
+        u = norm.cdf((eta - self.mu) / self.sd)
+        if self.basis == "dr":
+            return drbasis(u, self.J_max)
+        B = cosbasis(u, self.J_max)
+        return np.column_stack([B, legendre2(u)]) if self.basis == "cospoly" else B
+
     def features(self, eta, Xi, D):
-        B = cosbasis(norm.cdf((eta - self.mu) / self.sd), self.J_max)
+        B = self.g_basis(eta)
         return np.column_stack([B, Xi, D[:, None] * B, D[:, None] * Xi])
 
     def update(self, Z, Y):
@@ -219,7 +292,7 @@ def run(N, rule, idx_all, rng):
     k = int(np.argmin(np.abs(grid - np.quantile(Q, 0.5))))
     used, n, reg, path = 0, args.n1, 0.0, []
     seen, Dseen, Yseen = [], [], []
-    sgd = SieveSGD(N) if kind == "sieve-sgd" else None
+    sgd = SieveSGD(N, SGD_BASIS[kind]) if kind in SGD_BASIS else None
     g_cur = None
     while used < N:
         nk = min(n, N - used)
@@ -231,8 +304,9 @@ def run(N, rule, idx_all, rng):
         path.append(k)
         seen.append(idx); Dseen.append(D); Yseen.append(Y)
         I, DD, YY = np.concatenate(seen), np.concatenate(Dseen), np.concatenate(Yseen)
-        if kind in ("quad", "sieve-ls"):
-            Uh, eh = ls_estimate(I, DD, YY, rng, "quad" if kind == "quad" else "cos")
+        if kind in ("quad", "sieve-ls", "spline-ls"):
+            Uh, eh = ls_estimate(I, DD, YY, rng, {"quad": "quad", "sieve-ls": "cos",
+                                                  "spline-ls": "ns"}[kind])
             k = choose(Uh, k, eh, DD, Q[I], tr)
         else:
             if g_cur is None:                     # first epoch: its own Q (no outcomes needed)
@@ -242,13 +316,13 @@ def run(N, rule, idx_all, rng):
             sgd.update(sgd.features(eta_of(idx, g_cur), Xs[idx], D), Y)
             g_cur = first_stage(I)                # for the next epoch and for U-hat
             beta = sgd.coef()
-            J = sgd.J_max
+            p = sgd.J_max + sgd.e
             eh = eta_of(I, g_cur)
             sub = rng.choice(len(I), args.pair_max, replace=False) if len(I) > args.pair_max \
                 else np.arange(len(I))
-            B = cosbasis(norm.cdf((eh[sub] - sgd.mu) / sgd.sd), J)
-            a = B @ beta[J + d: 2 * J + d] - c
-            bx = Xs[I[sub]] @ beta[2 * J + d:]
+            B = sgd.g_basis(eh[sub])
+            a = B @ beta[p + d: 2 * p + d] - c
+            bx = Xs[I[sub]] @ beta[2 * p + d:]
             T = g_cur[0] + Xs[I[sub]] @ g_cur[1:]
             Uh = u_grid(a, bx, T, eh[sub])
             k = choose(Uh, k, eh, DD, Q[I], tr)
