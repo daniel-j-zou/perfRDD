@@ -9,6 +9,46 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-07 - Adaptive retrieval: the 20,000-unit pool with the text-score first stage (Claude)
+
+Author: "so only include text score then, then let me know what the results are like"
+(2026-12-06). The pool was built on Great Lakes (jobs 423950 and 423951, about $0.15; run log
+in `experiments/cluster/README.md`) with the pilot's design: PopQA evaluation questions
+500-5,499 (the pilot used 0-499) x 4 draws of the settings = 20,000 units, reusing the pilot's
+chat-history answers. First stage: settings + text score on log(Q + 0.05), with the text score
+fitted on the pilot and frozen (`popqa_covariates.py --apply`). Local, git-ignored
+`experiments/runs/popqa_pool/`: rows, `cov_pool.npz`, `replay_log_text.out`, and
+`figs/fig5_pool_text_model.*` (`popqa_pool_figure.py`).
+
+1. **Outcomes.** E Y(0) = 0.164, E Y(1) = 0.260; W = +1 / 0 / -1 in 13.8% / 82.0% / 4.2% of
+   units. There are 19,999 distinct values of Q, and 1.5% of units are below 1e-4. vLLM raised
+   the temperature of the 190 units drawn below 0.01 to 0.01.
+2. **Optimum (c = 0.05).** phi* is at the 25th percentile of Q with U* = 0.0512 (pilot: 17th
+   percentile, 0.0645). Treating everyone gives 0.0454 and the median threshold 0.0380. E(W - c)
+   by decile of Q: -0.032, -0.022, +0.010, +0.056, +0.061, +0.064, +0.075, +0.080, +0.082,
+   +0.079.
+3. **First stage.** R^2 = 0.258 (settings alone: 0.031 on the log score, 0.062 on raw Q). The
+   sd of eta-hat varies 1.23-fold across fifths of gamma'X, 1.29-fold across temperature thirds
+   and 1.33-fold across relations; the overlap band is 2.1 sd(eta) wide. Coefficients (t):
+   - typo rate x 10: -0.18 (-7.3); temperature: +0.51 (+25.7); history tokens / 1000: -0.12 (-6.2);
+   - worked examples: +0.017 (+4.1); system prompts 1-3: +0.02 (1.0), +0.03 (1.7), +0.11 (6.8);
+   - text score: +0.89 (78.2).
+4. **Fit at the population level** (fig5; all units, no split). Deployed at the 25th / 50th /
+   80th percentile, the estimate picks the 22nd / 32nd / 25th with the adopted first stage, and
+   the 23rd / 38th / 53rd with the settings on raw Q.
+5. **Replay** (the pilot's rules, 100 runs). Epoch-greedy re-estimated on all epochs:
+   - regret 13 / 27 / 39 / 59 (se 1 / 3 / 5 / 6) at N = 2k / 8k / 32k / 128k;
+   - U in the last epoch at 128k: 0.0510 (99.6% of U*);
+   - keeping the median threshold: 26 / 106 / 422 / 1,690; treating everyone: 12 / 46 / 186 / 742.
+
+   Regret grows 1.5-fold from 32k to 128k (2.6-fold on the pilot). Epoch-greedy on the last
+   epoch only: 26 / 100 / 296 / 455. Fitted within the replay (median of 20 half-sample splits),
+   deployments at the 17th / 50th / 80th percentile pick the 17th / 32nd / 27th (range at the
+   80th: 2nd to 45th).
+6. **Pilot and pool regrets are not directly comparable.** The pool has 5,000 questions,
+   against 500, and its U is flatter near the optimum (U at the median is 0.013 below U*,
+   against 0.021). The settings-only first stage was not replayed on the pool.
+
 ## 2026-12-06 - SNF VBP and Canada Child Benefit built and tested: null, and not credible (Claude)
 
 The author: "build everything. Then, give me the results". New adapters
