@@ -9,6 +9,86 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-06 - Adaptive retrieval: covariates from the question text and a log score scale (Claude)
+
+Follow-up to "Adaptive-retrieval pilot on Great Lakes" below. The author asked why the
+first-stage R^2 is low and for other covariates, "even ones we generate from the prompt
+itself", then decided: "Let's just add the first two, and then use a log scale" (2026-12-06),
+the first two being relation type and a text score. Everything here uses the 4,000-unit pilot
+pool, where both potential outcomes are known. Scripts in `experiments/scripts/`:
+`popqa_covariates.py` (adopted covariates), `popqa_replay.py`, `popqa_prompt_screen.py`
+(screen), `popqa_pilot_figures.py` and `popqa_pilot_fig_relation.py` (fig1-fig4 in local
+`runs/popqa_pilot/figs/`). Outputs in local `runs/popqa_pilot/` (`prompt_screen.out`,
+`replay_log_*.out`).
+
+**Decision (author).** First stage: the seven randomized settings, relation dummies (14 in
+the pilot, reference "author") and a text score, all fitted to log(Q + 0.05). A threshold on
+log(Q + 0.05) is a threshold on Q, so the policy class, D and U are unchanged; only the
+first-stage model changes. Text score: ridge (alpha 3) of log(Q + 0.05) on TF-IDF character
+2-4-grams of the subject entity (question minus its relation's template) plus relation
+one-hots; cross-fitted by question (5 folds) on the pilot. For the pool it is fitted once on
+the pilot (500 questions, none in the pool) and frozen (`--apply`). The relation "color" (34
+PopQA questions) is not in the pilot, so in the pool it gets a dummy but no relation term in
+the text score.
+
+Findings:
+1. **Why R^2 is low with the settings alone (0.047).** Question identity explains 33% of the
+   variance of Q, the settings 5%; the rest is sampling noise within a question. Temperature
+   acts through that noise, which grows with difficulty (within-question sd of Q 0.19 at
+   temperature < 0.3, 0.46 above 0.7), and 10% of units have Q < 0.01.
+2. **Covariates read from the prompt** (R^2 gain over the settings, raw Q):
+   - relation type +0.18; text score +0.15;
+   - BM25 top score +0.025;
+   - typos inside the entity +0.010 (typos elsewhere +0.000), exact title match +0.010,
+     entity length +0.009, non-ASCII characters +0.008;
+   - popularity and prompt length +0.001;
+   - all of them together reach R^2 0.25.
+3. **On raw Q the question covariates break X independent of eta in its spread.** The sd of
+   eta-hat varies 4.3-fold across fifths of gamma'X with relation in (2.5-fold with the
+   settings alone), 3.6-fold across relations (capital 0.14, producer 0.48) and 2.3-fold across
+   temperature thirds.
+4. **On log(Q + 0.05)** the skewness of the score is 0.05 (raw Q 2.75; log Q without the
+   offset -1.85). R^2: settings 0.023; + relation 0.306; + relation + text score 0.307 (the
+   text score adds 0.001 once relation is in); settings + text score 0.274. The sd of eta-hat
+   varies 1.2-fold across fifths, 1.3-fold across temperature thirds and 1.4-fold across
+   relations; the overlap band is 2.2 sd(eta) wide (0.8 on raw Q with the settings). The floor
+   remains: capital questions sit 1.0 sd(eta) above it. Relation and the text score are not
+   randomized, so X independent of eta holds only approximately.
+5. **Frozen text score.** Fitted on half the pilot's questions, it alone explains 24.7% of
+   log(Q + 0.05) on the other half.
+6. **Replay.** Regret of epoch-greedy re-estimated on all epochs so far at N = 2k / 8k / 32k /
+   128k; c = 0.05, start at the median, first epoch 250 units, 100 runs, U* = 0.0645.
+
+   | First stage | covariates | R^2 | regret |
+   | --- | --- | --- | --- |
+   | settings, raw Q | 7 | 0.047 | 29 / 61 / 175 / 489 |
+   | + relation, raw Q | 21 | 0.231 | 27 / 58 / 130 / 406 |
+   | + relation, log | 21 | 0.306 | 26 / 50 / 104 / 290 |
+   | **+ relation + text score, log (adopted)** | 22 | 0.307 | 26 / 49 / 101 / 277 (se 18) |
+   | + text score, log | 8 | 0.274 | 24 / 42 / 82 / 210 (se 13) |
+   | screen variant: + entity typos + text score fitted to raw Q, log | 10 | 0.262 | 25 / 44 / 79 / 201 (se 11) |
+   | keep the median threshold / treat all | | | 42 / 166 / 664 / 2656 and 17 / 66 / 264 / 1056 |
+
+   Regret still grows almost linearly (2.7-fold from 32k to 128k with the adopted model). With
+   22 covariates the last-epoch-only rule is noisier (1,103 at 128k; 970 with the text score
+   alone; 822 with the settings). The text score alone, which carries relation type in one
+   column, beats the adopted model at every N. It also extrapolates better: fitted on the whole
+   pool under a threshold at the 17th / 50th / 80th percentile (median of 20 sample splits),
+   it picks the 16th / 20th / 36th percentile, against the 21st / 24th / 53rd for the adopted
+   model (optimum: 17th). So the 14 relation dummies cost more in estimation noise than the
+   0.03 of R^2 they add. Open: whether to drop them (put to the author, 2026-12-06).
+   `popqa_replay.py` reproduces the scratch runs exactly for settings + relation on the log
+   scale; the raw-Q rows and the screen variant come from the scratch replay with the
+   screen's covariates.
+7. **Fit at the population level** (fig4, all 4,000 units, no split). Deployed at the 17th /
+   50th / 80th percentile of Q, the estimate picks the 16th / 34th / 53rd (settings, raw Q)
+   and the 20th / 25th / 56th (relation, log). The quadratic in eta still extrapolates poorly
+   far from the deployed threshold.
+
+The covariates are computed after generation, so the 20,000-unit pool (about 1.1 GPU-hours,
+$0.15) is unchanged by this choice. Not tested (need GPU runs): a small model's surprisal on
+the same prompt, a sentence-embedding text score, model size as a randomized lever.
+
 ## 2026-12-06 - UI next-job outcomes: Washington wage records, earnings placebo, Upjohn earn_post (Claude)
 
 The author asked whether exhaustion is bad, whether a next-job (satisfaction) outcome exists,
