@@ -391,7 +391,129 @@ def upjohn_earn(relative=False):
               ("U", "every replacement rate scaled by $\\theta$, cap fixed")])
 
 
+SNF_Y = {
+    "readmit": dict(label="readmission rate in the payment year", unit="pp", ylab="readmission rate vs. no adjustment",
+                    mean_fmt="{:.2f}%", ydef="risk-standardized 30-day readmission rate (%) of the facility's Medicare stays in "
+                                             "payment year FY $t$ (SNFRM; from the FY $t+2$ file; FY 2019, 2021-25); mean "),
+    "readmit_pre": dict(label="PLACEBO: readmission rate in the year before", unit="pp",
+                        ylab="readmission rate in FY $t-1$ vs. no adjustment", mean_fmt="{:.2f}%",
+                        ydef="placebo: the same rate in FY $t-1$, before the FY $t$ multipliers were announced (FY 2019-20, "
+                             "2022-25); mean "),
+    "staff": dict(label="nurse staffing in the payment year", unit="hours", ylab="nurse hours per resident day vs. no adjustment",
+                  mean_fmt="{:.2f}", winsor=True,
+                  ydef="reported total nurse staffing hours per resident day (payroll data) in the June $t$ snapshot; top 0.5% "
+                       "set to the 99.5th percentile; mean "),
+    "staff_pre": dict(label="PLACEBO: nurse staffing a year earlier", unit="hours",
+                      ylab="nurse hours a year earlier vs. no adjustment", mean_fmt="{:.2f}", winsor=True,
+                      ydef="placebo: the same, in the June $t-1$ snapshot (FY 2020-25); top 0.5% set to the 99.5th percentile; mean "),
+}
+
+
+def snf(outcome, spline=True):
+    """SNF VBP (experiments.datasets.snf_vbp.adapter): Q = performance score, A = 100 (IPM - 1), FY 2019-25."""
+    from experiments.datasets.snf_vbp import adapter as ad
+    spec = SNF_Y[outcome]
+    d = ad.load()
+    d = d[d[outcome].notna()].reset_index(drop=True)
+    X, _ = ad.design(d)
+    Y = d[outcome].to_numpy(float)
+    if spec.get("winsor"):
+        Y = _winsor(Y, np.ones(len(Y), bool), d.fy.to_numpy())
+    A = d.A.to_numpy(float)
+    Z = d[["forprofit", "log_beds"]].to_numpy(float)
+    Z = Z - Z.mean(0)
+    a_lo, a_bar = float(np.floor(10 * A.min()) / 10), float(np.quantile(A, 0.999))
+    prob = ds.DoseProblem(d.score.to_numpy(float), X, A, Y, Z, ds.DoseBasis(0.0, a_bar, l=3, a_lo=a_lo), a_lo=a_lo)
+    years = ", ".join(str(y) for y in sorted(d.fy.unique()))
+    return dict(
+        title=f"SNF value-based purchasing (Medicare, payment years FY {years}): Y = {spec['label']}",
+        prob=prob, cluster=d.ccn.to_numpy(), extra=ds.bspline(prob.Q, 0.0, 100.0, 8)[:, 1:] if spline else None,
+        band=lambda a: 0.25, doses=[-1.9, -0.8, 1.5], dose_fmt=lambda a: f"$a$ = {a:+g}%",
+        a_grid=np.round(np.linspace(a_lo, a_bar, 41), 3),
+        dose_xlabel="dose $a$ = payment adjustment (% of Medicare Part A)", ylab=spec["ylab"], scale=1.0, unit=spec["unit"],
+        mean_fmt=spec["mean_fmt"],
+        families=[dict(fn=lambda th, e: np.clip(th * A[e], a_lo, a_bar), thetas=np.linspace(0.0, 1.5, 13), theta0=1.0,
+                       xlabel="every adjustment scaled by $\\theta$ (0: none)", title="C. Utility")],
+        defs=[("Y", spec["ydef"]),
+              ("A", "incentive payment multiplier $-$ 1, in % of the facility's Medicare Part A payments in FY $t$: 2% withheld, "
+                    "about 60% paid back through a logistic function of the score (a different curve each year); FY 2022-23: "
+                    "measure suppressed, $-0.8$% for everyone; reference $a = 0$"),
+              ("Q", "SNF VBP performance score (0-100) from the readmission rate two years earlier (achievement or improvement "
+                    "points); FY 2022-23: the score the rule would have given (the formula reproduces every reported score)"),
+              ("X", "log certified beds, for-profit, government, in a hospital, continuing-care community, baseline-period "
+                    "readmission rate, state and year indicators"
+                    + ("; plus a spline in $Q$ (the effect comes from the differences between years' schedules at the same "
+                       "score, mainly the flat FY 2022-23)" if spline else "")),
+              ("\\eta", "$Q - X'\\hat\\gamma$: score relative to facilities with the same $X$"),
+              ("Z", "for-profit, log beds (modify the linear dose term)"),
+              ("U", "every adjustment multiplied by $\\theta$ ($\\theta = 1$ today), kept inside the observed range")])
+
+
+CCB_Y = {
+    "food_insecure": dict(label="household food insecure", ylab="food insecure vs. no benefit",
+                          ydef="1 if the household is moderately or severely food insecure (HFSSM, last 12 months, asked "
+                               "early in $t+1$); reference years 2018-19; mean "),
+    "housing_need": dict(label="household in core housing need", ylab="core housing need vs. no benefit",
+                         ydef="1 if the household is in core housing need (CMHC: dwelling unaffordable, crowded or in need "
+                              "of major repair, and no acceptable local alternative); mean "),
+    "degree": dict(label="PLACEBO: major earner has a university degree", ylab="degree vs. no benefit",
+                   ydef="placebo, fixed long before: 1 if the family's major income earner holds a university degree "
+                        "(education left out of $X$); mean "),
+}
+
+
+def ccb(outcome, spline=True, by_kids=False):
+    """Canada Child Benefit, Canadian Income Survey 2017-19 (experiments.datasets.ccb.adapter).
+    by_kids: a separate spline in Q for each number of children (1, 2, 3+), so the effect comes only from
+    the under-6 / 6-17 split at the same number of children and income, and from the yearly indexation."""
+    from experiments.datasets.ccb import adapter as ad
+    spec = CCB_Y[outcome]
+    d = ad.load()
+    d = d[d[outcome].notna()].reset_index(drop=True)
+    q = d.Q.to_numpy(float)
+    lo, hi = np.quantile(q, [0.01, 0.99])
+    d = d[(q > lo) & (q < hi)].reset_index(drop=True)
+    X, _ = ad.design(d, education=(outcome != "degree"))
+    A = d.A.to_numpy(float)
+    Z = np.column_stack([d.lone.to_numpy(float), (d.k6 > 0).to_numpy(float)])
+    Z = Z - Z.mean(0)
+    a_bar = float(np.quantile(A, 0.995))
+    prob = ds.DoseProblem(d.Q.to_numpy(float), X, A, d[outcome].to_numpy(float), Z, ds.DoseBasis(0.0, a_bar, l=3), a_lo=0.0)
+    years = "-".join(str(y) for y in (d.YEAR.min(), d.YEAR.max()))
+    extra = q_spline(prob) if spline else None
+    if by_kids:
+        nk = np.minimum(d.k6 + d.k17, 3).to_numpy()
+        extra = np.column_stack([extra] + [extra * (nk == g)[:, None] for g in (2, 3)])
+    return dict(
+        title=f"Canada Child Benefit (Canadian Income Survey {years}, families with children): Y = {spec['label']}",
+        prob=prob, cluster=d.hh.to_numpy(), extra=extra,
+        band=lambda a: max(0.5, 0.1 * a), doses=[2.0, 6.0, 12.0], dose_fmt=lambda a: f"\\${a:g}k a year",
+        a_grid=np.round(np.linspace(0.0, a_bar, 31), 3), dose_xlabel="dose $a$ = CCB (\\$1,000 a year)",
+        ylab=spec["ylab"] + " (pp)", scale=100.0,
+        families=[dict(fn=lambda th, e: np.clip(th * A[e], 0.0, a_bar), thetas=np.linspace(0.0, 1.5, 13), theta0=1.0,
+                       xlabel="every benefit scaled by $\\theta$ (0: none)", title="C. Utility")],
+        defs=[("Y", spec["ydef"]),
+              ("A", "CCB the schedule sets at year $t$'s income (\\$1,000 a year): \\$6.4-6.6k per child under 6, \\$5.4-5.6k "
+                    "per child 6-17, reduced by 7-23% of income between \\$30k and \\$65k and 3.2-9.5% above (rates by number of "
+                    "children); CRA pays from income 1-2 years earlier (correlation with benefits received 0.95); reference 0"),
+              ("Q", "log(adjusted family net income in year $t$): total income less non-taxable transfers and the main deductions"),
+              ("X", "numbers of children under 6 and 6-17, lone parent (and female), major earner's age group"
+                    + ("" if outcome == "degree" else " and education") + ", province, size of area, year"
+                    + ("; plus a spline in $Q$ for each number of children (1, 2, 3+): the effect comes only from the "
+                       "under-6 / 6-17 split and the yearly indexation" if by_kids else
+                       "; plus a spline in $Q$ (the effect comes from the different schedules of families of different "
+                       "composition at the same income)" if spline else "")),
+              ("\\eta", "$Q - X'\\hat\\gamma$: income relative to families with the same $X$"),
+              ("Z", "lone parent, a child under 6 (modify the linear dose term)"),
+              ("U", "every family's benefit multiplied by $\\theta$ ($\\theta = 1$ today); unweighted")])
+
+
 SETTINGS = {"cwbh_exhausted": cwbh_exhausted,
+            **{f"snf_{k}": (lambda k=k: snf(k)) for k in SNF_Y},
+            "snf_readmit_nospline": lambda: snf("readmit", spline=False),
+            **{f"ccb_{k}": (lambda k=k: ccb(k)) for k in CCB_Y},
+            "ccb_food_insecure_nospline": lambda: ccb("food_insecure", spline=False),
+            **{f"ccb_{k}_bykids": (lambda k=k: ccb(k, by_kids=True)) for k in CCB_Y},
             "upjohn_earn_post": upjohn_earn, "upjohn_rel_earn_post": lambda: upjohn_earn(True),
             **{f"cwbh_wa_{k}": (lambda k=k: cwbh_wa(k)) for k in WA_Y},
             "chip_insured": lambda: chip("insured"), "chip_public": lambda: chip("public"),

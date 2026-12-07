@@ -9,6 +9,38 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-06 - SNF VBP and Canada Child Benefit built and tested: null, and not credible (Claude)
+
+The author: "build everything. Then, give me the results". New adapters
+`experiments/datasets/snf_vbp/adapter.py` and `experiments/datasets/ccb/adapter.py` (READMEs
+with the rule checks, tables and caveats), settings `snf(...)` and `ccb(...)` in
+`experiments/scripts/dose_settings_figures.py`, 12 figures in
+`simulations/dose_schedule/settings/` (`snf_*`, `ccb_*`).
+
+**SNF VBP** (FY 2019-2025, 82,060 facility-years). Q = performance score; A = 100 (multiplier -
+1), % of Medicare Part A; reference 0. The scoring formula reproduces every reported score of
+FY 2019-21 and 2024-25 (61,647 facilities, largest difference 0.00), so the suppressed FY
+2022-23 get the rule's would-be scores and give a flat second schedule (-0.8% for all).
+With a spline in the score (effect from the years' schedules at the same score), utility of
+scaling every adjustment by theta:
+- readmission rate in FY t (mean 20.36%): +0.02 pp at theta = 0, -0.04 (rotations -0.05 to
+  -0.03) at 1.5; placebo (FY t-1): -0.01 and +0.02.
+- nurse hours per resident day (3.84): -0.03 at theta = 0, +0.014 (0.000 to 0.026) at 1.5;
+  placebo -0.01 and -0.001.
+- partial cuts (theta 0.25-0.875): readmissions +0.25 to +0.59 pp, but the placebo +0.23 to
+  +3.26 pp (five of six rotation ranges exclude 0), so those cells are confounded.
+Verdict: the payments (about +/-2%) do not detectably change readmissions or staffing.
+
+**Canada Child Benefit** (CIS 2017-19, 28,610 families with children). Q = log adjusted family
+net income of year t; A = the schedule at that income ($1,000 a year; correlation 0.95 with
+benefits received, median gap about $470, because CRA uses income of t-1 and t-2). Food
+insecurity (2018-19, 14.5%): -1.6 pp at theta = 0 (wrong sign) with a spline in Q; with a
+separate income curve per number of children, -2.4 at 0 and -0.4 (-2.9 to 2.8) at 1.5. The
+placebo (major earner holds a degree, education out of X) fails in both: +1.2 (0.7 to 1.6) and
++2.4 (1.5 to 3.1) pp at theta = 1.5. Verdict: not credible; at the same income the benefit
+differences are differences in family composition, which also change need. Needs the 2016
+reform (pre-2017 files are DVD-only) or linked tax data.
+
 ## 2026-12-06 - Browser downloads: SNF VBP, Canadian Income Survey, LCFF before 2019-20 (Claude)
 
 Follow-up to "UI next-job outcomes" below. The author clicked the downloads in the app's
