@@ -11,11 +11,12 @@ Rules:
   fixed    the starting threshold kept; treat-all
 Start: the median of Q; first epoch 250 units, doubling; 100 runs per horizon.
 
-First stage (author, 2026-12-06): settings + relation + text score on log(Q + 0.05), from
-popqa_covariates.py; --covariates and --scale give the other variants of the pilot comparison.
+First stage (author, 2026-12-06, "so only include text score then"): settings + text score on
+log(Q + 0.05), from popqa_covariates.py; --covariates and --scale give the other variants of
+the pilot comparison.
 
 Usage:
-  python popqa_replay.py rows_pilot.jsonl cov_pilot.npz [--c 0.05] [--covariates relation+text]
+  python popqa_replay.py rows_pilot.jsonl cov_pilot.npz [--c 0.05] [--covariates text]
                          [--scale log] [--sizes 2000 8000 32000 128000] [--reps 100]
 """
 import argparse
@@ -31,7 +32,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("rows")
 ap.add_argument("cov", help="covariate file from popqa_covariates.py for the same units")
 ap.add_argument("--c", type=float, default=0.05)
-ap.add_argument("--covariates", default="relation+text", choices=COVARIATE_SETS)
+ap.add_argument("--covariates", default="text", choices=COVARIATE_SETS)
 ap.add_argument("--scale", default="log", choices=("log", "raw"))
 ap.add_argument("--sizes", type=int, nargs="*", default=[2000, 8000, 32000, 128000])
 ap.add_argument("--reps", type=int, default=100)

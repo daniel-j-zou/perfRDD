@@ -1,7 +1,9 @@
 """Covariates of the adaptive-retrieval setting (online_settings.tex, Section 4.1) and the score
-scale of its first stage. Author, 2026-12-06: "Let's just add the first two, and then use a log
-scale": the randomized prompt settings plus two covariates read from the question text, with the
-first stage fitted to log(Q + 0.05).
+scale of its first stage. Author, 2026-12-06: "so only include text score then": the randomized
+prompt settings plus a text score read from the question, with the first stage fitted to
+log(Q + 0.05). The relation dummies are still written (an earlier choice, "Let's just add the
+first two, and then use a log scale"); on the pilot they added 0.001 to R^2 beyond the text
+score, which already carries relation type, and raised regret (research log, 2026-12-06).
 
 settings  typo rate x 10, temperature, history tokens / 1000, number of worked examples, and
           dummies for system prompts 1-3 (randomized; see popqa_units.py)
@@ -59,7 +61,7 @@ def settings_matrix(rows):
                             [r["n_examples"] for r in rows], t == 1, t == 2, t == 3]).astype(float)
 
 
-def design(rows, cov=None, covariates="relation+text"):
+def design(rows, cov=None, covariates="text"):
     """First-stage covariates X: the settings, plus the relation dummies and text score from a
     file written by this script for the same units in the same order."""
     if covariates not in COVARIATE_SETS:

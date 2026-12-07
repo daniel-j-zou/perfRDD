@@ -76,7 +76,9 @@ Findings:
    pool under a threshold at the 17th / 50th / 80th percentile (median of 20 sample splits),
    it picks the 16th / 20th / 36th percentile, against the 21st / 24th / 53rd for the adopted
    model (optimum: 17th). So the 14 relation dummies cost more in estimation noise than the
-   0.03 of R^2 they add. Open: whether to drop them (put to the author, 2026-12-06).
+   0.03 of R^2 they add. The author then dropped them: "so only include text score then"
+   (2026-12-06). **Final first stage: settings + text score on log(Q + 0.05)**, the default of
+   `popqa_replay.py`; the relation dummies stay in the covariate file, unused.
    `popqa_replay.py` reproduces the scratch runs exactly for settings + relation on the log
    scale; the raw-Q rows and the screen variant come from the scratch replay with the
    screen's covariates.
