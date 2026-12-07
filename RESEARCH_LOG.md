@@ -9,6 +9,73 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-07 - Adaptive retrieval: Sieve-SGD and a move limited to the overlap (Claude)
+
+Author: "what about some gradient descent for the spline fit, with growing spline basis?", then
+"try the sieve sgd, it more likely will work better for theory" and "Also test this idea you
+have" (2026-12-07). The idea is to limit each move to thresholds whose switched units have eta
+where both outcomes were observed. Script `experiments/scripts/popqa_replay_sieve.py`, figure
+`popqa_replay_rules_figure.py`; outputs in local `runs/popqa_pool/replay_sieve_*.out` and
+`figs/fig7_replay_rules.*`. Pool and first stage as in the entry "the 20,000-unit pool" below.
+
+**Oracle check first** (both outcomes known, so no identification issue): W - c fitted on (basis
+in eta-hat, x).
+- Pilot: a cubic B-spline with 8 knots instead of the quadratic moves the best-fitting argmax
+  from the 16th to the 17th percentile (truth 17th).
+- Pool: it does not move it (16th, truth 25th).
+- So on these data the quadratic in eta is not what limits the fit.
+
+**Rules.** All are epoch-greedy, re-estimated on all units so far, with the same unit draws for
+every rule (100 runs).
+- **quad:** quadratic, least squares (the rule of `popqa_replay.py`).
+- **sieve-ls:** cosine basis in Phi((eta - mu) / sigma) with ceil(m^(1/5)) terms (s = 2), least
+  squares.
+- **sieve-sgd:** Sieve-SGD on that basis (Zhang and Simon, Ann. Statist. 50:2848-2871, 2022,
+  eq. 22). One pass in arrival order, ceil(i^(1/5)) active terms, weights t_j = j^(-1.02), step
+  gamma_0 i^(-1/5), Polyak average; the linear terms are unweighted.
+- **-tr:** the move limited so that at most 10% of the switched units fall outside the eta bins
+  with a treated share between 0.02 and 0.98.
+
+**Tuning on the pilot.** gamma_0 is set as a multiple of 1 / (mean weighted squared feature
+norm). Regret at 32k for multiples 0.25 / 0.5 / 1 / 2 / 4 was 200 / 158 / 127 / 107 / 388; 8 and
+16 diverge, and t_j = j^(-4) (omega = s) gave 270. The pool uses 1, with 2 as a check. The
+paper's sufficient condition gamma_0 R^2 < 1, with R^2 the largest weighted squared feature norm
+(2.5 times the mean in the pilot and the pool), corresponds to about 0.4.
+
+**Pool.** Regret at N = 2k / 8k / 32k / 128k (se at 128k), and the percentile of the last
+threshold (median, IQR). Optimum: 25th percentile.
+
+| Rule | regret | last threshold |
+| --- | --- | --- |
+| quad | 14 / 30 / 40 / 85 (9) | 22 (21-23) |
+| quad-tr | 15 / 30 / 43 / **54 (3)** | 23 (22-23) |
+| sieve-ls | 24 / 53 / 180 / 498 (61) | 26 (25-29) |
+| sieve-ls-tr | 18 / 37 / 77 / 115 (11) | 25 (24-25) |
+| sieve-sgd | 21 / 56 / 89 / 150 (5) | 26 (25-26) |
+| sieve-sgd-tr | 20 / 47 / 79 / 146 (6) | 26 (25-26) |
+| sieve-sgd, multiple 2 | 20 / 51 / 79 / 159 (20) | 25 (25-26) |
+| keep the median / treat everyone | 26 / 106 / 422 / 1,690 and 12 / 46 / 186 / 742 | |
+
+Findings:
+1. **The sieve rules end at the right threshold** (25th-26th percentile), whereas the quadratic
+   settles at the 22nd-23rd. U is flat there, so at 128k every rule has last-epoch U 0.0509-0.0510
+   against U* = 0.0512.
+2. **The sieve rules learn more slowly,** so their regret is higher at this horizon. Sieve-SGD
+   reaches 150 at 128k, 1.8 times the quadratic (2.8 times quad-tr). It is still 11 times below
+   keeping the median and 5 times below treating everyone, and it grows 1.7-fold from 32k to
+   128k.
+3. **Sieve-SGD is the stable sieve.** Without the limit, sieve least squares extrapolates badly
+   (498, se 61); Sieve-SGD reaches 150 (se 5). With the limit the two are close (115 and 146).
+4. **The limit helps every least-squares rule at 128k** (quad 85 to 54, sieve-ls 498 to 115),
+   mostly by removing large jumps; it barely changes Sieve-SGD.
+5. **quad's regret at 128k is noisy across independent replays:** 85 (se 9) here, against 59
+   (se 6) from `popqa_replay.py` for the same rule with other draws. The last epoch of 64k units
+   makes the tail heavy. Comparisons within this table use common draws.
+6. **For the theory** (`online_regret.tex`, remark "The nonparametric case"), Sieve-SGD gives an
+   online sieve estimator that converges here without the limit. The step size that works is
+   about 2.5 times the paper's sufficient bound, and the data are collected adaptively rather than
+   i.i.d., so neither condition of the paper's theorem is met as it stands.
+
 ## 2026-12-07 - Placebos for Medicare DSH, LCFF and taxi; utility support rule fixed (Claude)
 
 Author: "run placebos on DSH and LCFF", then "run the taxi placebo too" (2026-12-07).
