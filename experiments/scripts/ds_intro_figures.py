@@ -118,12 +118,10 @@ def outcome_figure(out, T, eta, Q, D, Y):
                 label=r"$b(\eta)+\alpha(\eta)$")
         a2.plot(e, b(e), color=ORANGE_D, lw=1.3, ls=(0, (4, 1.6)), zorder=3,
                 path_effects=halo(), label=r"$b(\eta)$")
-        e1 = E_STRIP
+        e1 = E_STRIP          # the effect alpha(e1); unlabelled (author, 2026-12-08)
         a2.annotate("", xy=(e1, b(e1) + alpha(e1)), xytext=(e1, b(e1)),
                     arrowprops=dict(arrowstyle="<->", color="k", lw=0.8,
                                     shrinkA=0, shrinkB=0), zorder=4)
-        a2.text(e1 + HALF + 0.08, b(e1) + 0.5 * alpha(e1), r"$\alpha(\eta)$", ha="left",
-                va="center", zorder=4, bbox=dict(fc="white", ec="none", pad=0.6))
         a2.set_xlim(lo, hi)
         a2.set_xticks([])
         a2.set_xlabel(r"latent ability $\eta$")
