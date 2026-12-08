@@ -9,6 +9,23 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-08 - Figure 1 of the paper: why the latent ability is needed (Claude)
+
+Author: Figure 1 "is supposed to provide intuition for our method but doesnt accomplish
+it"; decided "figure 1 argues why we need eta. figure 2 explains trimming".
+`experiments/scripts/ds_intro_figures.py`, outcome_figure: trimming removed (no gray
+zones, no l0/u0 ticks). The units of the trim figure's strip (|eta - 0.8| <= 0.1, now the
+shared constants E_STRIP, HALF) are highlighted in both panels: 46 units, 38 treated, with
+scores from -1.69 to 2.95, so they straddle phi0 in (a) and stack at one latent ability in
+(b). Both panels show all 600 units (score range -4.29 to 4.19). The curves stop at
+eta = -3, where alpha = 0, so they never cross. The trim figure's output is unchanged
+(identical raster). In the paper the figure moved next to the idea paragraph (manuscript
+0ee0cb3).
+
+Declined: plotting the covariate-adjusted outcome in (b) (Y - X'beta1 - D X'beta2).
+
+---
+
 ## 2026-12-07 - Adaptive retrieval: spline bases for the sieve rules (Claude)
 
 Author: "why cosine sieve and not cubic splines?", then "Try these out, yes" (2026-12-07), after

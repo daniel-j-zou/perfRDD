@@ -9,10 +9,13 @@ It writes two vector figures, drawn at their printed size (text width 16 cm, lab
 10.5 pt) in the paper's font (matplotlib's Computer Modern; the local TeX lacks type1ec,
 so text.usetex is not used). The paper includes them at natural size, Figures 1 and 2:
 
-* ds_intro_outcome.pdf -- (a) the outcome against the score, (b) the outcome against the
-  latent ability, coloured by treatment. Against the score the two states never overlap;
-  against the latent ability both occur at each value in the trim window, and the gap
-  between b(eta) and b(eta) + alpha(eta) is the effect.
+* ds_intro_outcome.pdf -- why the latent ability is needed: (a) the outcome against the
+  score, (b) the outcome against the latent ability, coloured by treatment. Against the
+  score the two states never overlap; against the latent ability they do, and the gap
+  between b(eta) and b(eta) + alpha(eta) is the effect. The units in the strip of the
+  trim figure (one latent ability) are highlighted in both panels: in (a) they spread
+  over the score on both sides of phi0. No trimming here (2026-12-08, author: "figure 1
+  argues why we need eta. figure 2 explains trimming").
 * ds_intro_trim.pdf -- the poster's idea figure (poster/scripts/poster_figures.py,
   idea_figure) redrawn for the paper, with the trim window: latent ability against the
   linear predictor, the deployed and a candidate threshold, the supported zone
@@ -34,6 +37,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib import patheffects
+from matplotlib.patches import Patch
 from scipy.stats import norm
 
 BLUE = "#1f5f9e"        # treated (as on the poster and in the taxi figure)
@@ -42,8 +46,10 @@ BLUE_D = "#0d3560"      # curves drawn over the points
 ORANGE_D = "#8f3c00"
 TRIM = "0.90"           # trimmed zones
 STRIP = "#f2c14e"       # one latent ability
+STRIP_D = "#b8860b"     # its outline in Figure 1(a)
 
 PHI0, PHI_CAND, EPS = 0.0, -0.9, 0.1
+E_STRIP, HALF = 0.80, 0.10          # one latent ability, highlighted in both figures
 L0, U0 = PHI0 - norm.ppf(1 - EPS), PHI0 - norm.ppf(EPS)   # T ~ N(0, 1)
 
 RC = {"font.family": "serif", "font.serif": ["cmr10"], "mathtext.fontset": "cm",
@@ -85,38 +91,41 @@ def halo(lw=2.6):
 
 
 def outcome_figure(out, T, eta, Q, D, Y):
+    strip = np.abs(eta - E_STRIP) <= HALF
     with plt.rc_context(RC):
         fig, (a1, a2) = plt.subplots(1, 2, figsize=(6.3, 3.0), sharey=True)
 
-        # (a) Against the score: treated if and only if Q > phi0.
+        # (a) Against the score: treated if and only if Q > phi0. The strip's units
+        # (one latent ability) sit on both sides of phi0.
+        a1.scatter(Q[strip], Y[strip], s=62, facecolor=STRIP, edgecolor=STRIP_D, lw=0.7,
+                   zorder=1)
         scatter(a1, Q, Y, D)
         a1.axvline(PHI0, color="k", lw=0.9, zorder=3)
-        a1.set_xlim(-3.6, 3.6)
+        lim_q = 0.2 + np.abs(Q).max()
+        a1.set_xlim(-lim_q, lim_q)
         a1.set_xticks([PHI0])
         a1.set_xticklabels([r"$\phi_0$"])
         a1.set_xlabel(r"score $Q$")
         a1.set_ylabel(r"outcome $Y$")
         a1.set_title(r"$\mathbf{(a)}$", loc="left")
 
-        # (b) Against the latent ability: both states inside the trim window.
-        lim = 3.1
-        a2.axvspan(-lim, L0, color=TRIM, lw=0, zorder=0)
-        a2.axvspan(U0, lim, color=TRIM, lw=0, zorder=0)
+        # (b) Against the latent ability: both states at one latent ability.
+        lo, hi = eta.min() - 0.15, eta.max() + 0.15
+        a2.axvspan(E_STRIP - HALF, E_STRIP + HALF, color=STRIP, alpha=0.55, lw=0, zorder=1)
         scatter(a2, eta, Y, D)
-        e = np.linspace(-lim, lim, 400)
+        e = np.linspace(-3.0, hi, 400)      # alpha(-3) = 0: the curves meet, never cross
         a2.plot(e, b(e) + alpha(e), color=BLUE_D, lw=1.3, zorder=3, path_effects=halo(),
                 label=r"$b(\eta)+\alpha(\eta)$")
         a2.plot(e, b(e), color=ORANGE_D, lw=1.3, ls=(0, (4, 1.6)), zorder=3,
                 path_effects=halo(), label=r"$b(\eta)$")
-        e1 = 0.75
+        e1 = E_STRIP
         a2.annotate("", xy=(e1, b(e1) + alpha(e1)), xytext=(e1, b(e1)),
                     arrowprops=dict(arrowstyle="<->", color="k", lw=0.8,
                                     shrinkA=0, shrinkB=0), zorder=4)
-        a2.text(e1 + 0.1, b(e1) + 0.5 * alpha(e1), r"$\alpha(\eta)$", ha="left",
+        a2.text(e1 + HALF + 0.08, b(e1) + 0.5 * alpha(e1), r"$\alpha(\eta)$", ha="left",
                 va="center", zorder=4, bbox=dict(fc="white", ec="none", pad=0.6))
-        a2.set_xlim(-lim, lim)
-        a2.set_xticks([L0, U0])
-        a2.set_xticklabels([r"$l_0$", r"$u_0$"])
+        a2.set_xlim(lo, hi)
+        a2.set_xticks([])
         a2.set_xlabel(r"latent ability $\eta$")
         a2.set_title(r"$\mathbf{(b)}$", loc="left")
         for ax in (a1, a2):
@@ -125,17 +134,21 @@ def outcome_figure(out, T, eta, Q, D, Y):
         h, lab = a2.get_legend_handles_labels()
         order = [lab.index(k) for k in ("treated", "untreated", r"$b(\eta)+\alpha(\eta)$",
                                         r"$b(\eta)$")]
-        fig.legend([h[i] for i in order], [lab[i] for i in order], loc="lower center",
-                   ncol=4, frameon=False, bbox_to_anchor=(0.5, -0.01), markerscale=1.4,
-                   handlelength=2.2, columnspacing=1.4, handletextpad=0.5)
+        handles = [h[i] for i in order] + [Patch(facecolor=STRIP, edgecolor=STRIP_D, lw=0.7)]
+        labels = [lab[i] for i in order] + ["one latent ability"]
+        fig.legend(handles, labels, loc="lower center", ncol=5, frameon=False,
+                   bbox_to_anchor=(0.5, -0.01), markerscale=1.4, handlelength=1.8,
+                   columnspacing=1.0, handletextpad=0.4)
         fig.tight_layout(w_pad=1.2, rect=(0, 0.08, 1, 1))
+        fig.align_xlabels([a1, a2])
         fig.savefig(out / "ds_intro_outcome.pdf", bbox_inches="tight")
         plt.close(fig)
+    return int(strip.sum()), int(D[strip].sum())
 
 
 def trim_figure(out, T, eta, D):
     lim = 3.1
-    e_strip, half = 0.80, 0.10
+    e_strip, half = E_STRIP, HALF
     with plt.rc_context(RC):
         fig, ax = plt.subplots(figsize=(4.4, 4.25))
         ax.axvspan(-lim, L0, color=TRIM, lw=0, zorder=0)
@@ -181,12 +194,13 @@ def main():
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     T, eta, Q, D, Y = sample()
-    outcome_figure(args.out, T, eta, Q, D, Y)
+    n_strip, n_strip_treated = outcome_figure(args.out, T, eta, Q, D, Y)
     trim_figure(args.out, T, eta, D)
     inside = (eta >= L0) & (eta <= U0)
     print(f"wrote ds_intro_outcome.pdf and ds_intro_trim.pdf to {args.out}; "
           f"trim window [{L0:.4f}, {U0:.4f}], {inside.sum()} of {len(eta)} units inside, "
-          f"{D.sum()} treated")
+          f"{D.sum()} treated; strip |eta - {E_STRIP}| <= {HALF}: {n_strip} units, "
+          f"{n_strip_treated} treated")
 
 
 if __name__ == "__main__":
