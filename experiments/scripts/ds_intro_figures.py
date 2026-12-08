@@ -13,8 +13,9 @@ so text.usetex is not used). The paper includes them at natural size, Figures 1 
   score, (b) the outcome against the latent ability, coloured by treatment. Against the
   score the two states never overlap; against the latent ability they do, and the gap
   between b(eta) and b(eta) + alpha(eta) is the effect. The units in the strip of the
-  trim figure (one latent ability) are highlighted in both panels: in (a) they spread
-  over the score on both sides of phi0. No trimming here (2026-12-08, author: "figure 1
+  trim figure (one latent ability) are ringed in (a), where they spread over the score
+  on both sides of phi0, and shaded in (b). No arrow or label for the effect (author,
+  2026-12-08). No trimming here (2026-12-08, author: "figure 1
   argues why we need eta. figure 2 explains trimming").
 * ds_intro_trim.pdf -- the poster's idea figure (poster/scripts/poster_figures.py,
   idea_figure) redrawn for the paper, with the trim window: latent ability against the
@@ -38,6 +39,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib import patheffects
 from matplotlib.patches import Patch
+from matplotlib.lines import Line2D
+from matplotlib.legend_handler import HandlerTuple
 from scipy.stats import norm
 
 BLUE = "#1f5f9e"        # treated (as on the poster and in the taxi figure)
@@ -46,7 +49,7 @@ BLUE_D = "#0d3560"      # curves drawn over the points
 ORANGE_D = "#8f3c00"
 TRIM = "0.90"           # trimmed zones
 STRIP = "#f2c14e"       # one latent ability
-STRIP_D = "#b8860b"     # its outline in Figure 1(a)
+RING = "k"              # rings round the strip's units in Figure 1(a) (clear of orange and blue)
 
 PHI0, PHI_CAND, EPS = 0.0, -0.9, 0.1
 E_STRIP, HALF = 0.80, 0.10          # one latent ability, highlighted in both figures
@@ -86,6 +89,11 @@ def scatter(ax, x, y, D, s=9):
                label="treated", zorder=2)
 
 
+def ring(ax, x, y):
+    """Mark units of the strip (one latent ability) with a small ring drawn over them."""
+    ax.scatter(x, y, s=30, facecolors="none", edgecolors=RING, linewidths=0.7, zorder=2.5)
+
+
 def halo(lw=2.6):
     return [patheffects.withStroke(linewidth=lw, foreground="white")]
 
@@ -97,8 +105,7 @@ def outcome_figure(out, T, eta, Q, D, Y):
 
         # (a) Against the score: treated if and only if Q > phi0. The strip's units
         # (one latent ability) sit on both sides of phi0.
-        a1.scatter(Q[strip], Y[strip], s=62, facecolor=STRIP, edgecolor=STRIP_D, lw=0.7,
-                   zorder=1)
+        ring(a1, Q[strip], Y[strip])
         scatter(a1, Q, Y, D)
         a1.axvline(PHI0, color="k", lw=0.9, zorder=3)
         lim_q = 0.2 + np.abs(Q).max()
@@ -118,10 +125,6 @@ def outcome_figure(out, T, eta, Q, D, Y):
                 label=r"$b(\eta)+\alpha(\eta)$")
         a2.plot(e, b(e), color=ORANGE_D, lw=1.3, ls=(0, (4, 1.6)), zorder=3,
                 path_effects=halo(), label=r"$b(\eta)$")
-        e1 = E_STRIP          # the effect alpha(e1); unlabelled (author, 2026-12-08)
-        a2.annotate("", xy=(e1, b(e1) + alpha(e1)), xytext=(e1, b(e1)),
-                    arrowprops=dict(arrowstyle="<->", color="k", lw=0.8,
-                                    shrinkA=0, shrinkB=0), zorder=4)
         a2.set_xlim(lo, hi)
         a2.set_xticks([])
         a2.set_xlabel(r"latent ability $\eta$")
@@ -132,9 +135,12 @@ def outcome_figure(out, T, eta, Q, D, Y):
         h, lab = a2.get_legend_handles_labels()
         order = [lab.index(k) for k in ("treated", "untreated", r"$b(\eta)+\alpha(\eta)$",
                                         r"$b(\eta)$")]
-        handles = [h[i] for i in order] + [Patch(facecolor=STRIP, edgecolor=STRIP_D, lw=0.7)]
+        handles = [h[i] for i in order] + [(Patch(facecolor=STRIP, alpha=0.55, lw=0),
+                                            Line2D([], [], ls="none", marker="o", mfc="none",
+                                                   mec=RING, mew=0.7, ms=4.0))]
         labels = [lab[i] for i in order] + ["one latent ability"]
         fig.legend(handles, labels, loc="lower center", ncol=5, frameon=False,
+                   handler_map={tuple: HandlerTuple(ndivide=None)},
                    bbox_to_anchor=(0.5, -0.01), markerscale=1.4, handlelength=1.8,
                    columnspacing=1.0, handletextpad=0.4)
         fig.tight_layout(w_pad=1.2, rect=(0, 0.08, 1, 1))
