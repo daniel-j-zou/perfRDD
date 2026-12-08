@@ -9,6 +9,48 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-08 - Weekly scope review (Claude)
+
+Started by the Monday reminder on 2026-12-07; the author answered on 2026-12-07 and
+2026-12-08. Covers the log entries and commits since the review of 2026-12-02.
+
+**Decisions, as the author stated them.**
+- Online student project in the scope file: "a" (add it under Side tracks, the paper's
+  out-of-scope list unchanged). Another session had already added the bullet "Online
+  threshold learning" on 2026-12-07 (entry "Scope file: adaptive-retrieval first stage
+  recorded"), so nothing more was edited for this.
+- Page count: "a" (still no trim). The main paper is 35 pages after the two introduction
+  figures and the taxi data figure, against the JRSS-B guidance of under 30.
+- Dose schedules, which settings go forward: "c" (keep searching for data before
+  choosing). No setting is recorded as lead, secondary or set aside.
+- UI no-budget number in `dose_schedule_applications.tex` (3.0 weeks at 70% of the rate
+  over all claimants, 2.15 over the 90% whose new benefit is supported): "c" (leave it
+  for now). The note is unchanged and panel 2B is not rechecked.
+- Refresh pass: "Still right" for goal, positioning, model, target and theory; for
+  estimator, inference and simulations; for application, out of scope, side tracks and
+  how we work.
+
+**Open.**
+- The author asked in the priorities answer: "not sure if we need placebo tests? theyre
+  good but not necessary? are they?" Answered in chat (the method does not need them;
+  they check, on observational data, that units with the same score and covariates
+  differ only in dose). Whether a failed placebo rules a dose setting out or is only
+  reported is not decided; listed under "Open questions" in the scope file.
+- Not asked, because the figure was redrawn on 2026-12-08 at the author's direction:
+  the colouring of the score panel of Figure 1 (choice flagged on 2026-12-05).
+
+**Priorities for the week of 2026-12-08** (author's picks, order not given): the proof
+review of the paper (the `[Check]` markers), the dose-schedule data search, and the
+online student project. The reviewer response letter was not picked.
+
+**Recorded.** `PROJECT_SCOPE.md`: both header dates, the page count, the dose-schedule
+status, one open question, one decision-history row. The task board is unchanged: no
+task was added, closed or reassigned.
+
+— Claude
+
+---
+
 ## 2026-12-08 - Figure 1 of the paper: why the latent ability is needed (Claude)
 
 Author: Figure 1 "is supposed to provide intuition for our method but doesnt accomplish

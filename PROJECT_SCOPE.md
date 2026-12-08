@@ -4,8 +4,8 @@ The current agreed scope and methodology of the paper, in one place. Start every
 session by reading this file, then the newest entries in `RESEARCH_LOG.md` and
 `../manuscript/TODO.md`.
 
-- **Last reviewed with the author:** 2026-12-02, a full refresh pass (Claude)
-- **Covers decisions up to:** research log entry of 2026-12-03 ("Taxi: location-scale alternative becomes a range")
+- **Last reviewed with the author:** 2026-12-08, a full refresh pass (Claude)
+- **Covers decisions up to:** research log entry of 2026-12-08 ("Weekly scope review")
 
 This file holds author decisions only. Evidence and derivations stay in `RESEARCH_LOG.md`;
 tasks stay in `../manuscript/TODO.md`. Every item below can be traced through the
@@ -22,8 +22,9 @@ decision history at the end. How to change this file is described in "Updating t
   `../manuscript/differing_slopes_supplement.tex`. Shared preamble `ds_preamble.tex`;
   `latexmkrc` builds each document's cross-references to the other. The main text
   carries the argument; complete proofs go in the supplement. JRSS-B asks for under 30
-  pages in its format (the main paper with references is 33 since the writing fixes of
-  2026-11-29; author: no trim for now, confirmed 2026-12-02), an abstract of at most
+  pages in its format (the main paper with references is 35 since the three figures of
+  2026-12-05 and 2026-12-06, 33 before; author: no trim for now, confirmed 2026-12-02
+  and again at 35 pages on 2026-12-08), an abstract of at most
   200 words without citations, and five or six key words in alphabetical order (five
   since 2026-11-23: "Semiparametric estimation" added). An RSS-template preview,
   `differing_slopes_rss.tex`, reads the same text (author's request, 2026-11-30); the
@@ -323,7 +324,14 @@ only when the author asks; it does not change the sections above.
   using the GLM note's logit machinery; before that only continuous outcomes were
   considered (2026-11-02). Chile SEP is on hold. The
   CWBH data asks users to contact its maintainers for a formal agreement, which needs
-  an author decision before any publication.
+  an author decision before any publication. No setting is chosen yet: after the
+  placebo runs of 2026-12-07 (UI on Washington wage records passes for employment and
+  for earnings relative to the score; Medicare DSH passes only for removing the dose;
+  taxi passes at the $15 jump; LCFF fails; SNF VBP, Canada Child Benefit, CHIP, ACA and
+  MIPS are null or not credible) the author chose to keep searching for data before
+  choosing (2026-12-08). The UI no-budget number in `dose_schedule_applications.tex`
+  (3.0 weeks at 70% of the rate over all claimants; 2.15 over the 90% whose new benefit
+  is supported) is left as it is for now (author, 2026-12-08).
 - **Binary outcomes** (2026-11-11): a generalized linear outcome model for a binary Y.
   Everything is in `../manuscript/binary_outcome_vlbw.tex`, the GLM note (see 2026-11-18 below); the separable expansion
   of the link keeps the paper's one-projection density block. Results so far
@@ -430,9 +438,12 @@ only when the author asks; it does not change the sections above.
 
 ## Open questions for the author
 
-None after the review of 2026-12-02. Both questions of the 2026-11-16 file were
-answered then: the taxi score gets a combined spline-score and location-scale row, and
-the headline interval resamples rides (see "Application").
+- **Dose schedules: are placebo tests required?** Asked by the author in the review of
+  2026-12-08 ("not sure if we need placebo tests? theyre good but not necessary? are
+  they?"). Open: whether a failed placebo rules a setting out, or is only reported
+  beside the estimate. The verdicts in the log entry of 2026-12-07 ("Placebos for
+  Medicare DSH, LCFF and taxi") treat it as ruling a setting out; that is the agent's
+  reading, not an author decision.
 
 ## Updating this file
 
@@ -476,6 +487,7 @@ asks whether to update the file first.
 
 | Date | Decision | Source |
 | --- | --- | --- |
+| 2026-12-08 | Weekly review: main paper 35 pages after the three figures of 2026-12-05/06, still no trim; dose schedules: no setting chosen after the placebo runs, keep searching for data before choosing; the UI no-budget number (3.0 weeks) left as it is for now; whether placebo tests are required is an open question; goal, positioning, model, target, theory, estimator, inference, simulations, application, out of scope, side tracks and how we work confirmed unchanged | Author: "a,a,c,c" to the four round-1 questions (2026-12-07/08); "Still right" for each section (2026-12-08); log "Weekly scope review" (2026-12-08) |
 | 2026-12-06 | Online threshold learning (student project, side track), adaptive retrieval: the first stage is the seven randomized settings plus a frozen text score, fitted to log(Q + 0.05); relation-type dummies, adopted earlier that day, dropped. Side-track bullet added to this file on 2026-12-07 | Author: "Let's just add the first two, and then use a log scale", then "so only include text score then" (2026-12-06); log "Adaptive retrieval: covariates from the question text and a log score scale" (2026-12-06); recorded on the author's "Yes, add it" (2026-12-07), log "Scope file: adaptive-retrieval first stage recorded" |
 | 2026-12-05 | Dose schedules (Treatment Intensities): binary outcomes are allowed, handled with the logit machinery of the GLM note; this replaces "continuous outcomes only" (2026-11-02) for this side track; the interpretability criteria stay | Author: "For the differing intensities setting, I'm also fine with binary outcomes too, since we have machinery to tackle that" (2026-12-05); log "Dose schedules: binary outcomes allowed" |
 | 2026-12-03 | Taxi location-scale alternative reported as a range, $12.45 to $12.75, instead of $12.45 alone; the upper end is the combined spline-score and location-scale row ($12.75 [$12.21, $13.14], paired difference from the main estimate -$0.12 [-$0.70, +$0.31]); §6.3 and §7 changed to match | Author: "Draft a revision", then "Apply all three" (2026-12-03); log "Taxi: location-scale alternative becomes a range" (2026-12-03); manuscript 1dd08bf |
