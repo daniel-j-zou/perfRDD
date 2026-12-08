@@ -9,6 +9,25 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-08 - Follow-up: placebo tests are reported, not a screen (Claude)
+
+Follow-up to "Weekly scope review" (2026-12-08), which left open whether a failed placebo
+rules a dose setting out.
+
+- **Decision (author):** "Report only". A placebo result is reported beside a dose
+  setting's estimate; it does not by itself rule the setting out.
+- **What this changes.** The verdicts "fails" and "not credible" in the entries of
+  2026-12-06 and 2026-12-07 (LCFF, SNF VBP, Canada Child Benefit, the higher taxi doses,
+  the smaller DSH changes) and in the settings' READMEs are the agent's reading of the
+  numbers. Those settings are not excluded on that ground; the numbers stand, and the
+  earlier entries and READMEs are not edited.
+- **Scope file:** the dose-schedule bullet, "Open questions" (none again) and one
+  decision-history row; "Covers decisions up to" still names the 2026-12-08 review.
+
+— Claude
+
+---
+
 ## 2026-12-08 - Weekly scope review (Claude)
 
 Started by the Monday reminder on 2026-12-07; the author answered on 2026-12-07 and

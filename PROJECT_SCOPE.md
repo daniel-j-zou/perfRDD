@@ -331,7 +331,11 @@ only when the author asks; it does not change the sections above.
   MIPS are null or not credible) the author chose to keep searching for data before
   choosing (2026-12-08). The UI no-budget number in `dose_schedule_applications.tex`
   (3.0 weeks at 70% of the rate over all claimants; 2.15 over the 90% whose new benefit
-  is supported) is left as it is for now (author, 2026-12-08).
+  is supported) is left as it is for now (author, 2026-12-08). **Placebo tests**
+  (author, 2026-12-08: "Report only"): a placebo result is reported beside a setting's
+  estimate and does not by itself rule the setting out. The words "fails" and "not
+  credible" in the log entries and READMEs of 2026-12-06 and 2026-12-07 are the agent's
+  reading of the numbers, not a screen.
 - **Binary outcomes** (2026-11-11): a generalized linear outcome model for a binary Y.
   Everything is in `../manuscript/binary_outcome_vlbw.tex`, the GLM note (see 2026-11-18 below); the separable expansion
   of the link keeps the paper's one-projection density block. Results so far
@@ -438,12 +442,9 @@ only when the author asks; it does not change the sections above.
 
 ## Open questions for the author
 
-- **Dose schedules: are placebo tests required?** Asked by the author in the review of
-  2026-12-08 ("not sure if we need placebo tests? theyre good but not necessary? are
-  they?"). Open: whether a failed placebo rules a setting out, or is only reported
-  beside the estimate. The verdicts in the log entry of 2026-12-07 ("Placebos for
-  Medicare DSH, LCFF and taxi") treat it as ruling a setting out; that is the agent's
-  reading, not an author decision.
+None after the review of 2026-12-08. The question raised then, whether a failed placebo
+rules a dose setting out, was answered the same day: report only (see "Side tracks",
+dose schedules).
 
 ## Updating this file
 
@@ -487,6 +488,7 @@ asks whether to update the file first.
 
 | Date | Decision | Source |
 | --- | --- | --- |
+| 2026-12-08 | Dose schedules: placebo tests are reported beside the estimate and do not by themselves rule a setting out (closes the open question of the same day's review) | Author: "not sure if we need placebo tests? theyre good but not necessary? are they?", then "Report only" (2026-12-08); log "Follow-up: placebo tests are reported, not a screen" (2026-12-08) |
 | 2026-12-08 | Weekly review: main paper 35 pages after the three figures of 2026-12-05/06, still no trim; dose schedules: no setting chosen after the placebo runs, keep searching for data before choosing; the UI no-budget number (3.0 weeks) left as it is for now; whether placebo tests are required is an open question; goal, positioning, model, target, theory, estimator, inference, simulations, application, out of scope, side tracks and how we work confirmed unchanged | Author: "a,a,c,c" to the four round-1 questions (2026-12-07/08); "Still right" for each section (2026-12-08); log "Weekly scope review" (2026-12-08) |
 | 2026-12-06 | Online threshold learning (student project, side track), adaptive retrieval: the first stage is the seven randomized settings plus a frozen text score, fitted to log(Q + 0.05); relation-type dummies, adopted earlier that day, dropped. Side-track bullet added to this file on 2026-12-07 | Author: "Let's just add the first two, and then use a log scale", then "so only include text score then" (2026-12-06); log "Adaptive retrieval: covariates from the question text and a log score scale" (2026-12-06); recorded on the author's "Yes, add it" (2026-12-07), log "Scope file: adaptive-retrieval first stage recorded" |
 | 2026-12-05 | Dose schedules (Treatment Intensities): binary outcomes are allowed, handled with the logit machinery of the GLM note; this replaces "continuous outcomes only" (2026-11-02) for this side track; the interpretability criteria stay | Author: "For the differing intensities setting, I'm also fine with binary outcomes too, since we have machinery to tackle that" (2026-12-05); log "Dose schedules: binary outcomes allowed" |
