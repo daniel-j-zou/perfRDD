@@ -103,3 +103,35 @@ the employer. `wa_wages()` caches the person columns; `wa_frame()` and `load_wa(
   the Upjohn data (`upjohn_rel_earn_post`: +0.024, -0.011 to +0.048) and the sign of the leakage
   depends on the scale of Y, so it is not yet credible.
 
+- **Job quality** (Claude, 2026-12-10; author: "good employment, not underemployment"). The wage
+  records give weeks worked for each employer and quarter (`pwkswork`, 0-13; 99.5% of rows with
+  wages have weeks > 0; now cached by `wa_wages`). Weekly wage = wages / weeks worked over a
+  window, weeks summed over employers and capped at 13 a quarter, 1984 dollars; base-period
+  weekly wage median $353. Each outcome has a placebo with the same construction in the year
+  before the base period. Same screen and support rule as above:
+
+  | Y | mean | 70% | 60% (rotations) |
+  |---|---:|---:|---:|
+  | log(weekly wage q1-4 / base) x 100, re-employed only | -13.0 | +5.2 | +8.5 (6.2 to 10.0) |
+  | log(weekly wage q5-8 / base) x 100, re-employed only | -9.8 | +4.9 | +6.8 (2.1 to 9.2) |
+  | **placebo** log(weekly wage before / base) x 100 | -2.3 | +1.6 | +2.5 (1.7 to 3.4) |
+  | re-employed in q1-4 at >= 90% of the base weekly wage (0 if not employed) | 0.442 | +7.9 pp | +13.6 pp (10.3 to 16.2) |
+  | **placebo** weekly wage before >= 90% of base | 0.673 | +1.6 pp | +2.7 pp (1.8 to 4.2) |
+  | a full quarter (13 weeks) worked in q1-4 | 0.395 | +5.8 pp | +10.1 pp (7.6 to 13.8) |
+  | **placebo** a full quarter worked in the year before the base period | 0.557 | -0.1 pp | +0.4 pp (-2.0 to 3.4) |
+
+  Reading (Claude's; placebos are reported beside the estimate, not used as a screen, per the
+  author's decision of 2026-12-08). Full-time work passes its placebo, although full-time work before the claim rises
+  steeply and concavely with the score (22% below half the cap kink, 77% above twice it). The
+  wage measures have placebos of the same sign at about a fifth to a third of the effect, so
+  only part of their effect is credible (about +6 log points and +11 pp after subtracting the
+  placebo, a rough correction). The log wage ratio is defined only for the re-employed, whose
+  composition the dose changes (employment +10.4 pp); the 90% indicator is defined for everyone.
+  All three point the same way as employment: lower benefits come with more full-time work at
+  the old wage, not with more underemployment. The likely channel is recall: 69% of the
+  claimants re-employed at >= 90% of the old wage work for a recent employer (47% of the other
+  re-employed), recalled claimants' weekly wage is 6.5 log points below the base period against
+  22.6 at a new employer, and recall rises 9.5 pp at 60%. Figures:
+  `cwbh_wa_{ln_wkw_q1_4, ln_wkw_q5_8, ln_wkw_pre, wage90_q1_4, wage90_pre, fulltime_q1_4,
+  fulltime_pre}`.
+

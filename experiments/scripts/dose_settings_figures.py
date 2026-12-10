@@ -286,6 +286,7 @@ def _winsor(Y, mask, groups, p=0.995):
 
 
 EARN_NOTE = "top 0.5% set to the 99.5th percentile"
+WKW_NOTE = "values below the 0.5th and above the 99.5th percentile set to those percentiles"
 WA_Y = {
     "weeks_paid": dict(label="weeks of UI paid", scale=1.0, unit="weeks", ylab="weeks paid vs. the cap", mean_fmt="{:.2f}",
                        ydef="weeks of UI paid in the benefit year (all tiers); mean "),
@@ -323,6 +324,39 @@ WA_Y = {
                         ylab="recalled vs. the cap",
                         ydef="1 if covered earnings in quarters 1-4 after the benefit-year quarter come from an employer "
                              "that paid the claimant in that quarter or the one before (wage records; employer id); mean "),
+    # job quality (2026-12-10): weekly wage = covered wages / weeks worked (wage records), 1984 $
+    "ln_wkw_q1_4": dict(label="weekly wage in quarters 1-4 after the claim vs. the base period (re-employed only)",
+                        scale=100.0, unit="%", ylab="log weekly wage change (x100) vs. the cap", winsor="both",
+                        ydef=f"100 x log(weekly wage in quarters 1-4 after the benefit-year quarter / base-period weekly "
+                             f"wage), weekly wage = wages / weeks worked; claimants with earnings in quarters 1-4 only; "
+                             f"{WKW_NOTE}; mean "),
+    "ln_wkw_q5_8": dict(label="weekly wage in quarters 5-8 after the claim vs. the base period (re-employed only)",
+                        scale=100.0, unit="%", ylab="log weekly wage change (x100) vs. the cap", winsor="both",
+                        ydef=f"100 x log(weekly wage in quarters 5-8 after the benefit-year quarter / base-period weekly "
+                             f"wage); claimants with earnings in quarters 5-8 only; benefit years 1980Q2-1981; "
+                             f"{WKW_NOTE}; mean "),
+    "ln_wkw_pre": dict(label="PLACEBO: weekly wage in the year before the base period vs. the base period",
+                       scale=100.0, unit="%", ylab="pre-claim log weekly wage change (x100) vs. the cap", winsor="both",
+                       ydef=f"placebo, before the claim: 100 x log(weekly wage in quarters 6-9 before the benefit-year "
+                            f"quarter / base-period weekly wage); benefit years 1981-83; {WKW_NOTE}; mean "),
+    "wage90_q1_4": dict(label="re-employed within a year at 90% or more of the previous weekly wage", scale=100.0,
+                        unit="pp", ylab="re-employed at $\\geq$ 90% of the old wage vs. the cap",
+                        ydef="1 if earnings in quarters 1-4 after the benefit-year quarter at a weekly wage (wages / weeks "
+                             "worked) of at least 90% of the base-period weekly wage; 0 otherwise, including no "
+                             "earnings; mean "),
+    "wage90_pre": dict(label="PLACEBO: weekly wage in the year before the base period at 90% or more of the base period's",
+                       scale=100.0, unit="pp", ylab="pre-claim wage $\\geq$ 90% of base vs. the cap",
+                       ydef="placebo, before the claim: 1 if the weekly wage in quarters 6-9 before the benefit-year "
+                            "quarter is at least 90% of the base-period weekly wage; 0 otherwise, including no "
+                            "earnings; benefit years 1981-83; mean "),
+    "fulltime_q1_4": dict(label="a full quarter of work (13 weeks) within a year", scale=100.0, unit="pp",
+                          ylab="full quarter worked vs. the cap",
+                          ydef="1 if at least one of quarters 1-4 after the benefit-year quarter has 13 weeks worked "
+                               "(summed over employers; wage records); mean "),
+    "fulltime_pre": dict(label="PLACEBO: a full quarter of work in the year before the base period", scale=100.0,
+                         unit="pp", ylab="pre-claim full quarter vs. the cap",
+                         ydef="placebo, before the claim: 1 if at least one of quarters 6-9 before the benefit-year "
+                              "quarter has 13 weeks worked; benefit years 1981-83; mean "),
 }
 
 
@@ -334,7 +368,10 @@ def cwbh_wa(outcome):
     keep, A = app._cwbh_sample(s, "main")
     fn = s.feature_names
     Z = s.X[:, [fn.index(c) for c in ("age", "male", "educ")]]
-    Y = _winsor(s.Y, keep, np.zeros(len(s.Y))) if spec.get("winsor") else s.Y
+    if spec.get("winsor") == "both":
+        Y = np.clip(s.Y, *np.quantile(s.Y[keep], [0.005, 0.995]))
+    else:
+        Y = _winsor(s.Y, keep, np.zeros(len(s.Y))) if spec.get("winsor") else s.Y
     lq = np.log(s.Q)
     a_lo = float(np.floor(100 * A[keep].min()) / 100)
     prob = ds.DoseProblem(lq[keep], s.X[keep], A[keep], Y[keep], Z[keep], ds.DoseBasis(1.0, 1.0, l=3, a_lo=a_lo), a_lo=a_lo)

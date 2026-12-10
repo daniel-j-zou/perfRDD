@@ -9,6 +9,45 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-10 - UI job quality: weekly wage, re-employment at the old wage, full-time work (Claude)
+
+Author: "What are good outcomes for unemployment benefits. You dont want them to be
+underemployed", then "lets say we only look at full time work or wage rate (or increase in
+wage) or just future weekly wage / previous weekly wage. can you test it for one of these?"
+(2026-12-10). I tested all three, since they come from the same field.
+
+1. **Data.** The Washington wage records (`WAwag.dta`) have weeks worked for each employer and
+   quarter (`pwkswork`, 0-13; 99.5% of rows with wages have weeks > 0; earnings rise steadily
+   with weeks). `ui_cwbh.wa_wages` now caches it (the cache is rebuilt when it lacks the
+   column). Weekly wage = wages / weeks worked over a window, weeks summed over employers and
+   capped at 13 a quarter, 1984 dollars; base-period median $353.
+2. **Outcomes** (`load_wa`, each with a placebo built the same way for the year before the base
+   period): `ln_wkw_q1_4`, `ln_wkw_q5_8` (log weekly wage / base, re-employed only),
+   `wage90_q1_4` (re-employed at >= 90% of the base weekly wage, 0 otherwise), `fulltime_q1_4`
+   (a 13-week quarter); placebos `ln_wkw_pre`, `wage90_pre`, `fulltime_pre`. The log ratios
+   are clipped at their 0.5th and 99.5th percentiles (`winsor="both"` in `WA_Y`).
+3. **Results**, cutting every rate to 60% of today's (rotation range), support rule "both":
+   full-time quarter +10.1 pp (7.6 to 13.8; mean 0.395), placebo +0.4 (-2.0 to 3.4);
+   re-employed at >= 90% of the old weekly wage +13.6 pp (10.3 to 16.2; mean 0.442), placebo
+   +2.7 (1.8 to 4.2); log weekly wage ratio x 100 +8.5 (6.2 to 10.0) in quarters 1-4 and +6.8
+   (2.1 to 9.2) in quarters 5-8, placebo +2.5 (1.7 to 3.4). At 70%: +5.8 pp, +7.9 pp, +5.2.
+4. **My reading** (placebos reported, not a screen, per 2026-12-08). Full-time work passes.
+   The wage placebos have the same sign at a fifth to a third of the effect. The log ratio
+   conditions on re-employment, which the dose moves (+10.4 pp); the 90% indicator does not.
+   All three agree with the employment result: lower benefits come with more full-time work at
+   the old wage, with no sign of more underemployment. Likely channel: recall. 69% of those
+   re-employed at >= 90% work for a recent employer (47% of the other re-employed); recalled
+   claimants' weekly wage is 6.5 log points below the base period, against 22.6 at a new
+   employer; recall rises 9.5 pp at 60%.
+5. **Files.** `ui_cwbh/adapter.py`, `dose_settings_figures.py` (`WA_Y`, two-sided clipping),
+   `ui_cwbh/README.md` (table), `DOSE_SCHEDULE_DATASETS_20261028.md` (paragraph), figures
+   `cwbh_wa_{ln_wkw_q1_4, ln_wkw_q5_8, ln_wkw_pre, wage90_q1_4, wage90_pre, fulltime_q1_4,
+   fulltime_pre}` in `simulations/dose_schedule/settings/`.
+
+— Claude
+
+---
+
 ## 2026-12-08 - Follow-up: placebo tests are reported, not a screen (Claude)
 
 Follow-up to "Weekly scope review" (2026-12-08), which left open whether a failed placebo

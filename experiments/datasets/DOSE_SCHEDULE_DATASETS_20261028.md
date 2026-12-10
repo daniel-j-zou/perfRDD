@@ -246,3 +246,12 @@ employer (+9.5 pp) pass; earnings relative to the score rise (+0.11 to +0.13 at 
 Washington but not in the Upjohn data (+0.02). Figures: `upjohn_earn_post`,
 `upjohn_rel_earn_post`, `cwbh_wa_{weeks_paid, earn_q1_3, earn_q5_8, earn_pre, rel_earn_q1_3,
 rel_earn_q5_8, rel_earn_pre, employed_q1_4, employed_pre, recall_q1_4}`.
+
+**Job quality (UI, 2026-12-10).** The author asked for outcomes that separate good employment
+from underemployment. The Washington wage records give weeks worked by employer and quarter, so
+a weekly wage (wages / weeks worked). Cutting every rate to 60% of today's: a full 13-week
+quarter within a year +10.1 pp (mean 0.395; placebo before the claim +0.4, passes); re-employed
+at >= 90% of the base-period weekly wage +13.6 pp (mean 0.442; placebo +2.7, same sign); log
+weekly wage ratio to the base period +8.5 points among the re-employed (placebo +2.5, same sign;
+conditional on re-employment). No sign that lower benefits push claimants into worse jobs; the
+likely channel is recall to a recent employer, which keeps the wage. Table in `ui_cwbh/README.md`.

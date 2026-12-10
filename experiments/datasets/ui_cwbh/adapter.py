@@ -398,6 +398,17 @@ WA_OUTCOMES = {
     "rel_earn_q1_3": "earn_q1_3 / the score s (both 1984 $)",
     "rel_earn_q5_8": "earn_q5_8 / the score s (both 1984 $)",
     "rel_earn_pre": "placebo: earn_pre / the score s",
+    # job quality (added 2026-12-10). Weekly wage = covered wages / weeks worked (pwkswork, summed over employers
+    # and capped at 13 a quarter; quarters with wages but no weeks recorded, 0.4%, are left out), 1984 $.
+    "ln_wkw_q1_4": ("log(weekly wage in quarters 1-4 after the benefit-year quarter / weekly wage in the base period); "
+                    "defined only for claimants with earnings in quarters 1-4"),
+    "ln_wkw_q5_8": "as ln_wkw_q1_4, quarters 5-8 after the benefit-year quarter",
+    "ln_wkw_pre": "placebo: log(weekly wage in the year before the base period / weekly wage in the base period)",
+    "wage90_q1_4": ("1 if any earnings in quarters 1-4 after the benefit-year quarter at a weekly wage of at least 90% "
+                    "of the base-period weekly wage; 0 otherwise, including no earnings"),
+    "wage90_pre": "placebo: 1 if the weekly wage in the year before the base period is at least 90% of the base period's",
+    "fulltime_q1_4": "1 if at least one quarter of quarters 1-4 after the benefit-year quarter has 13 weeks worked",
+    "fulltime_pre": "placebo: 1 if at least one quarter of the year before the base period has 13 weeks worked",
 }
 
 
@@ -406,17 +417,28 @@ def wa_wages(rebuild: bool = False) -> pd.DataFrame:
 
     t = quarter index (0 = 1979Q1); pwages = the person's covered wages from that employer in
     the quarter (dollars; 99,999 is a topcode, 4 rows); fein = employer id (0 = missing). The
-    file's other columns (emp, totwage, taxwage, taxrate) describe the employer. 3,446,717 rows,
-    325,060 people (65,521 of the 65,753 WA claimants). Cached in data/processed/wa_wages.parquet.
+    pwkswork = weeks worked for that employer in the quarter (0-13; 99.5% of rows with wages have
+    weeks > 0). The file's other columns (emp, totwage, taxwage, taxrate) describe the employer.
+    3,446,717 rows, 325,060 people (65,521 of the 65,753 WA claimants). Cached in
+    data/processed/wa_wages.parquet (rebuilt when a cache from before 2026-12-10 lacks pwkswork).
     """
     f = PROC / "wa_wages.parquet"
-    if rebuild or not f.exists():
+    cols = ["id", "t", "fein", "pwages", "pwkswork"]
+    if rebuild or not f.exists() or "pwkswork" not in pq_columns(f):
         _require(WA_WAGES)
-        w = pd.read_stata(WA_WAGES, columns=["id", "yr", "qtr", "fein", "pwages"], convert_categoricals=False)
+        w = pd.read_stata(WA_WAGES, columns=["id", "yr", "qtr", "fein", "pwages", "pwkswork"], convert_categoricals=False)
         w["t"] = ((w.yr - 79) * 4 + w.qtr - 1).astype(int)
         PROC.mkdir(parents=True, exist_ok=True)
-        w[["id", "t", "fein", "pwages"]].to_parquet(f)
+        tmp = f.with_suffix(".tmp.parquet")
+        w[cols].to_parquet(tmp)
+        tmp.replace(f)
     return pd.read_parquet(f)
+
+
+def pq_columns(f) -> list:
+    """Column names of a parquet file without reading it."""
+    import pyarrow.parquet as pq
+    return pq.ParquetFile(f).schema_arrow.names
 
 
 def wa_frame(rebuild: bool = False) -> pd.DataFrame:
@@ -482,6 +504,30 @@ def wa_frame(rebuild: bool = False) -> pd.DataFrame:
     s_real = d.s.to_numpy(float) * d.defl.to_numpy(float)
     for k in ("earn_q1_3", "earn_q5_8", "earn_pre"):
         d["rel_" + k] = d[k] / s_real
+    # job quality: weekly wage = wages / weeks worked over a window of quarters (1984 $), weeks summed over
+    # employers and capped at 13 a quarter; quarters with wages but no weeks recorded are left out
+    wk = (w[w.pwages > 0].groupby(["id", "t"]).pwkswork.sum().clip(upper=13)
+          .unstack(fill_value=0.0).reindex(index=tot.index, columns=range(N_QTR), fill_value=0.0))
+    K = wk.to_numpy(float)
+    RK = np.where((K > 0) & (M > 0), R, 0.0)
+    K = np.where(M > 0, K, 0.0)
+
+    def weekly(ks):
+        idx = np.clip(tb[:, None] + np.asarray(ks)[None, :], 0, N_QTR - 1)
+        num, den = RK[r[:, None], idx].sum(1), K[r[:, None], idx].sum(1)
+        inside = (tb + min(ks) >= 0) & (tb + max(ks) < N_QTR)
+        return np.where(den > 0, num / np.maximum(den, 1), np.nan), inside, K[r[:, None], idx]
+
+    base, _, _ = weekly([-5, -4, -3, -2])
+    d["wkw_base"] = base
+    for tag, ks in (("q1_4", [1, 2, 3, 4]), ("q5_8", [5, 6, 7, 8]), ("pre", [-9, -8, -7, -6])):
+        v, inside, kq = weekly(ks)
+        d["wkw_" + tag] = np.where(inside, v, np.nan)
+        d["ln_wkw_" + tag] = np.where(inside & (base > 0), np.log(v / base), np.nan)
+        if tag != "q5_8":
+            good = np.where(np.isfinite(v) & (base > 0), v >= 0.9 * base, False)
+            d["wage90_" + tag] = np.where(inside & (base > 0), good.astype(float), np.nan)
+            d["fulltime_" + tag] = np.where(inside, (kq >= 13).any(1).astype(float), np.nan)
     return d
 
 
