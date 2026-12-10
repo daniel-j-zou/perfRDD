@@ -35,6 +35,13 @@ instruction files should point here rather than maintain competing versions.
 4. When adding, closing, or materially changing a task, update `../manuscript/TODO.md` and
    the research log together.
 5. Report reproducible commands, inputs, outputs, and commit identifiers when relevant.
+6. **Returning to a session after more than a day.** Step 1 runs once, and sessions stay
+   open for weeks. When a session is used again after more than a day, it first reads the
+   `RESEARCH_LOG.md` entries and the decision-history rows of `PROJECT_SCOPE.md` that are
+   newer than its own last entry, and says in one line what changed, before it answers or
+   reports results. Why: on 2026-12-10 a session idle since 2026-12-07 still treated a
+   placebo as a pass/fail screen, two days after the author decided in another session
+   that placebo results are "Report only" (research log, 2026-12-08 and 2026-12-10).
 
 ## Answering versus acting
 
@@ -70,6 +77,14 @@ instruction files should point here rather than maintain competing versions.
 - **Fetch immediately before every push.** If the push is rejected as non-fast-forward,
   fetch, rebase your task commit(s) onto the updated upstream, rerun the relevant checks,
   and only then push. Never force-push or overwrite the other agent's commits.
+- **Draft mode for the look of a figure.** When the author says "draft mode", or asks for
+  a second change to the look of the same figure in one sitting (colors, marker sizes,
+  labels, arrows, placement), send the rendered image after each change and hold the
+  commits and pushes of both repositories until the author says "push"; then push once.
+  If the author's own Overleaf commits arrive during the task, say so, and leave the text
+  the author is editing alone. Why: on 2026-12-08 Figure 1 of the paper took four pushed
+  rounds in 78 minutes while the author edited its caption on Overleaf; two pushes were
+  rejected and one pushed version was replaced two minutes later.
 - Stage only files belonging to the task. Do not include unrelated local changes in a
   cleanup or handoff commit.
 - Do not force-push, rewrite shared history, discard another contributor's work, or push

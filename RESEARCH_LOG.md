@@ -9,6 +9,21 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-10 - Protocol: returning sessions read newer decisions; draft mode for figures (Claude)
+
+The author asked to implement two suggestions of the usage review of 2026-12-10
+(`~/Documents/Claude-usage-reviews/2026-12-10.md`). Both are now in `COLLABORATION.md`.
+
+1. **Returning to a session after more than a day** ("Starting and handing off work", item
+   6): read the log entries and scope decision-history rows newer than the session's own last
+   entry, and say in one line what changed, before answering.
+2. **Draft mode for the look of a figure** ("Git and publication policy"): on "draft mode", or
+   from the second look-and-feel change to the same figure in one sitting, send the image
+   and hold commits and pushes until the author says "push". This narrows the push-by-default
+   rule for that case only.
+
+No code, data or manuscript file changed.
+
 ## 2026-12-10 - UI job quality: weekly wage, re-employment at the old wage, full-time work (Claude)
 
 Author: "What are good outcomes for unemployment benefits. You dont want them to be
