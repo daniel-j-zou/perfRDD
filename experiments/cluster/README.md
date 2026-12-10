@@ -9,6 +9,11 @@ September runs (Codex) used the older scripts in this folder; their results are 
 
 - **VPN.** Off campus, connect the UMich VPN first ("UMVPN – Only U-M Traffic" in macOS
   System Settings, or Cisco Secure Client). Without it ssh times out.
+- **Agents check the connection first.** Before opening the login tab, run
+  `nc -z -G 5 greatlakes.arc-ts.umich.edu 22`. If it fails, ask the author to connect the
+  VPN and wait. Do not start or stop the VPN yourself: it sends a Duo push to the author's
+  phone (2026-12-07: a login tab opened with the VPN off closed without a message, and a
+  session then started the VPN on its own).
 - **Login.** `ssh greatlakes` (the author's shell alias `ssh1`). Password plus Okta: every
   interactive session needs both (ARC policies page). File-transfer sessions need only the
   password.

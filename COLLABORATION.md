@@ -85,6 +85,13 @@ instruction files should point here rather than maintain competing versions.
   the author is editing alone. Why: on 2026-12-08 Figure 1 of the paper took four pushed
   rounds in 78 minutes while the author edited its caption on Overleaf; two pushes were
   rejected and one pushed version was replaced two minutes later.
+- **Registry tests before pushing an adapter.** After adding or changing a file under
+  `experiments/datasets/` or `experiments/_core/`, run
+  `OMP_NUM_THREADS=1 PYTHONPATH=. python -m unittest experiments.tests.test_registry experiments.tests.test_sample`
+  (about 3 minutes) before pushing, and say in the log entry that it passed. A dose-only
+  adapter, one with no `load() -> RDDSample`, sets `IN_REGISTRY = False`. Why:
+  `test_registry` failed from 2026-11-02 to 2026-12-07, through nine such adapters, and
+  nobody ran it.
 - Stage only files belonging to the task. Do not include unrelated local changes in a
   cleanup or handoff commit.
 - Do not force-push, rewrite shared history, discard another contributor's work, or push
@@ -123,6 +130,12 @@ Both agents push by default, so simultaneous edits to the same file are the main
   the task is pushed.
 - If a file you need is claimed in progress by the other agent, coordinate through the log
   rather than editing it concurrently.
+- **Look for a second editor before editing shared text.** Before editing a manuscript
+  file or a note, fetch and look at the last day's commits to that file and at the newest
+  log entries. If another session or the author is moving or rewriting the same passage,
+  tell the author in one line and build on that version, or wait for its push, before
+  preparing edits. Why: on 2026-12-03 one session prepared nine fixes to an appendix that
+  another session was moving to a note, and had to redo them as a patch.
 - For anything beyond a small, self-contained edit to a file the other agent may also be
   in, work on a short-lived task branch and fast-forward it onto the mainline when the
   task is verified and pushed.

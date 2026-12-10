@@ -9,6 +9,27 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-10 - Protocol and README rules from earlier usage reviews (Claude)
+
+The author asked to implement nine earlier suggestions of the usage reviews
+(`~/Documents/Claude-usage-reviews/`, 2026-11-28 to 2026-12-08). No code, data or
+manuscript file changed; no tests were needed.
+
+1. **`COLLABORATION.md`.** Registry tests before pushing an adapter (`test_registry` and
+   `test_sample`; a dose-only adapter sets `IN_REGISTRY = False`), under "Git and publication
+   policy". Look for a second editor before editing shared text, under "Avoiding collisions
+   on shared files".
+2. **`experiments/README.md`.** One numerical-library thread per process when several runs
+   go in parallel on the laptop (`OMP_NUM_THREADS=1` and the OpenBLAS and MKL equivalents).
+3. **`experiments/cluster/README.md`.** Agents test port 22 before opening the login tab and
+   never start or stop the VPN themselves.
+4. **Outside this repository** (workspace files, not tracked here): `AGENTS.md` now says to
+   mark unmeasured entries in notes and tables as "expected", and not to let one blocked
+   fetch or download question hold a job; the `perfrdd-start` skill has measured token
+   counts and reads the notebook `this_week.tex` by section, because the whole reading no
+   longer fits the app's 400k limit; the usage review runs Mondays and Thursdays; the
+   Markdown-to-PDF converter is kept at `~/.claude/skills/paper-review/scripts/md2pdf.py`.
+
 ## 2026-12-10 - Protocol: returning sessions read newer decisions; draft mode for figures (Claude)
 
 The author asked to implement two suggestions of the usage review of 2026-12-10

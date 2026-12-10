@@ -61,6 +61,17 @@ Datasets whose data files aren't present locally are *skipped* with a
 warning rather than failing — so a fresh clone with just the GPA CSV will
 still run.
 
+**Several runs in parallel on the laptop.** Give each process one numerical-library
+thread first:
+
+```bash
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+```
+
+Otherwise every process starts a full set of threads and they compete for the cores:
+on 2026-12-07 eight replay runs took 40 to 57 minutes each without the setting, and 20
+to 21 minutes for all eight together with it.
+
 ---
 
 ## How to add a new dataset
