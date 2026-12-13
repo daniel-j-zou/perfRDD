@@ -17,10 +17,11 @@ so text.usetex is not used). The paper includes them at natural size, Figures 1 
   on both sides of phi0, and shaded in (b). No arrow or label for the effect (author,
   2026-12-08). No trimming here (2026-12-08, author: "figure 1
   argues why we need eta. figure 2 explains trimming").
-* ds_intro_trim.pdf -- the poster's idea figure (poster/scripts/poster_figures.py,
-  idea_figure) redrawn for the paper, with the trim window: latent ability against the
-  linear predictor, the deployed and a candidate threshold, the supported zone
-  [l0, u0] and the two trimmed zones.
+* ds_intro_trim.pdf -- trimming (Section 2.3): the poster's idea figure
+  (poster/scripts/poster_figures.py, idea_figure) redrawn for the paper, latent ability
+  against the linear predictor, with the deployed threshold, the supported zone [l0, u0]
+  and the two trimmed zones. No strip and no candidate threshold (author, 2026-12-12:
+  "The focus is on trimming").
 
 Both use one sample of 600 units from the design of Section 5.1: X ~ N(0, I_3),
 T = (X1 + X2 + X3)/sqrt(3), eta ~ N(0, 1), Q = T + eta, D = 1{Q > 0},
@@ -51,8 +52,8 @@ TRIM = "0.90"           # trimmed zones
 STRIP = "#f2c14e"       # one latent ability
 RING = "k"              # rings round the strip's units in Figure 1(a) (clear of orange and blue)
 
-PHI0, PHI_CAND, EPS = 0.0, -0.9, 0.1
-E_STRIP, HALF = 0.80, 0.10          # one latent ability, highlighted in both figures
+PHI0, EPS = 0.0, 0.1
+E_STRIP, HALF = 0.80, 0.10          # one latent ability, highlighted in Figure 1
 L0, U0 = PHI0 - norm.ppf(1 - EPS), PHI0 - norm.ppf(EPS)   # T ~ N(0, 1)
 
 RC = {"font.family": "serif", "font.serif": ["cmr10"], "mathtext.fontset": "cm",
@@ -152,22 +153,13 @@ def outcome_figure(out, T, eta, Q, D, Y):
 
 def trim_figure(out, T, eta, D):
     lim = 3.1
-    e_strip, half = E_STRIP, HALF
     with plt.rc_context(RC):
         fig, ax = plt.subplots(figsize=(4.4, 4.25))
         ax.axvspan(-lim, L0, color=TRIM, lw=0, zorder=0)
         ax.axvspan(U0, lim, color=TRIM, lw=0, zorder=0)
-        ax.axvspan(e_strip - half, e_strip + half, color=STRIP, alpha=0.55, lw=0, zorder=1)
         scatter(ax, eta, T, D, s=10)
         x = np.array([-lim, lim])
         ax.plot(x, PHI0 - x, color="k", lw=1.2, zorder=3, label=r"deployed threshold $\phi_0$")
-        ax.plot(x, PHI_CAND - x, color="0.3", lw=1.1, ls=(0, (4, 1.6)), zorder=3,
-                label=r"candidate threshold $\phi$")
-        # label in the sparse lower part of the supported zone, against the strip
-        ax.text(e_strip - half - 0.07, -2.3, "one latent ability:\nboth states\nobserved",
-                ha="right", va="center", multialignment="right", fontsize=9.5,
-                linespacing=1.1, zorder=4,
-                bbox=dict(fc="white", ec="none", pad=1.0))
         # zone names above the frame
         tr = ax.get_xaxis_transform()
         for xc, name in (((-lim + L0) / 2, "trimmed zone"), ((L0 + U0) / 2, "supported zone"),
@@ -182,10 +174,9 @@ def trim_figure(out, T, eta, D):
         ax.set_ylabel(r"linear predictor $T=\gamma^\top\tilde X$")
         h, lab = ax.get_legend_handles_labels()
         order = [lab.index(k) for k in ("treated", "untreated",
-                                        r"deployed threshold $\phi_0$",
-                                        r"candidate threshold $\phi$")]
+                                        r"deployed threshold $\phi_0$")]
         ax.legend([h[i] for i in order], [lab[i] for i in order], loc="upper center",
-                  bbox_to_anchor=(0.5, -0.11), ncol=2, frameon=False, markerscale=1.4,
+                  bbox_to_anchor=(0.5, -0.11), ncol=3, frameon=False, markerscale=1.4,
                   handlelength=2.2, columnspacing=1.2, handletextpad=0.5)
         fig.tight_layout()
         fig.savefig(out / "ds_intro_trim.pdf", bbox_inches="tight")
