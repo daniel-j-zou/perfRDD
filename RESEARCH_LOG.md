@@ -9,6 +9,23 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-15 - Follow-up: taxi estimates above eps = 0.10 rerun; referee letter final (Claude)
+
+I reran the trim-level check of the entry below with `taxi_section6` (main specification,
+three fold splits, no bootstrap). It holds in every split:
+
+| eps | estimates, seeds 1-3 | share of rides in the window |
+|---|---|---|
+| 0.05 | $12.87, 12.87, 12.89 | 99% |
+| 0.075 | $13.00, 12.97, 13.01 | 84% |
+| 0.10 | $13.08, 13.05, 13.05 | 40% |
+| 0.125 | $12.31, 12.31, 12.29 | 16% |
+| 0.15 | $11.78, 11.79, 11.78 | 8% |
+| 0.20 | $10.68, 10.82, 11.02 | 2% |
+
+Every estimate is below $15 and inside the candidate range. The letter (manuscript 0a3cc97)
+reports the values at 0.125 and 0.20; the paper does not.
+
 ## 2026-12-15 - p_eps need not be a density; what the review of the referee letter found (Claude)
 
 The author asked whether the theory needs p_eps to be a density, then to say in the letter
