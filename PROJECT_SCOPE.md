@@ -4,8 +4,8 @@ The current agreed scope and methodology of the paper, in one place. Start every
 session by reading this file, then the newest entries in `RESEARCH_LOG.md` and
 `../manuscript/TODO.md`.
 
-- **Last reviewed with the author:** 2026-12-08, a full refresh pass (Claude)
-- **Covers decisions up to:** research log entry of 2026-12-08 ("Weekly scope review")
+- **Last reviewed with the author:** 2026-12-15, a full refresh pass (Claude)
+- **Covers decisions up to:** research log entry of 2026-12-15 ("Weekly scope review")
 
 This file holds author decisions only. Evidence and derivations stay in `RESEARCH_LOG.md`;
 tasks stay in `../manuscript/TODO.md`. Every item below can be traced through the
@@ -22,9 +22,10 @@ decision history at the end. How to change this file is described in "Updating t
   `../manuscript/differing_slopes_supplement.tex`. Shared preamble `ds_preamble.tex`;
   `latexmkrc` builds each document's cross-references to the other. The main text
   carries the argument; complete proofs go in the supplement. JRSS-B asks for under 30
-  pages in its format (the main paper with references is 35 since the three figures of
-  2026-12-05 and 2026-12-06, 33 before; author: no trim for now, confirmed 2026-12-02
-  and again at 35 pages on 2026-12-08), an abstract of at most
+  pages in its format (the main paper with references is 34 since the Section 2.4 cut
+  of 2026-12-14, manuscript 4597eae; 35 after the three figures of 2026-12-05 and
+  2026-12-06, 33 before; author: no targeted trim, cuts only where they help the
+  reading, confirmed 2026-12-02, 2026-12-08 and at 34 pages on 2026-12-15), an abstract of at most
   200 words without citations, and five or six key words in alphabetical order (five
   since 2026-11-23: "Semiparametric estimation" added). An RSS-template preview,
   `differing_slopes_rss.tex`, reads the same text (author's request, 2026-11-30); the
@@ -379,6 +380,10 @@ only when the author asks; it does not change the sections above.
 - **Notebook to paper:** `../manuscript/this_week.tex` is the working notebook. Once a result
   is verified and the author approves it, port it into `differing_slopes.tex`.
 - **Prose:** plan first, then write one paragraph at a time (see `COLLABORATION.md`).
+- **Author's read-through** (2026-12-15): the author is reading the main text on
+  Overleaf paragraph by paragraph. `[Check]` at the start of a paragraph or caption
+  marks one the author has not cleared. Agents never remove a marker, and edit a
+  cleared (unmarked) paragraph only when the author asks.
 - **No files in the paper's text** (2026-10-21): the paper names no files, scripts,
   run directories or commits. References kept for the agents go in LaTeX comments.
 - **811 outline** (2026-10-27): `../manuscript/811.tex` is the author's outline of the
@@ -442,9 +447,9 @@ only when the author asks; it does not change the sections above.
 
 ## Open questions for the author
 
-None after the review of 2026-12-08. The question raised then, whether a failed placebo
-rules a dose setting out, was answered the same day: report only (see "Side tracks",
-dose schedules).
+None after the review of 2026-12-15. The author's note "[Need to read these papers
+again]" on the prior-work paragraph of Section 1 is a reading reminder; the positioning
+stands (author, 2026-12-15).
 
 ## Updating this file
 
@@ -488,6 +493,7 @@ asks whether to update the file first.
 
 | Date | Decision | Source |
 | --- | --- | --- |
+| 2026-12-15 | Weekly review: "How we work" records the author's read-through (`[Check]` marks a paragraph not yet cleared; agents never remove a marker and edit a cleared paragraph only when asked); main paper 34 pages after the Section 2.4 cut, still no targeted trim; positioning stands, the "[Need to read these papers again]" note is a reading reminder; dose schedules: still no setting chosen, keep searching (UI job-quality results of 2026-12-10 noted); goal, positioning, model, target, theory, estimator, inference, simulations, application, out of scope, side tracks and how we work confirmed unchanged | Author: "All recommended", then "Yes, (a) for all four" to the four round-1 questions; "Still right" for each section (2026-12-15); log "Weekly scope review" (2026-12-15) |
 | 2026-12-08 | Dose schedules: placebo tests are reported beside the estimate and do not by themselves rule a setting out (closes the open question of the same day's review) | Author: "not sure if we need placebo tests? theyre good but not necessary? are they?", then "Report only" (2026-12-08); log "Follow-up: placebo tests are reported, not a screen" (2026-12-08) |
 | 2026-12-08 | Weekly review: main paper 35 pages after the three figures of 2026-12-05/06, still no trim; dose schedules: no setting chosen after the placebo runs, keep searching for data before choosing; the UI no-budget number (3.0 weeks) left as it is for now; whether placebo tests are required is an open question; goal, positioning, model, target, theory, estimator, inference, simulations, application, out of scope, side tracks and how we work confirmed unchanged | Author: "a,a,c,c" to the four round-1 questions (2026-12-07/08); "Still right" for each section (2026-12-08); log "Weekly scope review" (2026-12-08) |
 | 2026-12-06 | Online threshold learning (student project, side track), adaptive retrieval: the first stage is the seven randomized settings plus a frozen text score, fitted to log(Q + 0.05); relation-type dummies, adopted earlier that day, dropped. Side-track bullet added to this file on 2026-12-07 | Author: "Let's just add the first two, and then use a log scale", then "so only include text score then" (2026-12-06); log "Adaptive retrieval: covariates from the question text and a log score scale" (2026-12-06); recorded on the author's "Yes, add it" (2026-12-07), log "Scope file: adaptive-retrieval first stage recorded" |

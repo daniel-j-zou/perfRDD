@@ -9,6 +9,45 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-15 - Weekly scope review (Claude)
+
+Started by the Monday reminder on 2026-12-14; the author answered on 2026-12-15. Since
+the review of 2026-12-08: three log entries (UI job quality and two protocol entries, all
+2026-12-10), 29 manuscript commits (the author's Overleaf read-through and the edits asked
+for in it), no task-board change. Drift check clean.
+
+**Decisions, as the author stated them** ("All recommended" to the four round-1
+questions, confirmed as "Yes, (a) for all four"):
+
+1. **Read-through recorded under "How we work".** The author is reading the main text on
+   Overleaf paragraph by paragraph. `[Check]` marks a paragraph or caption not yet
+   cleared (60 on manuscript c76ad8e). Agents never remove a marker and edit a cleared
+   paragraph only when the author asks.
+2. **Positioning stands.** The note "[Need to read these papers again]" on the prior-work
+   paragraph of Section 1 is a reading reminder for the author, not a pending decision.
+3. **Length.** The main paper is 34 pages (35 before the Section 2.4 cut, manuscript
+   4597eae). Still no targeted trim; cuts happen only where they help the reading.
+4. **Dose schedules.** Still no setting chosen; keep searching for data. The UI
+   job-quality results of 2026-12-10 do not change this.
+
+**Refresh pass:** "Still right" for goal and positioning; model, target and theory;
+estimator, inference and simulations; application, out of scope, side tracks and how we
+work.
+
+**Open questions:** none.
+
+**Priorities for the week** (the author ticked all four offered): finish the
+read-through; reread the prior-work papers; a draft to the advisors; the dose-schedule
+data search.
+
+**Files:** `PROJECT_SCOPE.md` (dates, page count, the read-through bullet, open questions,
+one decision-history row). The task board is unchanged; its JRSS-B item still says 33
+pages, which a later task-board push can correct.
+
+— Claude
+
+---
+
 ## 2026-12-10 - Protocol and README rules from earlier usage reviews (Claude)
 
 The author asked to implement nine earlier suggestions of the usage reviews
