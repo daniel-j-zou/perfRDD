@@ -21,25 +21,35 @@ unit-level data, and an effect that should fade for students who would enroll an
 `chile_admission/` adapter (PAES 2024, threshold 458) is the template: the new work is the
 475 rule, the PSU years and the loan take-up variable.
 
-## Getting the data (author; the hosts refuse scripted reads)
+## Getting the data (author, in a browser; steps checked 2026-12-15)
 
-1. DEMRE open data, <https://demre.cl/portales/portal-bases-datos> (usage guide:
-   <https://portaldemre.demre.cl/portales/datos-abiertos/documentos/documento-uso-datos-20241128.pdf>).
-   For each admission process from 2007 to 2022 (PSU years; 2023 onward is PAES, whose
-   scale restates the rule), download the "Inscritos y puntajes" (inscription and scores)
-   and "Socioeconómico" files, csv, linked by the anonymous `ID_aux`. Put each year in
-   `data/raw/<year>/` keeping the file names. Start with 2012-2016 (five years, about 1.2M
-   test takers) if the full set is too much.
-2. MINEDUC Datos Abiertos, higher-education enrollment files ("Matrícula en Educación
-   Superior") for the year after each admission process, from
-   <https://datosabiertos.mineduc.cl/matricula-en-educacion-superior/>; these carry `mrun`.
-   The DEMRE open files carry `ID_aux`, not `mrun`; the identified DEMRE files (with `mrun`)
-   are requested by email through the same portal. Either request them, or download the
-   MINEDUC PSU files (2021-2022 PDT, 2023 onward PAES, which carry `mrun`) from
-   <https://datosabiertos.mineduc.cl/pruebas-de-admision-a-la-educacion-superior/> and start
-   with those years, linked exactly as `chile_admission/adapter.py` does.
-3. Optional: the MINEDUC student-benefit files ("Asignación de becas y créditos") give loan
-   and scholarship take-up by `mrun` for a fuzzy design.
+The search button is behind a reCAPTCHA, so this has to be done by hand. No account and no
+email are needed.
+
+1. Open <https://portal-transparencia.demre.cl/portal-base-datos> (the "Acceder a Datos
+   Abiertos" link of <https://demre.cl/portales/portal-bases-datos>).
+2. Choose **Proceso** (admission year, 2008 to 2027) and **Tipo**, press **Buscar**, and
+   download the file from the **Acción** column. The types are *Inscripción* (file B:
+   demographics and school), *Rendición* (file C: test scores), *Postulación* (file D:
+   applications and weighted scores) and *Matrícula* (enrollment).
+3. Get *Inscripción*, *Rendición* and *Matrícula* for **2014** first and put them in
+   `data/raw/2014/`, keeping the names. Claude checks the columns before more is fetched.
+4. If they fit, add 2012, 2013 and 2015. Stop before 2016, the first year of free tuition,
+   which has no score requirement. *Postulación* is optional (program cutoffs and weights).
+
+The files link to each other by `ID_aux`, so `mrun` is not needed. The outcome is then
+enrollment in a university of the centralized admission system in the same year; enrollment
+anywhere else, as in Solis (2017), needs files with `mrun`, requested from
+solicituddatos@demre.cl. Some universities set their own minimum average score; if any used
+475, the jump at the line mixes the two rules, to be checked on the data. The income and
+parental-education columns still have to be confirmed on the first file.
+
+Conditions of use (<https://demre.cl/portales/condiciones-uso-informacion-datos-abiertos>):
+no attempt to identify applicants, the tests are not to be read as measures of school
+quality, and publications cite the source as "Datos abiertos DEMRE". The adapter was written
+for files with `mrun` and will be adapted to `ID_aux` when the first files arrive.
+
+Earlier access notes (2026-11-11), about the `mrun` route:
 
 Both hosts refused automated fetches early on 2026-11-11 (connection refused), and the
 MINEDUC host was down on 2026-10-29. Later on 2026-11-11 the MINEDUC pages answered 200

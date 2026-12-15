@@ -9,6 +9,41 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-15 - Two-score estimator with a logit; the Chile samples again (Claude)
+
+- **Decision (author):** binary outcomes are allowed for the two-score side track ("Note that
+  we now have abilitiy to deal with binary Y", then "Yes, rerun Chile"). This replaces
+  "continuous outcomes only" (2026-10-28). Recorded in `PROJECT_SCOPE.md`.
+- **Code:** `two_score.py`, `TwoScoreProblem(link="logit")`: a penalized logit in each arm, the
+  effect as a difference of probabilities, the link expanded in its intercept so the
+  convolution still applies (`ProductPairs`). The identity link is unchanged. Three new tests.
+  Scripts: `two_score_logit_sim.py`, `two_score_chile_logit.py` (`--misfit`).
+- **Simulation** (logistic outcome, interior targets): cutoff bias with fixed weights -0.09 at
+  n = 64k and -0.01 at 256k; the linear probability model on the same data is off by about 2
+  at both sizes.
+- **Chile, university enrollment, deployed 458** (no bootstrap; four rotations):
+  - Same-year outcome, 2024 and 2025 cohorts: interior and close to October's linear fits,
+    405 / 456 / 498 and 399 / 444 / 480 at c = 0.10 / 0.15 / 0.20.
+  - Next-year outcome, 2024 and 2023 cohorts: no stable optimum at c >= 0.10. The effect rises
+    to 12-15 points and then falls; the linear model's interior cutoffs came from its shape.
+  - **Withdrawn:** the 2026-10-28 statements that the cutoff replicates across all four samples
+    and that the chosen reading weight is above 0.5 in every sample.
+  - The effect at 458 is overstated by either link: 15.1 / 16.7 points (logit, same year)
+    against local jumps of 8.9 (1.2) / 10.6 (1.1). Fitted enrollment is 4-7 points too high at
+    scores 458-490 and 2-4 too low at 520-560 in all four samples; richer covariates remove
+    10-30% of it. The cutoffs are therefore too low for a given cost. Not a main example.
+- **DEMRE download steps corrected** (`chile_cae/README.md`, checked in a browser): files B, C
+  and enrollment link by `ID_aux`, so neither `mrun` nor a MINEDUC file is needed. The search is
+  behind a reCAPTCHA; the author fetches 2014 first.
+- **Scope file:** the VLBW optima there were from the penalized fit; replaced by the 2026-11-19
+  values.
+- **Tests:** 123 of 124 pass. `test_ds_identification.test_displayed_design_target` fails on
+  origin/main as well: it expects the old displayed design's target, 0.5451028, where the
+  design has been `paper_nonlinear`, 0.468829, since 2026-11-12. Left for the author's word.
+- Details: `experiments/datasets/simulations/TWO_SCORE_ESTIMATOR_20261027.md`, "Binary outcomes".
+
+— Claude
+
 ## 2026-12-15 - Follow-up: taxi estimates above eps = 0.10 rerun; referee letter final (Claude)
 
 I reran the trim-level check of the entry below with `taxi_section6` (main specification,

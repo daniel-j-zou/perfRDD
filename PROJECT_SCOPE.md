@@ -316,8 +316,9 @@ application, and other candidate datasets. Nonparametric first stage or outcome 
 Groundwork for a later paper, outside this paper's scope (2026-11-04). Agents work on it
 only when the author asks; it does not change the sections above.
 - **Two scores:** the two-score estimator and its datasets
-  (`experiments/datasets/MULTI_RULE_DATASETS_20261027.md`). Continuous outcomes only
-  (author, 2026-10-28).
+  (`experiments/datasets/MULTI_RULE_DATASETS_20261027.md`). Binary outcomes are allowed
+  (author, 2026-12-15), with a logit in each arm (`two_score.py`, `link="logit"`); this
+  replaces "continuous outcomes only" (2026-10-28).
 - **Dose schedules:** the continuous-dose estimator on real data
   (`experiments/datasets/DOSE_SCHEDULE_DATASETS_20261028.md`). Candidate settings are
   ranked by interpretability: the dose a real lever, eta nameable, a natural X preferred
@@ -343,9 +344,11 @@ only when the author asks; it does not change the sections above.
   (`experiments/datasets/BINARY_OUTCOME_ROUTES_20261110.md`): no outcome model gives an
   interior optimum on GPA or Chile; very low birth weight (`experiments/datasets/vlbw/`,
   NCHS 1995-2002 cohorts, 1500 g, infant survival) gives one under the logit once a per-infant
-  cost is set (2002: 1508 g at c = 0.02, bootstrap [1476, 1543] g; pooled 1995-2002,
-  n = 2.1M: 1545 g at c = 0.02, bootstrap [1529, 1555] g, 1500 g optimal near c = 0.025; with the policy set widened to 2200 g the
-  logit effect crosses zero at about 1870 g, so c = 0 is interior there). The write-up of this setting with its method is
+  cost is set (refitted without the ridge penalty, 2026-11-19: pooled 1995-2002, n = 2.1M,
+  1546 g at c = 0.03, bootstrap [1502, 1578] g; 2002 alone 1445 g, [1252, 1508] g; smaller
+  costs give the top edge of 1200-1800 g. The earlier optima at c = 0 to 0.02 came from the
+  penalized fit. The local jump in 1995-2002 mostly goes away without the births recorded
+  at exactly 1500 g; it is clear in 1985-1991, log 2026-11-12). The write-up of this setting with its method is
   `../manuscript/binary_outcome_vlbw.tex` (2026-11-11). Decision 2026-11-12: the method is the
   logit on both arms (spline tails or empirical tails, the latter the default); the linear probability
   model is kept only as the contrast and the additive-effect route is dropped. Decision 2026-11-19: W stays the difference of survival
@@ -493,6 +496,7 @@ asks whether to update the file first.
 
 | Date | Decision | Source |
 | --- | --- | --- |
+| 2026-12-15 | Two scores: binary outcomes are allowed, fitted with a logit in each arm; this replaces "continuous outcomes only" (2026-10-28) for this side track | Author: "Note that we now have abilitiy to deal with binary Y", then "Yes, rerun Chile" (2026-12-15); log "Two-score estimator with a logit; the Chile samples again" |
 | 2026-12-15 | Weekly review: "How we work" records the author's read-through (`[Check]` marks a paragraph not yet cleared; agents never remove a marker and edit a cleared paragraph only when asked); main paper 34 pages after the Section 2.4 cut, still no targeted trim; positioning stands, the "[Need to read these papers again]" note is a reading reminder; dose schedules: still no setting chosen, keep searching (UI job-quality results of 2026-12-10 noted); goal, positioning, model, target, theory, estimator, inference, simulations, application, out of scope, side tracks and how we work confirmed unchanged | Author: "All recommended", then "Yes, (a) for all four" to the four round-1 questions; "Still right" for each section (2026-12-15); log "Weekly scope review" (2026-12-15) |
 | 2026-12-08 | Dose schedules: placebo tests are reported beside the estimate and do not by themselves rule a setting out (closes the open question of the same day's review) | Author: "not sure if we need placebo tests? theyre good but not necessary? are they?", then "Report only" (2026-12-08); log "Follow-up: placebo tests are reported, not a screen" (2026-12-08) |
 | 2026-12-08 | Weekly review: main paper 35 pages after the three figures of 2026-12-05/06, still no trim; dose schedules: no setting chosen after the placebo runs, keep searching for data before choosing; the UI no-budget number (3.0 weeks) left as it is for now; whether placebo tests are required is an open question; goal, positioning, model, target, theory, estimator, inference, simulations, application, out of scope, side tracks and how we work confirmed unchanged | Author: "a,a,c,c" to the four round-1 questions (2026-12-07/08); "Still right" for each section (2026-12-08); log "Weekly scope review" (2026-12-08) |

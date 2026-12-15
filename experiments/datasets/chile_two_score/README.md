@@ -77,5 +77,9 @@ penalty), estimated cutoff on (CL + M1)/2 with the weights fixed:
 | 2025 cohort, same year | 418.4 | 476.2 | 0.61 / 0.59 |
 
 - The estimates replicate across cohorts and outcomes. The chosen weight on reading is
-  above the deployed 0.5 in every sample.
+  above the deployed 0.5 in every sample. **Superseded on 2026-12-15:** these fits use a
+  linear probability model. Under a logit only the two same-year rows hold; the two
+  next-year rows go to the edge, and the weight falls below 0.5 in the 2023 cohort. Both
+  models overstate the effect at 458 by 6 points or more. See `../simulations/TWO_SCORE_ESTIMATOR_20261027.md`,
+  "Binary outcomes".
 - The costs are illustrative, not derived from data.

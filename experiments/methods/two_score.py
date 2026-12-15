@@ -30,6 +30,14 @@ rule treats high values:
     sample; ``Rule.subset`` restricts them to a fold).
 U_hat over a grid of theta is computed at once: the pairwise sum is a convolution of the
 (linearly binned) weighted point masses of eta and T, followed by a survival transform.
+
+Binary outcomes (``TwoScoreProblem(link="logit")``, author 2026-12-15): each arm has
+P(Y = 1 | eta, X) = F(a_d(eta) + X'delta_d), F the logistic function, and the effect is the
+difference of probabilities F(a_1 + X'delta_1) - F(a_0 + X'delta_0)
+(``manuscript/binary_outcome_vlbw.tex``, with one score). It is not a sum of a term in eta
+and a term in X, so the link is expanded in its intercept, F(a + v) ~ sum_k phi_k(a) psi_k(v)
+(``Sieve``). The pairwise utility is then a sum of products of a function of eta_i and a
+function of X_j, and the same convolution applies term by term (``ProductPairs``).
 """
 from __future__ import annotations
 
@@ -37,9 +45,11 @@ from dataclasses import dataclass, field
 from typing import Dict, Optional, Sequence, Tuple
 
 import numpy as np
+from scipy.fft import irfft, irfft2, next_fast_len, rfft, rfft2
 from scipy.interpolate import BSpline
 from scipy.optimize import minimize_scalar
 from scipy.signal import fftconvolve
+from scipy.special import expit
 
 ROLES = ("gamma", "outcome", "index", "utility")
 
@@ -260,6 +270,112 @@ def outcome_fit(e, X, D, Y, form="tensor", m: Optional[int] = None,
                       coef[2 * nb + p:], pen=float(pen))
 
 
+@dataclass
+class LogitFit:
+    """Arm-wise logit fit: P(Y = 1 | e, x, d) = F(B(e) w_d + x'delta_d)."""
+    basis: EtaBasis
+    w0: np.ndarray
+    w1: np.ndarray
+    d0: np.ndarray
+    d1: np.ndarray
+    pen: Tuple[float, float] = (0.0, 0.0)      # (untreated arm, treated arm)
+
+    def index(self, e, d: int):
+        return self.basis(e) @ (self.w1 if d else self.w0)
+
+    def prob(self, e, x, d: int):
+        return expit(self.index(e, d) + x @ (self.d1 if d else self.d0))
+
+    def effect(self, e, x):
+        """Effect on the probability at the paired points (e_i, x_i)."""
+        return self.prob(e, x, 1) - self.prob(e, x, 0)
+
+
+def _irls(Z, Y, S, theta, iters: int = 50, tol: float = 1e-9):
+    """Maximize the Bernoulli log-likelihood minus theta'S theta / 2 (damped Newton)."""
+    def crit(th):
+        u = Z @ th
+        return float(np.sum(Y * u - np.logaddexp(0, u)) - 0.5 * th @ S @ th), u
+    val, u = crit(theta)
+    for _ in range(iters):
+        m = expit(u)
+        g = Z.T @ (Y - m) - S @ theta
+        H = (Z * (m * (1 - m))[:, None]).T @ Z + S
+        step = np.linalg.lstsq(H, g, rcond=1e-12)[0]
+        t = 1.0
+        while True:
+            new, u2 = crit(theta + t * step)
+            if new >= val - 1e-10 * (1 + abs(val)) or t < 1e-6:
+                break
+            t /= 2
+        theta, u = theta + t * step, u2
+        if abs(new - val) < tol * (1 + abs(val)):
+            break
+        val = new
+    return theta
+
+
+def logit_fit(e, X, D, Y, form="tensor", m: Optional[int] = None,
+              pen="cv", cv_folds: int = 5, seed: int = 0) -> LogitFit:
+    """Penalized logit in each arm, columns (B(e), x), the binary analogue of
+    ``outcome_fit``. The arms share no coefficient, so each has its own penalty: pen x (mean
+    diagonal of B'B) x ybar(1 - ybar) times the second-difference matrix. pen = "cv" picks
+    it from PEN_GRID by ``cv_folds``-fold cross-validation of the Bernoulli deviance."""
+    box = np.column_stack([np.quantile(e, 0.005, axis=0), np.quantile(e, 0.995, axis=0)])
+    if m is None:
+        n1 = int(D.sum())
+        m = n_interior(min(n1, len(D) - n1))
+    basis = EtaBasis(box=box, m=m, form=form)
+    P = _diff_penalty(m, form)
+    sd = X.std(0)
+    sd = np.where(sd > 0, sd, 1.0)
+    fold = np.random.default_rng(seed).integers(0, cv_folds, len(Y))
+    coef, pens = [], []
+    for d in (0, 1):
+        a = D == d
+        B, Ya, ka = basis(e[a]), Y[a].astype(float), fold[a]
+        Z = np.column_stack([B, X[a] / sd])
+        nb = B.shape[1]
+        ybar = float(np.clip(Ya.mean(), 1e-3, 1 - 1e-3))
+        S1 = np.zeros((Z.shape[1], Z.shape[1]))
+        S1[:nb, :nb] = P * float(np.mean(np.sum(B ** 2, 0))) * ybar * (1 - ybar)
+        start = np.zeros(Z.shape[1])
+        start[:nb] = np.log(ybar / (1 - ybar))
+        best = pen
+        if pen == "cv":
+            dev = np.zeros(len(PEN_GRID))
+            for f in range(cv_folds):
+                tr, te, th = ka != f, ka == f, start
+                for g in range(len(PEN_GRID) - 1, -1, -1):      # warm start from the smooth end
+                    th = _irls(Z[tr], Ya[tr], PEN_GRID[g] * S1, th)
+                    u = Z[te] @ th
+                    dev[g] -= 2 * float(np.sum(Ya[te] * u - np.logaddexp(0, u)))
+            best = PEN_GRID[int(np.argmin(dev))]
+        th = _irls(Z, Ya, float(best) * S1, start)
+        coef.append((th[:nb], th[nb:] / sd))
+        pens.append(float(best))
+    return LogitFit(basis, coef[0][0], coef[1][0], coef[0][1], coef[1][1], pen=tuple(pens))
+
+
+def logit_factors(fit: LogitFit, e, x_index, tol: float = 1e-8):
+    """Factors (L, R) with sum_r L[i, r] R[j, r] = effect at (e_i, x_j); column 0 is (0, 1),
+    the slot of the cost. The number of link terms grows until the largest error on the
+    ranges of the data is below ``tol``."""
+    from experiments.scripts.binary_outcome_routes import Sieve
+    L, R = [np.zeros(len(e))[:, None]], [np.ones(len(x_index))[:, None]]
+    for d, sign in ((1, 1.0), (0, -1.0)):
+        a, v = fit.index(e, d), x_index @ (fit.d1 if d else fit.d0)
+        for M in range(12, 61, 4):
+            sv = Sieve(a.min() - 1e-9, a.max() + 1e-9, M)
+            if sv.error(v.min(), v.max()) < tol:
+                break
+        else:
+            raise RuntimeError("link expansion did not reach the tolerance")
+        L.append(sign * sv.phi(a))
+        R.append(sv.psi(v))
+    return np.column_stack(L), np.column_stack(R)
+
+
 # ---------------------------------------------------------------- utility surfaces
 
 @dataclass
@@ -335,6 +451,90 @@ class Pairs:
                 + fftconvolve(_bin1(v, self.I[keep], v.min(), delta, sv), _bin1(s, self.x, s.min(), delta, ss)))
         S = _survival1(conv) / (self.n_u * self.n_x)
         return v.min() + s.min() + delta * (np.arange(len(S)) - 0.5), S
+
+
+@dataclass
+class ProductPairs:
+    """As ``Pairs``, for a net effect that is a sum of products: sum_r L[i, r] R[j, r].
+
+    Column 0 carries the cost (L = -c, R = 1). ``L`` is zero outside the trim. ``Pairs`` is
+    the case L = (u, I), R = (1, x). The maximizers below use only ``curve1`` and
+    ``surface2``, so they take either class."""
+    e: np.ndarray          # (n_u, 2)
+    L: np.ndarray          # (n_u, R), multiplied by I_i
+    I: np.ndarray          # I_i
+    T: np.ndarray          # (n_x, 2)
+    R: np.ndarray          # (n_x, R)
+    n_u: int
+    n_x: int
+    _cache: Dict = field(default_factory=dict, repr=False)
+
+    def with_cost(self, cost: float) -> "ProductPairs":
+        """The same fit at another cost (only column 0 changes)."""
+        L = self.L.copy()
+        L[:, 0] = -cost * self.I
+        return ProductPairs(self.e, L, self.I, self.T, self.R, self.n_u, self.n_x)
+
+    def value(self, rule: Rule) -> float:
+        """Exact U_hat(rule) for one rule (O(n_u n_x) except 'halfplane'; use sparingly)."""
+        keep = self.I > 0
+        e, L = self.e[keep], self.L[keep]
+        if rule.kind == "halfplane":
+            lam, phi = rule.theta
+            t = lam * self.T[:, 0] + (1 - lam) * self.T[:, 1]
+            o = np.argsort(t)
+            tail = np.vstack([np.cumsum(self.R[o][::-1], 0)[::-1], np.zeros((1, self.R.shape[1]))])
+            k = np.searchsorted(t[o], phi - (lam * e[:, 0] + (1 - lam) * e[:, 1]), side="left")
+            return float(np.sum(L * tail[k])) / (self.n_u * self.n_x)
+        if rule.kind not in ("both", "either"):
+            raise ValueError(rule.kind)
+        a, b = rule.theta
+        tot = 0.0
+        for k in range(0, len(e), 500):
+            ee = e[k:k + 500]
+            Z0 = self.T[None, :, 0] + ee[:, 0:1]
+            Z1 = self.T[None, :, 1] + ee[:, 1:2]
+            inA = (Z0 >= a) & (Z1 >= b) if rule.kind == "both" else (Z0 >= a) | (Z1 >= b)
+            tot += float(np.sum(L[k:k + 500] * (inA.astype(float) @ self.R)))
+        return tot / (self.n_u * self.n_x)
+
+    def surface2(self, G: int = 512):
+        if G in self._cache:
+            return self._cache[G]
+        keep = self.I > 0
+        e, L = self.e[keep], self.L[keep]
+        lo_e, hi_e = e.min(0), e.max(0)
+        lo_t, hi_t = self.T.min(0), self.T.max(0)
+        delta = np.maximum(hi_e - lo_e, hi_t - lo_t) / (G - 1)
+        se = tuple(np.ceil((hi_e - lo_e) / delta).astype(int) + 2)
+        st = tuple(np.ceil((hi_t - lo_t) / delta).astype(int) + 2)
+        out = tuple(a + b - 1 for a, b in zip(se, st))
+        fs = tuple(next_fast_len(n, real=True) for n in out)
+        acc = 0.0
+        for r in range(L.shape[1]):
+            acc = acc + (rfft2(_bin2(e, L[:, r], lo_e, delta, se), fs)
+                         * rfft2(_bin2(self.T, self.R[:, r], lo_t, delta, st), fs))
+        S = _survival2(irfft2(acc, fs)[:out[0], :out[1]]) / (self.n_u * self.n_x)
+        nodes = [lo_e[k] + lo_t[k] + delta[k] * (np.arange(S.shape[k]) - 0.5) for k in (0, 1)]
+        self._cache[G] = (nodes, S)
+        return self._cache[G]
+
+    def curve1(self, lam: float, G: int = 4096):
+        keep = self.I > 0
+        v = lam * self.e[keep, 0] + (1 - lam) * self.e[keep, 1]
+        s = lam * self.T[:, 0] + (1 - lam) * self.T[:, 1]
+        L = self.L[keep]
+        delta = max(np.ptp(v), np.ptp(s)) / (G - 1)
+        sv = int(np.ceil(np.ptp(v) / delta)) + 2
+        ss = int(np.ceil(np.ptp(s) / delta)) + 2
+        n = sv + ss - 1
+        fs = next_fast_len(n, real=True)
+        acc = 0.0
+        for r in range(L.shape[1]):
+            acc = acc + (rfft(_bin1(v, L[:, r], v.min(), delta, sv), fs)
+                         * rfft(_bin1(s, self.R[:, r], s.min(), delta, ss), fs))
+        S = _survival1(irfft(acc, fs)[:n]) / (self.n_u * self.n_x)
+        return v.min() + s.min() + delta * (np.arange(n) - 0.5), S
 
 
 # ---------------------------------------------------------------- maximizers
@@ -424,8 +624,13 @@ class TwoScoreProblem:
     cost: float = 0.0
     eps: float = 0.05
     signs: Tuple[int, int] = (1, 1)
+    link: str = "identity"        # "identity" | "logit" (binary Y)
 
     def __post_init__(self):
+        if self.link not in ("identity", "logit"):
+            raise ValueError(self.link)
+        if self.link == "logit" and not np.isin(self.Y, (0, 1)).all():
+            raise ValueError("link='logit' needs a 0/1 outcome")
         self.D = self.deployed.treat(self.Q).astype(float)
         self.Xc = self.X - self.X.mean(0)
         self.Z = self.Q * np.asarray(self.signs, float)
@@ -448,14 +653,22 @@ def rotation_pairs(prob: TwoScoreProblem, folds: Dict[str, np.ndarray], form: st
     po = prob_in_rule(dep, eta[folds["outcome"]], T_idx)
     keep_o = (po >= prob.eps / 2) & (po <= 1 - prob.eps / 2)
     o = folds["outcome"][keep_o]
-    fit = outcome_fit(eta[o], prob.Xc[o], prob.D[o], prob.Y[o], form=form, m=m, pen=pen)
+    fit_arms = logit_fit if prob.link == "logit" else outcome_fit
+    fit = fit_arms(eta[o], prob.Xc[o], prob.D[o], prob.Y[o], form=form, m=m, pen=pen)
     pu = prob_in_rule(dep, eta[folds["utility"]], T_idx)
     I = ((pu >= prob.eps) & (pu <= 1 - prob.eps)).astype(float)
     e_u = eta[folds["utility"]]
-    u = np.zeros(len(e_u))
-    u[I > 0] = fit.alpha(e_u[I > 0]) - prob.cost
-    pairs = Pairs(e=e_u, u=u * I, I=I, T=T_idx, x=prob.Xc[folds["index"]] @ fit.beta2,
-                  n_u=len(e_u), n_x=len(T_idx))
+    if prob.link == "logit":
+        Li, R = logit_factors(fit, e_u[I > 0], prob.Xc[folds["index"]])
+        L = np.zeros((len(e_u), Li.shape[1]))
+        L[I > 0] = Li
+        pairs = ProductPairs(e=e_u, L=L, I=I, T=T_idx, R=R, n_u=len(e_u),
+                             n_x=len(T_idx)).with_cost(prob.cost)
+    else:
+        u = np.zeros(len(e_u))
+        u[I > 0] = fit.alpha(e_u[I > 0]) - prob.cost
+        pairs = Pairs(e=e_u, u=u * I, I=I, T=T_idx, x=prob.Xc[folds["index"]] @ fit.beta2,
+                      n_u=len(e_u), n_x=len(T_idx))
     info = {"gamma": Gam, "trim_share": float(I.mean()), "m": fit.basis.m, "pen": fit.pen,
             "deployed": dep}
     return pairs, fit, info

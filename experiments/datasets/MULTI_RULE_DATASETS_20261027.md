@@ -175,6 +175,8 @@ scripts, so the CMS files come from NBER's public mirror of the Compare download
   the cutoff are already treated, and 2025 changed the proficiency levels. Estimator not
   run (too small for four folds, as with Indiana).
 
+**Superseded 2026-12-15: binary outcomes are allowed again, with the logit of
+`two_score.py` (`simulations/TWO_SCORE_ESTIMATOR_20261027.md`, "Binary outcomes").**
 **Decision (author, 2026-10-28): continuous outcomes only.** A binary Y would need a
 different outcome model, so the two-score work keeps to settings with a continuous Y.
 That drops Chile (enrollment), gainful employment (closure) and bank failure. The five

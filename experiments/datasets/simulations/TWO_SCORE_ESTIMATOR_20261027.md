@@ -244,3 +244,73 @@ are constant, and pi0 matches brute force.
   noisy (NYC C/D), every rule class goes to the edge, as in the census-tract data.
 - The datasets with clear results remain Texas, North Carolina and the Chile cohorts
   (previous section).
+
+## Binary outcomes: the logit, and the Chile samples again (2026-12-15, Claude)
+
+The author allowed binary outcomes for the two-score work. `TwoScoreProblem(link="logit")`
+fits P(Y = 1 | eta, X) = F(a_d(eta) + X'delta_d) in each arm (penalized splines in eta, the
+penalty cross-validated on the deviance, one per arm). The effect is the difference of the
+two probabilities. It is not a term in eta plus a term in X, so the link is expanded in its
+intercept (`Sieve` of `binary_outcome_routes.py`, error below 1e-8) and the pairwise utility
+becomes a sum of about 25 to 50 convolutions (`ProductPairs`). The identity link is
+unchanged. Tests: the product form reduces to `Pairs`; the factors reproduce the effect at
+every pair; the curve matches brute force.
+
+**Simulation** (`two_score_logit_sim.py`, logistic outcome, c = 0.05, interior targets).
+Bias (sd) of the estimated rule; 32 data sets at 64k and 16 at 256k. The linear model fits
+the same data with the identity link; its optimum runs toward the bottom of the box.
+
+| rule (target) | n | logit | linear probability model |
+|---|---|---|---|
+| weights fixed, cutoff (-0.33) | 64k | -0.09 (0.14) | -2.02 (0.34) |
+| | 256k | -0.01 (0.04) | -1.94 (0.22) |
+| weights chosen, (weight 0.50, cutoff -0.33) | 64k | (-0.00, -0.09), sd (0.05, 0.14) | (-0.01, -2.02), sd (0.07, 0.34) |
+| | 256k | (-0.00, -0.02), sd (0.02, 0.04) | (-0.01, -1.95), sd (0.10, 0.22) |
+| both cutoffs (-1.01, -1.01) | 64k | (-0.17, -0.16), sd (0.25, 0.21) | (-1.74, -1.79), sd (0.21, 0.18) |
+| | 256k | (-0.04, -0.02), sd (0.08, 0.08) | (-1.93, -1.89), sd (0.06, 0.08) |
+
+The logit's bias falls with n; the linear model's does not.
+
+**Chile** (`two_score_chile_logit.py`; Y = university enrollment, four rotations, eps 0.05).
+Cutoff on (reading + math)/2 with the deployed weights; "e" counts rotations at the edge of
+[300, 700]. Deployed: 458.
+
+| sample | link | c = 0 | 0.05 | 0.10 | 0.15 | 0.20 | chosen reading weight at 0.10 / 0.15 / 0.20 |
+|---|---|---|---|---|---|---|---|
+| 2024 cohort, same year | logit | 300 (4e) | 329 | 405 | 456 | 498 | 0.63 / 0.59 / 0.58 |
+| | linear | 367 | 397 | 427 | 456 | 485 | 0.60 / 0.59 / 0.59 |
+| 2025 cohort, same year | logit | 300 (4e) | 336 | 399 | 444 | 480 | 0.62 / 0.60 / 0.59 |
+| | linear | 358 | 388 | 418 | 448 | 476 | 0.61 / 0.60 / 0.59 |
+| 2024 cohort, next year | logit | 300 (4e) | 422 (1e) | 559 (2e) | 700 (4e) | 700 (4e) | at the edge |
+| | linear | 310 (1e) | 365 | 416 | 461 | 504 | 0.55 / 0.52 / 0.52 |
+| 2023 cohort, next year | logit | 300 (4e) | 372 | 514 (1e) | 600 (2e) | 700 (4e) | 0.36 / 0.26 / 0.23 |
+| | linear | 353 | 397 | 436 | 470 | 503 | 0.60 / 0.58 / 0.58 |
+
+Effect of eligibility near 458, in points of enrollment (local: local linear, 20 points):
+
+| sample | local jump (se) | logit | linear |
+|---|---|---|---|
+| 2024 cohort, same year | 8.9 (1.2) | 15.1 | 15.1 |
+| 2025 cohort, same year | 10.6 (1.1) | 16.7 | 16.7 |
+| 2024 cohort, next year | 5.5 (1.4) | 11.8 | 15.1 |
+| 2023 cohort, next year | 2.4 (1.3) | 10.8 | 13.3 |
+
+- **Same-year enrollment:** the two links agree for c between 0.10 and 0.20 (within 22
+  points). At c = 0 the logit sends every rotation to the edge, where the linear model gave
+  an interior cutoff.
+- **Next-year enrollment:** the October results do not survive. Under the logit the effect
+  rises to 12-15 points near 500-540 and then falls, because high scorers enroll anyway, so
+  costs of 0.10 and above put rotations at the edge. The linear model cannot bend and
+  reported an interior cutoff.
+- **Reading weight:** 0.58-0.63 for the same-year outcome, but below 0.5 for the 2023 cohort
+  and undetermined for the 2024 next-year outcome. Where the optimum is interior,
+  choosing the weight gains 0.01 to 0.02 point of enrollment. The October statement that it is above 0.5 in
+  every sample is withdrawn.
+- **The effect at 458 is overstated, by either link.** In every sample the fitted enrollment
+  of eligible students is 4 to 7 points too high at scores 458-490 and 2 to 4 points too low
+  at 520-560 (`--misfit`). Squares, cubes and NEM interactions remove 10 to 30% of it.
+  Enrollment stays low just above 458 and catches up later, which a model with separate
+  terms in eta and X cannot produce. A likely reason, not checked, is that programs have
+  their own higher cutoffs. So the cutoff at a given cost is too low: 458 is optimal at
+  c = 0.15-0.17 in the same-year fits, but the local jumps there are 0.09-0.11.
+- No bootstrap was run; the rotation values are in `runs/two_score_chile_logit/summary.json`.
