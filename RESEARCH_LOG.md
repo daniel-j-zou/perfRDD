@@ -9,6 +9,37 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-15 - Local status page for the project (Claude)
+
+The author asked for a dashboard on the project's status, then: "yes, build the local page.
+I would also like a refresh button on the page, where it runs something to update the page."
+
+- **`tools/dashboard.py`** (standard library only) writes `../dashboard.html` (untracked) and
+  serves it at http://127.0.0.1:8780/, on this computer only. It shows the week's
+  priorities, what waits on the author, the `[Check]` marks left by section and by day, the
+  referee report's items, the open tasks, the last 7 days, and the state of the
+  repositories. It compiles a copy of `origin/master` in `../_build/dashboard/tex` for the
+  page counts and undefined references.
+- **Refresh.** The button fetches both repositories and rebuilds. The Claude session-start
+  hook (workspace `.claude/settings.json`, untracked) now also starts the server and
+  rebuilds the page after it refreshes the manuscript mirror.
+- **Formats it depends on** are listed in `README.md`, "Status page". A section it cannot
+  find is reported on the page, not shown as zero.
+- **Checked:** `[Check]` counts by section (59 in the main paper, 301 in the supplement,
+  manuscript 20b1ddb) and the Overleaf save counts match a separate count; 34, 102 and 5
+  pages compiled with no undefined references. No paper, data or result changed.
+- **Runaway `latexmk`, for anyone compiling the paper.** Today at 18:00 a compile started
+  in another session called itself 2,225 times and used up the Mac's process limit for
+  about nine minutes; it is gone. `manuscript/latexmkrc` has each document build the other
+  by calling `latexmk` again. The trigger was not found: compiling the response letter
+  first in a fresh folder, and compiling with the `.aux` files deleted, both ended normally.
+  The status page avoids the recursion with `latexmk -norc` in a fixed order (paper,
+  supplement, paper, letter), which gives the same pages and no undefined references.
+
+— Claude
+
+---
+
 ## 2026-12-15 - Weekly scope review (Claude)
 
 Started by the Monday reminder on 2026-12-14; the author answered on 2026-12-15. Since
