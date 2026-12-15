@@ -9,6 +9,38 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-15 - p_eps need not be a density; what the review of the referee letter found (Claude)
+
+The author asked whether the theory needs p_eps to be a density, then to say in the letter
+and in the paper's [Check] paragraphs that it does not.
+
+- **p_eps.** It integrates to P(I_0 = 1). Every use in the paper and supplement was read:
+  each needs p_eps > 0, a lower bound on Phi, or smoothness, never its integral. It cancels
+  in tau_eps and is a positive factor in U_eps' = -p_eps tau_eps. In the Section 5.1 design
+  the integral is 0.8 = P(I_0 = 1). Manuscript 6401885 (Section 2.4, Appendix 3, letter).
+- **Letter.** Second draft in manuscript de0fc8b, after three review sessions (as the
+  referee, facts and mathematics, prose). The first draft had left out unfavorable results
+  that the paper reports: coverage under dependence, the interaction designs, $12.45.
+
+The fact-check session also ran three checks. I have not rerun them, and their scripts are
+not in this repository:
+
+- **Taxi, eps above 0.10** (main specification, one split, no bootstrap): $12.31, $11.78 and
+  $10.68 at eps = 0.125, 0.15 and 0.20, with 16%, 8% and 2% of rides in the window. It
+  reproduces $12.87, $13.00 and $13.08 at 0.05, 0.075 and 0.10. The paper stops at 0.10;
+  the 2026-10-20 runs with dollar scores fall in the same way.
+- **Taxi overlap without X independent of eta:** over sets of 3,000 neighboring rides in
+  eta-hat, the lowest share with the percentage menu is 5.8%, so the 0.05 claim holds.
+- **Rates when the spread of eta depends on X** (alpha, beta_2 known; n = 1,000 to 16,000):
+  the maximizer of the empirical utility has error of order n^(-1/3); a location-scale
+  version has error times sqrt(n) of 0.86, 0.93 and 0.88. Evidence that a location-scale
+  score keeps the root-n rate, not a proof.
+
+**Open, for the author** (orange notes in the letter; `TODO.md`): explain b and alpha in
+Section 2.1; a remark on the rate without independence in Section 7; whether to offer the
+draft bootstrap proof; the reason Section 4.3 gives for having none; whether to report the
+taxi estimates above eps = 0.10.
+
 ## 2026-12-15 - Local status page for the project (Claude)
 
 The author asked for a dashboard on the project's status, then: "yes, build the local page.
