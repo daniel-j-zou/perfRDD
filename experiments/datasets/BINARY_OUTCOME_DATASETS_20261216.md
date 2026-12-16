@@ -3,8 +3,9 @@
 Written by Claude at the author's request ("find more datasets with binary Y"). It adds to the
 two scans in `BINARY_OUTCOME_DATASETS_20261111.md`; nothing listed there is repeated. The six
 criteria are the same. **Update, same day: the author picked both 1 and 2.** Setting 2 is built and
-has no interior optimum (`us_tracts_qct/README.md`); setting 1 waits for the author's download
-(`wiki_ores/README.md`).
+has no interior optimum (`us_tracts_qct/README.md`). Setting 1 is built too, and its published
+jumps do not hold: in all 86 million edits the color moves 0, 1.4 and 2.4 points at the three lines,
+not 12, 22 and 7, and the estimator's error is larger than that (`wiki_ores/README.md`).
 Setting 2 is not new to the project: `us_tracts_qct/` has waited for an author download since
 2026-10-27, with subsidized units as a continuous outcome. New here are the yes/no outcome, the
 cost that follows from the rule, and a first estimate from files in hand.
@@ -35,6 +36,9 @@ Recommended: build 1 first, 2 second (2 can start now, since half of its data is
 information.
 
 ## 1. Wikipedia edit flags
+
+**Built 2026-12-16; see `wiki_ores/README.md`.** The jumps below are the paper's. The full data do not
+show them; a labelling error in the paper's sample and its weights create the one at the "likely" line.
 
 Source: TeBlunthuis, Hill and Halfaker (2021), "Effects of Algorithmic Flagging on Fairness",
 [doi:10.1145/3449130](https://doi.org/10.1145/3449130), [arXiv:2006.03121](https://arxiv.org/abs/2006.03121) (read).

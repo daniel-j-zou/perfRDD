@@ -9,6 +9,35 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-16 - Wikipedia edit flags: small real effects, the published jumps do not hold, the estimator fails its test (Claude)
+
+Author: "wikipedia is in downloads". Follow-up to the entry below and to the third scan, which ranked this
+setting first on the published jumps. Built from the full file: `experiments/datasets/wiki_ores` (README has
+all tables), scripts `wiki_flag_lines`, `wiki_flag_pooled`, `wiki_flag_estimator`, `wiki_flag_published_check`.
+
+86.2 million edits, 24 editions, all scores from 0 to 1. Y = undone within 48 hours. No bootstrap.
+
+| line | jump, average over editions (SE), points | published |
+|---|---|---|
+| maybe | +0.10 (0.05) | 5.6 -> 17 percent |
+| likely | +1.39 (0.19) | 25 -> 47 |
+| very likely | +2.35 (0.63) | 73 -> 80 |
+
+- **Why the paper differs, "likely" line.** In its sample 5 percent of edits just below the line carry the
+  right line label and 100 percent just above, and its weights count edits at all scores. With its weights
+  the sample gives 15 -> 44 percent, with 1 / sampling rate 38 -> 40, and the authors' corrected sample
+  33 -> 33. The "maybe" jump was not reproduced, so its cause is open.
+- The file's 48-hour column also counts later reverts (30 percent of its yes values); rebuilt here.
+- The effect grows with the score (+0.35 points per 0.1, SE 0.17), the right shape for a best line inside
+  the range once a flag has a cost.
+- **Estimator.** At false lines, where the truth is zero, the logit estimator reports up to 2.8 points at
+  the line and 5 to 30 farther away, with a fit within about 1 point of the observed edits. The effect is
+  1 to 2 points. So no best line can be reported, and a good fit is no warning. False lines between the
+  real ones are a check worth using wherever a data set allows it.
+- Verdict: not an example for the estimator. No binary setting in hand has a dependable interior optimum.
+
+— Claude
+
 ## 2026-12-16 - Learning to defer: pilot prepared, nothing downloaded or run (Claude)
 
 Author: "I would like to test out the learning to defer setting. How expensive would that experiment

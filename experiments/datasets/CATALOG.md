@@ -70,7 +70,7 @@ In the table, "n" is the main sample size in the README (units are rows of `load
 | cejst_tracts | CEJST disadvantaged tracts | two scores, both-rule | none (placeholder) | 73,273 | yes | placeholder: no outcome, designation retired |
 | calenviroscreen | California SB 535 communities | composite score | none | about 8,000 | no | waiting for the author download |
 | us_tracts_qct | housing tax credit bonus at 25 percent poverty | single threshold (second score rebuilt, either-or) | binary (a project awarded in the tract) | 61,713 | yes | effect +4 points, no interior optimum (2026-12-16) |
-| wiki_ores | Wikipedia edits flagged as damaging | several thresholds on one score | binary (edit undone within 48 hours) | 1.4 GB sample | no | waiting for the author download; check script ready (2026-12-16) |
+| wiki_ores | Wikipedia edits flagged as damaging | several thresholds on one score | binary (edit undone within 48 hours) | 86.2 million edits, 24 editions | yes | real but small effect (+1.4, +2.4 points); published jumps not confirmed; estimator error larger than the effect (2026-12-16) |
 | fannie_mae | Fannie Mae loan performance | two scores, decision matrix | none yet | not stated | no | waiting for the author download |
 | yelp | Yelp half-star rounding | several thresholds on one score | none yet | about 150,000 | no | waiting for the author download |
 | kenya_tracking | Kenya school tracking (Duflo et al.) | group thresholds (school medians) | none yet | not stated | no | waiting for the author download |
@@ -355,7 +355,8 @@ Source note: `DOSE_SCHEDULE_DATASETS_20261028.md` (2026-10-28, with entries to 2
 - Data: Census 2000 tract tables and crosswalk (`download.py`), HUD projects from `us_tracts_lic`. Loaders: `load`, `load_placebo`. Notes (2026-12-16): jump +3.9 points (SE 1.6) on 22 percent within 10 points, placebo -0.8 (1.3); HUD's flag among projects jumps 47 points. Effect flat in poverty, so the best line is an end of the range at every project value (`experiments/scripts/qct_poverty_line.py`). An earlier check with 2011-2015 poverty is in `qct_poverty_line_check.py`.
 
 ### wiki_ores
-- Treatment: a colored flag on a Wikipedia edit whose model score for "damaging" is above a line (three lines per language edition). Y: edit undone within 48 hours. Data: doi:10.7910/DVN/E0RYJ4, CC0, browser download by the author. No data and no loader yet; `inspect_files.py` prints columns, score range and outcome when the files arrive.
+- Treatment: a colored flag on a Wikipedia edit whose model score for "damaging" is above a line (three lines per language edition, changed over time). Y: edit undone within 48 hours, rebuilt from time stamps because the file's own column is wrong. 86.2 million edits, all scores, 24 editions.
+- Data: doi:10.7910/DVN/E0RYJ4, CC0, browser download; `extract.py` streams it to parquet. Loaders: `build(wiki)`, `load(wiki, line)`. Notes (2026-12-16): jumps +0.1 (SE 0.05), +1.4 (0.2), +2.4 (0.6) points at the three lines, against 12, 22 and 7 in the paper. The estimator reports 2 to 3 points at false lines, so it cannot see the effect (`experiments/scripts/wiki_flag_*.py`).
 
 ### fannie_mae
 - Fannie Mae loan performance data, a decision matrix on credit score and LTV like `freddie_mac`. Requires a free account. No data and no adapter loader; README says waiting for the author. The multi-rule note (2026-10-27) groups it with freddie_mac.
