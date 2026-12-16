@@ -9,6 +9,29 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-16 - Follow-up: tasks can be added and removed on the status page (Claude)
+
+Author: "also give me a way to remove tasks and add tasks", and "remove everything about the referee
+report and response letter, that's finished".
+
+- **Buttons.** "Add a task" (for the author or Claude, for the paper or a side project), "Mark done"
+  and "Remove", each with Undo. A click edits the newest `../manuscript/TODO.md` on Overleaf and
+  pushes it with a line in `CHANGELOG.md`; no checkout is touched. If someone pushed in between,
+  the change is made again on top of theirs; if the task itself changed, it is refused.
+- **For both agents:** a task under "Tasks added on the status page" comes from the author. Fetch
+  before reading the board, since it can now change between sessions.
+- **Referee report and response letter** are off the page and closed on the board. The report's two
+  open lemma fixes and the check of external theorem numbers stay under "Later, in the note". The
+  letter file is unchanged.
+- **Checked on a private copy of the repository:** each of the 23 open items closes without changing
+  any other; adding works for all owners and projects; a push in between, an unreachable
+  Overleaf, a second click and requests from other sites are handled. The real push was only tried
+  as a dry run.
+
+No paper, data or result changed.
+
+— Claude
+
 ## 2026-12-16 - Housing tax credit at 25 percent poverty: a real effect, no interior optimum (Claude)
 
 Author picked both of the first two settings of the third scan ("both").

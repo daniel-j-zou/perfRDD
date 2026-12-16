@@ -14,8 +14,10 @@ script again. Standard library only.
 Page: http://127.0.0.1:8780/
 
 What it touches: it runs ``git fetch`` in ``manuscript/`` and ``code/``, and compiles a
-copy of the paper in ``_build/dashboard/tex``. It never changes a checkout, commits or
-pushes. Manuscript files are read from ``origin/master``, not from the files on disk.
+copy of the paper in ``_build/dashboard/tex``. It never changes a checkout. Manuscript files
+are read from ``origin/master``, not from the files on disk. It commits and pushes only when
+the author adds, finishes, removes or restores a task with the buttons on the page, and then
+only ``TODO.md`` and ``CHANGELOG.md`` of the manuscript repository.
 
 Every number is counted from a source file at build time. If a section the script looks
 for is missing, the page says so instead of showing zero.
@@ -32,11 +34,13 @@ import json
 import os
 import pathlib
 import re
+import secrets
 import shutil
 import signal
 import subprocess
 import sys
 import tarfile
+import textwrap
 import threading
 import time
 import urllib.error
@@ -57,19 +61,21 @@ VERSION = hashlib.sha1(SCRIPT.read_bytes()).hexdigest()[:12]
 
 PAPER = "differing_slopes.tex"
 SUPPLEMENT = "differing_slopes_supplement.tex"
-LETTER = "response_to_referee.tex"
-DOCUMENTS = [(PAPER, "Main paper"), (SUPPLEMENT, "Supplement"), (LETTER, "Response letter")]
-TEX_INPUTS = [PAPER, SUPPLEMENT, LETTER, "ds_preamble.tex", "ds_macros.tex",
+DOCUMENTS = [(PAPER, "Main paper"), (SUPPLEMENT, "Supplement")]
+TEX_INPUTS = [PAPER, SUPPLEMENT, "ds_preamble.tex", "ds_macros.tex",
               "references.bib", "figures", "prelim/biometrika.bst"]
 # The paper and the supplement read each other's .aux file. The repository's latexmkrc handles
 # that by having latexmk call itself; here -norc and a fixed order do, so it cannot loop.
-COMPILE_ORDER = [PAPER, SUPPLEMENT, PAPER, LETTER]
+COMPILE_ORDER = [PAPER, SUPPLEMENT, PAPER]
 PAGE_LIMIT = 30      # JRSS-B asks for under 30 pages (PROJECT_SCOPE.md, "Goal")
 REVIEW_DAYS = 7      # drift check: the scope review is stale after 7 days
 ACTIVITY_DAYS = 7
 HISTORY_DAYS = 60
+# Finished work left out of "Last 7 days": entries up to this date whose title matches.
+FINISHED = ("2026-12-16", r"referee|reviewer report|response letter")
 # Side projects: the name used in TODO.md, "Side projects: current status", and the words that
 # tie log entries and dataset tasks to the project.
+THIS_PAPER = "Main paper"
 PROJECTS = [
     ("Multiple scores", r"two-score|multi-?rule|threshold-rule|multiple scores|hmda|us_tracts|Arizona A-F|DEMRE 2024"),
     ("Binary Y", r"\bbinary\b|VLBW|birth.weight|GLM note|chile_cae|DEMRE files|oncotype"),
@@ -84,15 +90,16 @@ ENV = dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_SSH_COMMAND="ssh -o BatchMod
 
 # ---------------------------------------------------------------- sources
 
-def run(args, cwd=None, timeout=30, binary=False):
+def run(args, cwd=None, timeout=30, binary=False, data=None, env=None):
     """Return (ok, stdout). Never raises. On a timeout, stops the command and all it started."""
     try:
-        p = subprocess.Popen(args, cwd=cwd, env=ENV, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+        p = subprocess.Popen(args, cwd=cwd, env=dict(ENV, **(env or {})), stdout=subprocess.PIPE,
+                             stdin=subprocess.DEVNULL if data is None else subprocess.PIPE,
                              stderr=subprocess.DEVNULL, start_new_session=True)
     except OSError:
         return False, b"" if binary else ""
     try:
-        out, _ = p.communicate(timeout=timeout)
+        out, _ = p.communicate(data, timeout=timeout)
     except subprocess.TimeoutExpired:
         os.killpg(p.pid, signal.SIGKILL)  # p.pid is also its group: start_new_session
         p.communicate()
@@ -227,24 +234,10 @@ def bracket_notes(tex):
     return notes
 
 
-def letter_notes(tex):
-    """The \\authornote{...} remarks in the response letter, with the comment they sit under."""
-    text, notes = uncommented(tex), []
-    for m in re.finditer(r"(?<!newcommand\{)\\authornote\{", text):
-        depth, end = 1, m.end()
-        while end < len(text) and depth:
-            depth += {"{": 1, "}": -1}.get(text[end], 0)
-            end += 1
-        heads = re.findall(r"\\comment\{([^}]*)\}", text[:m.start()])
-        where = f"Comment {plain(heads[-1])}" if heads else "Response letter"
-        notes.append((where, plain(text[m.end():end - 1])))
-    return notes
-
-
 def parse_board(text):
     """Checkbox items of TODO.md as a flat list; each item knows its parent and children."""
     items, stack, section = [], [], ""
-    for line in text.splitlines():
+    for at, line in enumerate(text.split("\n")):
         if re.match(r"#{1,2} ", line):
             section, stack = line.lstrip("# ").strip(), []
             continue
@@ -253,7 +246,7 @@ def parse_board(text):
             indent = len(m[1])
             while stack and stack[-1]["indent"] >= indent:
                 stack.pop()
-            item = {"indent": indent, "done": m[2] != " ", "lines": [m[3]], "section": section,
+            item = {"indent": indent, "done": m[2] != " ", "lines": [m[3]], "section": section, "at": at,
                     "parent": stack[-1] if stack else None, "children": []}
             if stack:
                 stack[-1]["children"].append(item)
@@ -265,6 +258,7 @@ def parse_board(text):
             stack = []
     for item in items:
         body = " ".join(item["lines"]).strip()
+        item["key"] = hashlib.sha1(body.encode()).hexdigest()[:12]
         bold = re.match(r"\*\*(.+?)\*\*\s*", body)
         if bold:
             item["title"], item["text"] = bold[1].rstrip("."), body[bold.end():].lstrip("—- ")
@@ -273,12 +267,17 @@ def parse_board(text):
             clause = first.split(": ")[0]
             item["title"] = shorten(clause if len(clause) >= 30 else first)
             item["text"] = "" if plain(body).rstrip(".") == plain(item["title"]).rstrip(".") else body
+        tag = re.match(r"_\(owner: \w+ · for: ([^·)]+) · added [\d-]+\)_(?: — )?", item["text"])
+        item["project"] = tag[1] if tag else ""
+        item["text"] = item["text"][tag.end():] if tag else item["text"]
         owner = re.search(r"owner:\s*([^·,)\n]+)", body)
         item["owner"] = owner[1].strip() if owner else ""
         dates = re.findall(r"\b20\d\d-\d\d-\d\d\b", " ".join([item["section"], body]))
         item["date"] = max(dates) if dates else ""
         head = item["section"] + " " + item["title"] + " " + body[:200]
-        if re.search(r"prelim", item["section"] + item["title"], re.I) or "prelim/prelim.tex" in head:
+        if item["project"]:
+            item["group"] = "paper" if item["project"] == THIS_PAPER else "side"
+        elif re.search(r"prelim", item["section"] + item["title"], re.I) or "prelim/prelim.tex" in head:
             item["group"] = "old"
         elif re.match(r"(Dataset search|Standing items)", item["section"]):
             item["group"] = "side"
@@ -401,10 +400,17 @@ def item_html(item, show_children=True, skip=()):
         meta.append(f"{done} of {parts} parts done" if done < parts else "all parts done, could be closed")
     title = rich(item["title"]) + (f'<span class="meta">{esc(" · ".join(meta))}</span>' if meta else "")
     inner = f'<div class="detail">{rich(item["text"])}</div>' if item["text"] else ""
+    parts = len(open_parts(item))
+    also = f'<span class="meta">also closes its {plural(parts, "open part")}</span>' if parts else ""
+    inner += (f'<div class="acts" data-key="{item["key"]}"><button type="button" class="small" data-do="done">Mark done</button>'
+              f'<button type="button" class="small" data-do="remove">Remove</button>{also}</div>')
     if kids:
         inner += "<ul>" + "".join(item_html(c, skip=skip) for c in kids) + "</ul>"
-    return (f"<li><details><summary>{title}</summary>{inner}</details></li>" if inner else
-            f'<li class="flat">{title}</li>')
+    return f"<li><details><summary>{title}</summary>{inner}</details></li>"
+
+
+def open_parts(item):
+    return [x for c in item["children"] for x in ([] if c["done"] else [c]) + open_parts(c)]
 
 
 def line_chart(points):
@@ -490,7 +496,7 @@ def render(failed):
     tops = [i for i in open_items if i["parent"] is None or i["parent"]["done"]]
 
     # Remaining tasks for this paper: the week's priorities, the author's, then Claude's
-    paper_notes, notes = bracket_notes(paper), letter_notes(paper_file(LETTER))
+    paper_notes = bracket_notes(paper)
     mine = [i for i in open_items if i["for_author"] and i["group"] == "paper"]
     newest = dict(key=lambda i: i["date"], reverse=True)
     ours = sorted((i for i in tops if i["group"] == "paper" and i not in mine), **newest)
@@ -498,7 +504,6 @@ def render(failed):
     questions = scope["questions"]
     has_question = bool(questions) and not re.match(r"None\b", questions)
     yours = ([f"<li class='flat'><b>Scope question.</b> {rich(questions)}</li>"] if has_question else [])
-    yours += [f"<li class='flat'><b>Response letter, {esc(w[0].lower() + w[1:])}.</b> {esc(t)}</li>" for w, t in notes]
     yours += [item_html(i, show_children=False) for i in sorted(mine, **newest)]
     yours += [f"<li class='flat'><b>Your note in the paper.</b> {esc(re.sub(r'^Note: ', '', t))}</li>" for t in paper_notes]
     task_html = (f'<h3>This week <span class="meta">from the scope review of {nice_date(week_of)}</span></h3><ul>'
@@ -521,7 +526,8 @@ def render(failed):
     for name, words in PROJECTS:
         date, status = statuses.get(name, (None, None))
         latest = next((e for e in log if re.search(words, e["title"], re.I)), None)
-        theirs = [i for i in side if i not in listed and re.search(words, i["title"] + " " + i["text"], re.I)]
+        theirs = [i for i in side if i not in listed and (i["project"] == name if i["project"] else
+                                                          re.search(words, i["title"] + " " + i["text"], re.I))]
         listed += theirs
         project_html += f'<div class="project"><h3>{esc(name)}' + (
             f' <span class="meta">as of {nice_date(date)}</span></h3><p>{rich(status)}</p>' if status else
@@ -549,20 +555,10 @@ def render(failed):
     sections = sum(v for _, v in checks_by_section(paper)) if paper else 0
     mismatch = bool(paper) and not (left == sections == (history[-1][1] if history else 0))
 
-    # Referee report
-    report = next((i for i in board if i["title"].startswith("Reviewer report")), None)
-    if report and report["children"]:
-        done = sum(c["done"] for c in report["children"])
-        referee_html = (f'<p>{done} of {len(report["children"])} parts done.</p><ul class="steps">' + "".join(
-            f'<li class="{"done" if c["done"] else "open"}"><span class="mark">{"✓ done" if c["done"] else "open"}</span>'
-            f'<details><summary>{rich(c["title"])}</summary><div class="detail">{rich(c["text"])}</div></details></li>'
-            for c in sorted(report["children"], key=lambda c: c["done"])) + "</ul>")
-    else:
-        referee_html = missing("No “Reviewer report” item was found in TODO.md.")
-
     # Activity
     since = today - dt.timedelta(days=ACTIVITY_DAYS - 1)
-    recent = [e for e in changes + log if e["date"] >= since.isoformat()]
+    recent = [e for e in changes + log if e["date"] >= since.isoformat()
+              and not (e["date"] <= FINISHED[0] and re.search(FINISHED[1], e["title"], re.I))]
     ok, dates = git(MANUSCRIPT, "log", "origin/master", f"--since={since.isoformat()} 00:00:00",
                     "--format=%cd", "--date=format-local:%Y-%m-%d", "--grep=^Update on Overleaf")
     saves = dates.split() if ok else []
@@ -642,7 +638,8 @@ def render(failed):
         "STAMP": str(int(now.timestamp())), "URL": URL,
         "BUILT": f"{nice_date(today)}, {now.hour % 12 or 12}:{now:%M} {now:%p}",
         "COMMAND": esc(f"{sys.executable} {SCRIPT} start"), "OVERLEAF": overleaf, "ALERT": alert,
-        "HERO": hero_html, "REVIEW": review_html, "REFEREE": referee_html, "TASKS": task_html, "PROJECTS": project_html,
+        "HERO": hero_html, "REVIEW": review_html, "TASKS": task_html,
+        "CHOICES": "".join(f"<option>{esc(n)}</option>" for n in [THIS_PAPER] + [n for n, _ in PROJECTS]), "PROJECTS": project_html,
         "ACTIVITY": activity_html, "HEALTH": f'<table class="health">{"".join(sorted(health, key=lambda r: "icon warning" not in r))}</table>'}
     return re.sub(r"@@([A-Z]+)@@", lambda m: fill[m[1]], TEMPLATE)
 
@@ -669,7 +666,13 @@ button, .button { font:inherit; font-weight:600; padding:7px 16px; border-radius
   background:var(--ink); color:var(--surface); text-decoration:none; }
 button:disabled { opacity:.6; cursor:default; }
 :focus-visible { outline:2px solid var(--series); outline-offset:2px; }
-.columns { transition:opacity .15s; } .refreshing .columns { opacity:.5; }
+.columns, .lower { transition:opacity .15s; } .refreshing .columns, .refreshing .lower { opacity:.5; }
+.small { font-size:13px; font-weight:400; padding:3px 11px; background:transparent; color:var(--ink); border:1px solid var(--axis); }
+.acts { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:6px 0 10px 17px; } .alert .small { margin-left:12px; }
+.add { margin:0 0 4px; } .add > summary { font-weight:600; } .add form { display:grid; gap:10px; margin:8px 0 14px 17px; }
+.add label { display:grid; gap:3px; font-size:13px; color:var(--ink2); } .row { display:flex; flex-wrap:wrap; gap:10px; align-items:end; }
+input, select, textarea { font:inherit; color:var(--ink); background:var(--page); border:1px solid var(--axis); border-radius:6px; padding:6px 8px; width:100%; min-width:0; }
+.static .acts, .static .add, .static .hint { display:none; }
 .alert { background:var(--surface); border:1px solid var(--warn-bg); border-radius:8px; padding:10px 14px; margin:0 0 16px; overflow-wrap:anywhere; }
 section { background:var(--surface); border:1px solid var(--ring); border-radius:10px; padding:16px 18px; min-width:0; }
 .hero { margin:4px 0 8px; } .figure { font-size:44px; line-height:1.1; font-weight:600; margin-right:4px; }
@@ -683,13 +686,11 @@ h3 .meta { font-weight:400; }
 .columns > div { display:grid; gap:14px; min-width:0; }
 @media (max-width:860px) { .columns { grid-template-columns:minmax(0,1fr); } }
 ul { margin:4px 0; padding-left:18px; } li { margin:5px 0; overflow-wrap:anywhere; }
-ul.tasks, ul.steps, ul.activity { list-style:none; padding-left:0; } ul.tasks ul { list-style:none; padding-left:20px; }
+ul.tasks, ul.activity { list-style:none; padding-left:0; } ul.tasks ul { list-style:none; padding-left:20px; }
 summary { cursor:pointer; } .meta { padding-left:8px; } .flat { padding-left:17px; } .more > summary { font-weight:600; margin-top:12px; }
 .more > summary .meta { font-weight:400; }
 .detail { color:var(--ink2); font-size:14px; margin:4px 0 8px 17px; }
 code { font:12.5px ui-monospace,Menlo,monospace; }
-.steps li { display:grid; grid-template-columns:62px 1fr; } .mark { font-size:13px; font-weight:600; padding-top:1px; }
-.steps .done .mark { color:var(--good); } .steps .done summary { color:var(--ink2); }
 .activity li { display:grid; grid-template-columns:92px 1fr; } .kind { color:var(--ink2); font-size:13px; padding-top:1px; }
 table { border-collapse:collapse; width:100%; font-size:14px; } th { text-align:left; font-weight:400; }
 .bars { margin-top:12px; } .bars th { width:46%; padding:4px 10px 4px 0; } .bars td { padding:4px 0; }
@@ -714,42 +715,72 @@ table { border-collapse:collapse; width:100%; font-size:14px; } th { text-align:
 <p class="alert" id="message" role="status" hidden></p>@@ALERT@@
 <div class="columns"><div>
 <section><h2>Main paper</h2>@@HERO@@<h3>Left to check, by day and by section</h3><p class="sub">Paragraphs marked [Check]. New or rewritten paragraphs add marks.</p>@@REVIEW@@</section>
-<section><h2>Referee report of November 23</h2>@@REFEREE@@</section>
+<section><h2>Project health</h2>@@HEALTH@@</section>
 </div><div>
-<section><h2>Remaining tasks</h2>@@TASKS@@</section>
+<section><h2>Remaining tasks</h2>
+<p class="sub hint">Click a task for its details, to mark it done or to remove it.</p>
+<details class="add"><summary>Add a task</summary><form id="add">
+<label>Task <input name="title" required maxlength="200" autocomplete="off"></label>
+<label>Details (optional) <textarea name="details" rows="2" maxlength="2000"></textarea></label>
+<div class="row"><label>For <select name="owner"><option value="author">You</option><option>Claude</option></select></label>
+<label>Project <select name="project">@@CHOICES@@</select></label><button type="submit">Add</button></div></form></details>
+@@TASKS@@</section>
 <section><h2>Side projects</h2>@@PROJECTS@@</section>
 </div></div>
-<div class="columns lower"><div><section><h2>Project health</h2>@@HEALTH@@</section></div>
-<div><section><h2>Last 7 days</h2>@@ACTIVITY@@</section></div></div></main>
+<div class="lower"><section><h2>Last 7 days</h2>@@ACTIVITY@@</section></div></main>
 <script>
 (() => {
   const button = document.getElementById("refresh"), message = document.getElementById("message");
   const live = location.protocol.startsWith("http");
-  const say = text => { message.textContent = text; message.hidden = false; };
+  const say = (text, undo) => {
+    message.textContent = text; message.hidden = false;
+    if (!undo) return;
+    const back = document.createElement("button");
+    back.type = "button"; back.className = "small"; back.textContent = "Undo";
+    back.addEventListener("click", () => change({ action: "undo", id: undo }, back));
+    message.append(back);
+  };
+  const form = document.getElementById("add");
+  const typing = () => Boolean(form.elements.title.value.trim() || form.elements.details.value.trim());
+  // Ask the server to do something, then load the page it rebuilt. On failure, keep what is on screen.
+  const call = async (name, body, pressed, busy, failed) => {
+    const label = pressed.textContent, buttons = [...document.querySelectorAll("button")];
+    buttons.forEach(b => { b.disabled = true; }); pressed.textContent = busy; document.body.classList.add("refreshing");
+    try {
+      const reply = await fetch("/" + name, { method: "POST", body, headers: { "X-Dashboard": name } });
+      const result = await reply.json();
+      if (!result.ok) throw new Error(result.error);
+      if (result.message) sessionStorage.setItem("notice", JSON.stringify([result.message, result.undo]));
+      if (name === "task") form.reset();
+      location.reload();
+    } catch (error) {
+      say(error instanceof TypeError
+        ? "The dashboard server isn’t running. Start a Claude session in PerfRDD, or run: @@COMMAND@@"
+        : failed + error.message);
+      message.scrollIntoView({ block: "nearest" });
+      buttons.forEach(b => { b.disabled = false; }); pressed.textContent = label; document.body.classList.remove("refreshing");
+    }
+  };
+  const change = (body, pressed) => call("task", JSON.stringify(body), pressed, "Saving…", "");
   const hours = (Date.now() / 1000 - Number(document.body.dataset.stamp)) / 3600;
   if (hours >= 24) say(`This page is ${Math.floor(hours / 24)} day${hours >= 48 ? "s" : ""} old. Refresh to update it.`);
+  const notice = sessionStorage.getItem("notice");
+  if (notice) { sessionStorage.removeItem("notice"); say(...JSON.parse(notice)); }
   if (!live) {  // opened as a plain file: a file cannot run the script, the server can
     const link = document.createElement("a");
     link.className = "button"; link.href = "@@URL@@"; link.textContent = "Open the live page";
-    button.replaceWith(link);
+    button.replaceWith(link); document.body.classList.add("static");
   } else {
-    button.addEventListener("click", async () => {
-      button.disabled = true; button.textContent = "Refreshing…"; document.body.classList.add("refreshing");
-      try {
-        const reply = await fetch("/refresh", { method: "POST", headers: { "X-Dashboard": "refresh" } });
-        const result = await reply.json();
-        if (!result.ok) throw new Error(result.error);
-        location.reload();
-      } catch (error) {
-        say(error instanceof TypeError
-          ? "The dashboard server isn’t running. Start a Claude session in PerfRDD, or run: @@COMMAND@@"
-          : "The refresh failed: " + error.message);
-        button.disabled = false; button.textContent = "Refresh"; document.body.classList.remove("refreshing");
-      }
+    button.addEventListener("click", () => call("refresh", null, button, "Refreshing…", "The refresh failed: "));
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      change({ action: "add", ...Object.fromEntries(new FormData(form)) }, form.querySelector("button"));
     });
+    document.querySelectorAll(".acts button").forEach(b => b.addEventListener("click", () =>
+      change({ action: b.dataset.do, key: b.parentElement.dataset.key }, b)));
     // A Claude session may have rebuilt the page while this tab was in the background.
     document.addEventListener("visibilitychange", async () => {
-      if (document.hidden || button.disabled) return;
+      if (document.hidden || button.disabled || typing()) return;
       try {
         const now = await (await fetch("/stamp")).json();
         if (now.stamp && now.stamp !== document.body.dataset.stamp) location.reload();
@@ -779,6 +810,136 @@ table { border-collapse:collapse; width:100%; font-size:14px; } th { text-align:
 })();
 </script></body></html>
 """
+
+
+# ---------------------------------------------------------------- task edits from the page
+
+BOARD, CHANGELOG = "TODO.md", "CHANGELOG.md"
+ADDED = "## Tasks added on the status page"
+CHANGES = "Task board: the author's changes on the status page"
+STALE = "That task has changed on the board since this page was built. Refresh, then try again."
+EDITING = threading.Lock()
+LAST = {}  # the newest change made here, for Undo: id, what, before, after
+
+
+class Refused(Exception):
+    """Nothing was changed; the text says why and is shown on the page."""
+
+
+def one_line(value, limit):
+    text = re.sub(r"\s+", " ", str(value or "")).strip()
+    if len(text) > limit:
+        raise Refused(f"That is too long: {len(text)} characters, and the limit is {limit}.")
+    return text.replace("**", "").replace("- [", "-[")  # no stray bold or checkbox in the Markdown
+
+
+def add_task(todo, data, today):
+    title, details = one_line(data.get("title"), 200), one_line(data.get("details"), 2000)
+    owner, project = data.get("owner"), data.get("project")
+    if not title:
+        raise Refused("Write the task first.")
+    if owner not in ("author", "Claude") or project not in [THIS_PAPER] + [n for n, _ in PROJECTS]:
+        raise Refused("Choose who the task is for and which project it belongs to.")
+    lines = todo.split("\n")
+    if ADDED not in lines:
+        first = next((i for i, l in enumerate(lines) if l.startswith("## ")), len(lines))
+        lines[first:first] = [ADDED, "", "Added by the author on the status page (`../code/tools/dashboard.py`), newest first. The",
+                              "same rules apply as for every other item here.", "", ""]
+    start = lines.index(ADDED) + 1
+    end = next((i for i in range(start, len(lines)) if lines[i].startswith("## ")), len(lines))
+    at = next((i for i in range(start, end) if lines[i].startswith("- [")), None)
+    block = textwrap.wrap(f"- [ ] **{title}** _(owner: {owner} · for: {project} · added {today})_"
+                          + (f" — {details}" if details else ""), 90, subsequent_indent=" " * 6,
+                          break_long_words=False, break_on_hyphens=False)
+    if at is None:  # an empty section: after its introduction, before the blank line that ends it
+        at = end - 1
+    lines[at:at] = block
+    return "\n".join(lines), f"Added for {'the author' if owner == 'author' else owner} ({project}): {title}"
+
+
+def close_task(todo, action, key, today):
+    hits = [i for i in parse_board(todo) if not i["done"] and i["key"] == key]
+    if len(hits) != 1:
+        raise Refused(STALE)
+    item, lines = hits[0], todo.split("\n")
+    parts = open_parts(item)
+    for x in [item] + parts:
+        lines[x["at"]] = lines[x["at"]].replace("- [ ]", "- [x]", 1)
+    at = item["at"] + 1
+    while at < len(lines) and lines[at].strip() and not re.match(r"\s*- |#", lines[at]):
+        at += 1
+    word = "Done" if action == "done" else "Removed"
+    also = f", with its {plural(len(parts), 'open part')}" if parts else ""
+    lines[at:at] = [" " * (item["indent"] + 6) + f"_{word} {today} (author, on the status page){also}._"]
+    return "\n".join(lines), f"{word}{also}: {item['title']}"
+
+
+def log_change(text, what, today):
+    head, line = f"## {today} — {CHANGES}", textwrap.fill(
+        f"- {what.rstrip('.')}.", 95, subsequent_indent="  ", break_long_words=False, break_on_hyphens=False)
+    if head in text:
+        start = text.index(head)
+        end = text.find("\n## ", start)
+        end = len(text) if end < 0 else end
+        return text[:start] + text[start:end].rstrip("\n") + f"\n{line}\n" + text[end:]
+    mark = "\n---\n\n"
+    if mark not in text:
+        raise Refused("CHANGELOG.md has an unexpected format, so nothing was changed.")
+    at = text.index(mark) + len(mark)
+    return text[:at] + f"{head}\n\nNo change to the paper.\n\n{line}\n\n" + text[at:]
+
+
+def push_files(base, files, message):
+    """Commit `files` on top of `base` and push, without touching any checkout."""
+    index = {"GIT_INDEX_FILE": str(BUILD / "board.index")}
+
+    def need(*args, **kw):
+        ok, out = git(MANUSCRIPT, *args, **kw)
+        if not ok:
+            raise Refused(f"Git could not prepare the change (git {args[0]}), so nothing was changed.")
+        return out
+    need("read-tree", base, env=index)
+    for name, text in files.items():
+        blob = need("hash-object", "-w", "--stdin", data=text.encode())
+        need("update-index", "--add", "--cacheinfo", f"100644,{blob},{name}", env=index)
+    commit = need("commit-tree", need("write-tree", env=index), "-p", base, "-m", message)
+    if git(MANUSCRIPT, "push", "--quiet", "origin", f"{commit}:refs/heads/master", timeout=60)[0]:
+        return True
+    # A push can arrive even when its answer is lost. Check before trying again.
+    git(MANUSCRIPT, "fetch", "--quiet", "origin", timeout=45)
+    return git(MANUSCRIPT, "merge-base", "--is-ancestor", commit, "origin/master")[0]
+
+
+def change_board(data):
+    """Make one change to the newest TODO.md on Overleaf. Returns what was done."""
+    action, today = data.get("action"), dt.date.today().isoformat()
+    BUILD.mkdir(parents=True, exist_ok=True)
+    with EDITING:
+        for _ in range(3):  # again if someone else pushed in between
+            if not git(MANUSCRIPT, "fetch", "--quiet", "origin", timeout=45)[0]:
+                raise Refused("Overleaf can’t be reached, so nothing was changed. Try again when you are online.")
+            base, before = git(MANUSCRIPT, "rev-parse", "origin/master")[1], {}
+            for name in (BOARD, CHANGELOG):
+                ok, raw = git(MANUSCRIPT, "show", f"{base}:{name}", binary=True)
+                if not ok:
+                    raise Refused(f"{name} could not be read, so nothing was changed.")
+                before[name] = raw.decode("utf-8")
+            if action == "undo":
+                if not LAST or data.get("id") != LAST["id"] or before != LAST["after"]:
+                    raise Refused("The board has changed since then, so this can’t be undone from here. Ask Claude to restore it.")
+                after, what = LAST["before"], f"Undid “{LAST['what']}”"
+            else:
+                todo, what = (add_task(before[BOARD], data, today) if action == "add" else
+                              close_task(before[BOARD], action, data.get("key"), today))
+                after = {BOARD: todo, CHANGELOG: log_change(before[CHANGELOG], what, today)}
+            if push_files(base, after, shorten(f"Task board, status page: {what}", 100)):
+                break
+        else:
+            raise Refused("Overleaf did not accept the change, so nothing was changed. Try again in a minute.")
+        LAST.clear()
+        if action != "undo":
+            LAST.update(id=secrets.token_hex(8), what=what, before=before, after=after)
+        return what
 
 
 # ---------------------------------------------------------------- server
@@ -828,10 +989,20 @@ class Handler(BaseHTTPRequestHandler):
         if not self.allowed():
             return
         # The custom header makes a browser block this request from any other site.
-        if self.path != "/refresh" or self.headers.get("X-Dashboard") != "refresh":
+        if self.path not in ("/refresh", "/task") or self.headers.get("X-Dashboard") != self.path[1:]:
             return self.reply(403, {"ok": False, "error": "not allowed"})
         try:
-            self.reply(200, {"ok": True, "unreachable": build(fetch=True)})
+            if self.path == "/refresh":
+                return self.reply(200, {"ok": True, "unreachable": build(fetch=True)})
+            size = int(self.headers.get("Content-Length") or 0)
+            data = json.loads(self.rfile.read(size)) if 0 < size <= 20000 else None
+            if not isinstance(data, dict) or data.get("action") not in ("add", "done", "remove", "undo"):
+                return self.reply(400, {"ok": False, "error": "The page sent something this server does not understand."})
+            what, undo = change_board(data), LAST.get("id")
+            build(fetch=False)
+            self.reply(200, {"ok": True, "message": what, "undo": undo})
+        except Refused as exc:
+            self.reply(409, {"ok": False, "error": str(exc)})
         except Exception as exc:  # show the reason on the page
             self.reply(500, {"ok": False, "error": f"{type(exc).__name__}: {exc}"})
 
