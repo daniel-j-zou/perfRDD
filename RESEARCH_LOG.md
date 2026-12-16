@@ -9,6 +9,31 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-16 - Third scan for data sets with a binary outcome (Claude)
+
+Author: "find more datasets with binary Y". List, reasons and first checks:
+`experiments/datasets/BINARY_OUTCOME_DATASETS_20261216.md`. Nothing new downloaded or built; the
+author picks.
+
+- **First choice: Wikipedia edits flagged as damaging.** Score 0-1 from a model; a colored flag goes
+  on exactly above a line (three lines, 23 language editions); outcome: edit undone within 48 hours.
+  Published jumps 5.6 -> 17, 25 -> 47 and 73 -> 80 percent, so the gain is small at both ends and
+  large in the middle, the pattern an interior optimum needs. 16.9 million edits near the lines,
+  public, no login. Open question: whether the file holds edits far from the lines.
+- **Second choice: the larger housing tax credit for poor census tracts.** Line at 50 percent of
+  households under 60 percent of area income, since about 2002 also a poverty rate of 25 percent
+  ("either one", two scores). Outcome: a subsidized project opens in the tract. Published jump 0.06
+  projects per tract (SE 0.03). The cost follows from the rule (the bonus is 30 percent of the
+  credit). Risks: few projects, and projects may only move between tracts.
+- **Reserve:** Pentagon contracts above $25,000 that must be advertised (fuzzy, 30 -> 50 percent).
+- **Rejected on data already here.** Bank lending credit at 80 percent of area income: first-lien
+  purchase loans per 100 owner-occupied homes do not jump (-0.07, SE 0.11, base 4.0; 2024 HMDA, 13,288
+  tracts). Chile's 45-pupil class limit: the second class comes in gradually between 40 and 52 pupils,
+  and voucher schools pile up at 45.
+- **Rejected on reading:** 15 others, with reasons in the list.
+
+— Claude
+
 ## 2026-12-16 - Follow-up: status page rearranged, with a panel for the side projects (Claude)
 
 Author: "I want the left side of the dashboard to be about the main paper - how many checks are
