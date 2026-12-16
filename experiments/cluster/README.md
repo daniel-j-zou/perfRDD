@@ -117,6 +117,35 @@ September runs (Codex) used the older scripts in this folder; their results are 
 `ds_section5_coverage_array.sbatch` and `ds_section5_coverage_merge.sbatch`; see the header of
 the array script for the submit commands and the run log below for what was submitted.
 
+## Model cascade, learning to defer (pilot prepared 2026-12-16, not run)
+
+`online_settings.tex` §4.2: a small model answers, or the query goes to a large model. Scripts
+`experiments/scripts/cascade_{units,generate,grade,screen}.py`, tests
+`experiments/tests/test_cascade.py`. The design is in the header of `cascade_units.py`.
+
+Downloads, each needing the author's yes first (sizes and revisions read from Hugging Face on
+2026-12-16; none is gated):
+
+| What | Revision | Size | Licence | Where |
+|---|---|---|---|---|
+| `Qwen/Qwen3-32B-AWQ` (Qwen's own 4-bit version) | 0499c3a | 19.3 GB | Apache 2.0 | scratch |
+| `Qwen/Qwen3-4B` | 1cfa9a7 | 8.1 GB | Apache 2.0 | scratch |
+| `Qwen/Qwen3-1.7B` | 70d244c | 4.1 GB | Apache 2.0 | scratch |
+| `openai/gsm8k`, `main` train and test | 740312a | 2.7 MB | MIT | Mac |
+| `TIGER-Lab/MMLU-Pro` test and validation | b189ec7 | 4.2 MB | MIT | Mac |
+
+Steps:
+
+1. Mac: `bash experiments/scripts/cascade_data.sh`, then `cascade_units.py` (usage in its header).
+   Send `units_pilot.jsonl` and `inputs_pilot.json` up through the tab to
+   `~/src/perfRDD/experiments/runs/cascade_pilot/`.
+2. Cluster: `cascade_setup.sbatch`, then the 64-unit test, then one job per model
+   (`cascade_generate.sbatch`; the submit lines are in its header).
+3. Mac: copy `answers_*` and `provenance_*` back, then `cascade_grade.py` and `cascade_screen.py`
+   for each small model against the same large-model answers.
+
+Cost, estimated and not measured: 2 to 3.5 GPU-hours for 4,000 units, about $0.25 to $0.45.
+
 ## Spending
 
 Author, 2026-11-19: "I dont want to stand out", "lets be a bit more careful". Before a run

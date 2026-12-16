@@ -9,6 +9,35 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-16 - Learning to defer: pilot prepared, nothing downloaded or run (Claude)
+
+Author: "I would like to test out the learning to defer setting. How expensive would that experiment
+cost?", then "Set up the pilot". Setting: the model cascade of `../manuscript/online_settings.tex`
+§4.2. Files and steps: `experiments/cluster/README.md`, "Model cascade".
+
+- **Design.** 500 problems x 8 draws of the settings = 4,000 units, half GSM8K and half MMLU-Pro.
+  Settings: temperature on [0, 1], 0 to 1,500 words of unrelated Wikipedia text, 0 to 4 worked
+  examples, four system prompts. Q = the small model's average surprisal; Y = final answer correct;
+  c = 0.05; thinking off; 1,024-token limit.
+- **MATH is replaced by MMLU-Pro.** The note names MATH as the harder set. Hugging Face has disabled
+  its repository (`hendrycks/competition_math`) after a DMCA takedown notice (checked today); copies
+  by others are still up. MMLU-Pro is MIT licensed, harder than GSM8K and graded by a letter. The
+  note still says MATH.
+- **Two small models, one large one.** Qwen3-1.7B and Qwen3-4B are both compared with the same
+  Qwen3-32B answers, so the second small model adds only minutes. The large model is Qwen's own
+  4-bit version (AWQ), which fits on one A40; the 16-bit one needs two A40s and 65.5 GB.
+- **What the pilot decides.** (ii) Do the settings move the score enough? They failed in the
+  retrieval pilot (R^2 0.047). (iii) Does the net effect rise through zero? And the note's main risk:
+  does treating only a middle band of scores beat the best threshold on held-out problems?
+- **Checked so far** on made-up problems and a stand-in for vLLM: prompts, grading, resuming a
+  stopped job, and the band check, which separates a rising effect from one that falls again at the
+  top. The real models, the real problem files and the cluster jobs are untested.
+
+Cost estimate, not measured: $0.25 to $0.45 for the pilot, about $2 for a 20,000-unit pool. The
+author approves the downloads before anything starts.
+
+— Claude
+
 ## 2026-12-16 - Online regret note: second independent review (Claude)
 
 Author: "Check this proof first. Make sure its solid" (the online regret note), then "Yes, apply all".
