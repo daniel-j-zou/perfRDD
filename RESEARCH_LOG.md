@@ -39,7 +39,8 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
   values.
 - **Tests:** 123 of 124 pass. `test_ds_identification.test_displayed_design_target` fails on
   origin/main as well: it expects the old displayed design's target, 0.5451028, where the
-  design has been `paper_nonlinear`, 0.468829, since 2026-11-12. Left for the author's word.
+  design has been `paper_nonlinear`, 0.468829, since 2026-11-12. Fixed the same day on the
+  author's word: the test now checks both designs by name, and passes.
 - Details: `experiments/datasets/simulations/TWO_SCORE_ESTIMATOR_20261027.md`, "Binary outcomes".
 
 — Claude

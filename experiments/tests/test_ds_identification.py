@@ -33,11 +33,14 @@ class TestTargets(unittest.TestCase):
         star = optimize.brentq(lambda y: m.tau(d, y), -1, 1, xtol=1e-12)
         self.assertAlmostEqual(star, -0.1197699, places=6)
 
-    def test_displayed_design_target(self):
+    def test_displayed_design_targets(self):
+        # Section 5 uses the nonlinear design since 2026-11-12; the linear one is kept
         from scipy import optimize
-        d = m.designs()[1]
-        star = optimize.brentq(lambda y: m.tau(d, y), -1, 2, xtol=1e-12)
-        self.assertAlmostEqual(star, 0.5451028, places=6)
+        for name, target in (("displayed_section5", 0.4688292),
+                             ("displayed_section5_linear", 0.5451028)):
+            d = next(d for d in m.designs() if d.name == name)
+            star = optimize.brentq(lambda y: m.tau(d, y), -1, 2, xtol=1e-12)
+            self.assertAlmostEqual(star, target, places=6)
 
     def test_bimodal_counterexample_is_not_monotone(self):
         out = m.bimodal_counterexample()
