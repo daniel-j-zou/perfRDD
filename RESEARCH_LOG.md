@@ -9,6 +9,34 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-16 - Online regret note: second independent review (Claude)
+
+Author: "Check this proof first. Make sure its solid" (the online regret note), then "Yes, apply all".
+Four reviewers who did not write the proof read `../manuscript/online_regret.tex` at 1b7c383.
+
+- **Verdict.** No mathematical error in Theorem 1 (regret from an estimation rate), Theorem 2 (rate
+  1/m for the finite-basis estimator) or Lemmas 1 to 4. Statements and rates are unchanged.
+- **The one fix that mattered.** The note credited the paper with identifying the untrimmed utility
+  from data at one threshold. The paper identifies only the trimmed utility, on a window set by that
+  threshold. One threshold is enough in the note because the finite basis extrapolates ((F1), (F3)).
+  So "no exploration is needed" holds for the finite-basis model. In the paper's model it fails in
+  general, unless both outcomes occur often enough at every latent ability.
+- **Other fixes.** The estimator is a fixed measurable function of the sample; a grid search with
+  spacing at most |Phi|/m keeps the rate; symbols follow the paper (R_W, R_Y, phi_L, phi_U), also in
+  the three addenda. A fifth reviewer checked the edited steps in two rounds; its findings are fixed.
+- **Numerical checks.** Theorem 1: exact sums never exceeded the closed-form bounds (largest ratio
+  just under 1). Theorem 2, one design, m = 500 to 32,000, 240 to 600 replications. With noise sd 0.1,
+  m times the mean squared error is flat with data collected at the optimum (about 1.0) and at the
+  lower end of Phi (12 to 13), and is 52 and still falling at the upper end. With noise sd 0.5 it falls
+  from 70 to 19 at the optimum but is still rising at the two ends of Phi (380 and 3,084). The constant
+  depends on lambda_0, the smallest eigenvalue of the outcome design, and can be very large at a
+  threshold that treats almost everyone or almost no one. The simulation scripts were not kept.
+- **Not checked.** Works cited only in remarks (Kim and Pollard 1990, Nolan and Pollard 1987,
+  Shamir 2013; no local copies) and the proofs in the three addenda, where only symbols, the choice
+  among several least-squares solutions, and references to the note's conditions changed.
+
+— Claude
+
 ## 2026-12-16 - Follow-up: tasks can be added and removed on the status page (Claude)
 
 Author: "also give me a way to remove tasks and add tasks", and "remove everything about the referee
