@@ -29,6 +29,9 @@ content by these formats, so keep them when editing the files:
 - `[Check]` at the start of a paragraph of the paper that the author has not cleared;
 - `- [ ]` items in `../manuscript/TODO.md`, with `_(owner: author)_` or a title starting
   with "Author" for the author's own tasks, and the item titled "Reviewer report ...";
+- `- **Name** _(status YYYY-MM-DD)_ — text` lines under "Side projects: current status" in
+  `TODO.md`, one for each project in the script's `PROJECTS` list; update the line and its
+  date when you finish work on a side project (the page warns when the log is newer);
 - `\authornote{...}` in `../manuscript/response_to_referee.tex`;
 - `## YYYY-MM-DD - title (Claude)` headings in `RESEARCH_LOG.md` and the changelog, and in
   the "Weekly scope review" entry the line `**Priorities for the week** ...: a; b; c.`;

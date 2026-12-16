@@ -68,6 +68,14 @@ PAGE_LIMIT = 30      # JRSS-B asks for under 30 pages (PROJECT_SCOPE.md, "Goal")
 REVIEW_DAYS = 7      # drift check: the scope review is stale after 7 days
 ACTIVITY_DAYS = 7
 HISTORY_DAYS = 60
+# Side projects: the name used in TODO.md, "Side projects: current status", and the words that
+# tie log entries and dataset tasks to the project.
+PROJECTS = [
+    ("Multiple scores", r"two-score|multi-?rule|threshold-rule|multiple scores|hmda|us_tracts|Arizona A-F|DEMRE 2024"),
+    ("Binary Y", r"\bbinary\b|VLBW|birth.weight|GLM note|chile_cae|DEMRE files|oncotype"),
+    ("Treatment intensities", r"\bdose|treatment intensit|\bUI\b|unemployment|placebo tests|SNF VBP"),
+    ("Online", r"\bonline (student|threshold|regret)|adaptive.retrieval"),
+]
 
 ENV = dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_SSH_COMMAND="ssh -o BatchMode=yes",
            PATH=os.pathsep.join([os.environ.get("PATH", ""), "/usr/local/bin",
@@ -278,8 +286,16 @@ def parse_board(text):
             item["group"] = "paper"
         item["for_author"] = bool(re.match(r"Author\b", item["title"])
                                   or "author" in item["owner"].lower()
-                                  or re.search(r"await(s|ing) the author", body))
+                                  or re.search(r"await(s|ing) the author|for the authors to", body))
     return items
+
+
+def parse_projects(text):
+    """{name: (date, status)} from `- **Name** _(status YYYY-MM-DD)_ — text` lines of TODO.md."""
+    part = re.search(r"^## Side projects: current status\s*\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+    return {m[1]: (m[2], re.sub(r"\s+", " ", m[3]).strip()) for m in re.finditer(
+        r"^- \*\*(.+?)\*\* _\(status (20\d\d-\d\d-\d\d)\)_ [-–—]+ (.+?)(?=^- |^\s*$|\Z)",
+        part[1] if part else "", re.M | re.S)}
 
 
 def parse_entries(text, kind):
@@ -376,19 +392,19 @@ def missing(what):
     return f'<p class="missing">{esc(what)} The file’s format may have changed.</p>'
 
 
-def item_html(item, show_children=True):
-    meta = [m for m in (item["owner"] and f"owner: {item['owner']}",
-                        item["date"] and f"last dated {nice_date(item['date'])}") if m]
-    kids = [c for c in item["children"] if not c["done"]] if show_children else []
-    done = sum(c["done"] for c in item["children"])
-    if show_children and item["children"]:
-        meta.append(f"{done} of {len(item['children'])} parts done" if kids else
-                    "all parts done, could be closed")
-    inner = "".join(item_html(c) for c in kids)
-    text = f'<div class="detail">{rich(item["text"])}</div>' if item["text"] else ""
-    return (f'<li><details><summary>{rich(item["title"])}'
-            f'<span class="meta">{esc(" · ".join(meta))}</span></summary>{text}</details>'
-            + (f"<ul>{inner}</ul>" if inner else "") + "</li>")
+def item_html(item, show_children=True, skip=()):
+    """One line for a task; its text and its open parts are inside the click-to-open details."""
+    meta = [nice_date(item["date"])] if item["date"] else []
+    kids = [c for c in item["children"] if not c["done"] and c not in skip] if show_children else []
+    done, parts = sum(c["done"] for c in item["children"]), len(item["children"])
+    if show_children and parts:
+        meta.append(f"{done} of {parts} parts done" if done < parts else "all parts done, could be closed")
+    title = rich(item["title"]) + (f'<span class="meta">{esc(" · ".join(meta))}</span>' if meta else "")
+    inner = f'<div class="detail">{rich(item["text"])}</div>' if item["text"] else ""
+    if kids:
+        inner += "<ul>" + "".join(item_html(c, skip=skip) for c in kids) + "</ul>"
+    return (f"<li><details><summary>{title}</summary>{inner}</details></li>" if inner else
+            f'<li class="flat">{title}</li>')
 
 
 def line_chart(points):
@@ -435,7 +451,7 @@ def bars(rows):
 
 
 def status_row(state, label, text):
-    icon = {"good": "✓", "warning": "!", "unknown": "?"}[state]
+    icon = {"good": "✓", "warning": "!", "unknown": "?", "note": "–"}[state]
     return (f'<tr><td><span class="icon {state}" aria-hidden="true">{icon}</span></td>'
             f'<th scope="row">{esc(label)}</th><td>{text}</td></tr>')
 
@@ -459,7 +475,8 @@ def render(failed):
     docs = compile_paper(cache)
     read_labels()
     paper, supplement = paper_file(PAPER), paper_file(SUPPLEMENT)
-    board = parse_board(paper_file("TODO.md"))
+    todo = paper_file("TODO.md")
+    board = parse_board(todo)
     log_text = code_file("RESEARCH_LOG.md")
     log, (week_of, priorities) = parse_entries(log_text, "Research log"), parse_priorities(log_text)
     changes = parse_entries(paper_file("CHANGELOG.md"), "Paper")
@@ -472,35 +489,56 @@ def render(failed):
     # An open part of a finished item still has to be listed.
     tops = [i for i in open_items if i["parent"] is None or i["parent"]["done"]]
 
-    # Waiting on you
+    # Remaining tasks for this paper: the week's priorities, the author's, then Claude's
     paper_notes, notes = bracket_notes(paper), letter_notes(paper_file(LETTER))
     mine = [i for i in open_items if i["for_author"] and i["group"] == "paper"]
-    mine_side = [i for i in open_items if i["for_author"] and i["group"] == "side"]
+    newest = dict(key=lambda i: i["date"], reverse=True)
+    ours = sorted((i for i in tops if i["group"] == "paper" and i not in mine), **newest)
+    old = sorted((i for i in tops if i["group"] == "old"), **newest)
     questions = scope["questions"]
     has_question = bool(questions) and not re.match(r"None\b", questions)
-    waiting = len(notes) + len(paper_notes) + len(mine) + has_question
-    focus_html = (f'<p class="sub">From the scope review of {nice_date(week_of)}.</p><ul>' + "".join(
-        f"<li>{rich(t[:1].upper() + t[1:])}</li>" for t in priorities) + "</ul>" if priorities else
-        missing("The newest weekly scope review in RESEARCH_LOG.md lists no priorities."))
-    blocks = []
-    if has_question:
-        blocks.append(f"<h3>Open scope questions</h3><p>{rich(questions)}</p>")
-    if notes:
-        blocks.append("<h3>To settle before the response letter goes out</h3><ul>" + "".join(
-            f"<li><b>{esc(w)}.</b> {esc(t)}</li>" for w, t in notes) + "</ul>")
-    if mine:
-        blocks.append('<h3>Tasks for you</h3><ul class="tasks">' + "".join(
-            item_html(i, show_children=False) for i in mine) + "</ul>")
-    if paper_notes:
-        blocks.append("<h3>Your own notes still in the paper</h3><ul>" + "".join(
-            f"<li>{esc(t)}</li>" for t in paper_notes) + "</ul>")
-    if mine_side:
-        blocks.append(f'<details class="more"><summary>{plural(len(mine_side), "side-track item")} '
-                      'waiting on you (datasets, optional)</summary><ul class="tasks">'
-                      + "".join(item_html(i, show_children=False) for i in mine_side) + "</ul></details>")
-    waiting_html = "".join(blocks) or "<p>Nothing is waiting on you.</p>"
-    if not board:
-        waiting_html = missing("No tasks could be read from TODO.md.") + waiting_html
+    yours = ([f"<li class='flat'><b>Scope question.</b> {rich(questions)}</li>"] if has_question else [])
+    yours += [f"<li class='flat'><b>Response letter, {esc(w[0].lower() + w[1:])}.</b> {esc(t)}</li>" for w, t in notes]
+    yours += [item_html(i, show_children=False) for i in sorted(mine, **newest)]
+    yours += [f"<li class='flat'><b>Your note in the paper.</b> {esc(re.sub(r'^Note: ', '', t))}</li>" for t in paper_notes]
+    task_html = (f'<h3>This week <span class="meta">from the scope review of {nice_date(week_of)}</span></h3><ul>'
+                 + "".join(f"<li>{rich(t[:1].upper() + t[1:])}</li>" for t in priorities) + "</ul>" if priorities else
+                 missing("The newest weekly scope review in RESEARCH_LOG.md lists no priorities."))
+    if board:
+        task_html += (f'<h3>For you <span class="meta">{len(yours)}</span></h3><ul class="tasks">'
+                      + ("".join(yours) or "<li>Nothing is waiting on you.</li>") + "</ul>"
+                      f'<h3>For Claude <span class="meta">{len(ours)}</span></h3><ul class="tasks">'
+                      + ("".join(item_html(i, skip=mine) for i in ours) or "<li>No open tasks.</li>") + "</ul>")
+    else:
+        task_html += missing("No tasks could be read from TODO.md.")
+    if old:
+        task_html += (f'<details class="more"><summary>From the prelim, may be out of date <span class="meta">{len(old)}</span>'
+                      '</summary><ul class="tasks">' + "".join(item_html(i) for i in old) + "</ul></details>")
+
+    # Side projects
+    statuses, side = parse_projects(todo), [i for i in tops if i["group"] == "side"]
+    project_html, listed = "", []
+    for name, words in PROJECTS:
+        date, status = statuses.get(name, (None, None))
+        latest = next((e for e in log if re.search(words, e["title"], re.I)), None)
+        theirs = [i for i in side if i not in listed and re.search(words, i["title"] + " " + i["text"], re.I)]
+        listed += theirs
+        project_html += f'<div class="project"><h3>{esc(name)}' + (
+            f' <span class="meta">as of {nice_date(date)}</span></h3><p>{rich(status)}</p>' if status else
+            "</h3>" + missing(f"No status line for “{name}” in TODO.md."))
+        if latest and (not date or latest["date"] > date):
+            project_html += (f'<p class="newer"><span class="icon warning" aria-hidden="true">!</span> Newer in the log, '
+                             f'{nice_date(latest["date"])}: {rich(latest["title"])}</p>')
+        if theirs:
+            for_you = sum(i["for_author"] for i in theirs)
+            project_html += (f'<details><summary>{plural(len(theirs), "open task")}'
+                             + (f", {for_you} for you" if for_you else "") + '</summary><ul class="tasks">'
+                             + "".join(item_html(i) for i in theirs) + "</ul></details>")
+        project_html += "</div>"
+    rest = [i for i in side if i not in listed]
+    if rest:
+        project_html += (f'<details class="more"><summary>Other ideas and datasets <span class="meta">{len(rest)}</span></summary>'
+                         '<ul class="tasks">' + "".join(item_html(i) for i in rest) + "</ul></details>")
 
     # Paper review
     left, left_sup = count_checks(paper), count_checks(supplement)
@@ -521,19 +559,6 @@ def render(failed):
             for c in sorted(report["children"], key=lambda c: c["done"])) + "</ul>")
     else:
         referee_html = missing("No “Reviewer report” item was found in TODO.md.")
-
-    # Open tasks
-    groups = [("paper", "This paper", True), ("side", "Side tracks and datasets", False),
-              ("old", "From the prelim, may be out of date", False)]
-    task_html = ""
-    for key, label, is_open in groups:
-        total = sum(i["group"] == key for i in open_items)
-        rows = sorted((i for i in tops if i["group"] == key), key=lambda i: i["date"], reverse=True)
-        if rows:
-            task_html += (f'<details class="more"{" open" if is_open else ""}><summary>{esc(label)} '
-                          f'<span class="meta">{total} open</span></summary><ul class="tasks">'
-                          + "".join(item_html(i) for i in rows) + "</ul></details>")
-    task_html = task_html or missing("No open tasks could be read from TODO.md.")
 
     # Activity
     since = today - dt.timedelta(days=ACTIVITY_DAYS - 1)
@@ -559,7 +584,7 @@ def render(failed):
         health.append(status_row("unknown", "Scope review", "No review date found in PROJECT_SCOPE.md"))
     if scope["covers"]:
         newer = [e for e in log if e["date"] > scope["covers"]]
-        health.append(status_row("good" if not newer else "warning", "Log since that review",
+        health.append(status_row("good" if not newer else "note", "Log since that review",
                                  f"{plural(len(newer), 'entry', 'entries')} not yet covered by the scope file"))
     for name, label in DOCUMENTS:
         d = docs.get(name)
@@ -581,7 +606,7 @@ def render(failed):
     health.append(status_row("warning" if parts else "good", "Code repository",
                              esc(", ".join(parts)) or "pushed and clean"))
     behind = count(MANUSCRIPT, "HEAD..origin/master")
-    health.append(status_row("unknown" if behind is None else "warning" if behind else "good", "Local manuscript copy",
+    health.append(status_row("unknown" if behind is None else "note" if behind else "good", "Local manuscript copy",
                              "could not be compared with Overleaf" if behind is None else
                              f"{plural(behind, 'commit')} behind Overleaf; the next Claude session updates it"
                              if behind else "matches Overleaf"))
@@ -591,30 +616,34 @@ def render(failed):
     def trend(points):
         before = [v for d, v in points if d <= today - dt.timedelta(days=7)]
         if not before:
-            return "paragraphs marked [Check]"
+            return "no count from a week ago"
         change = points[-1][1] - before[-1]
         return "same as a week ago" if not change else f"{abs(change)} {'fewer' if change < 0 else 'more'} than a week ago"
-    tiles = [("Waiting on you", waiting, "decisions, tasks and notes for this paper"),
-             ("Main paper to check", left if paper else "?", trend(history)),
-             ("Supplement to check", left_sup if supplement else "?", trend(history_sup)),
-             ("Main paper length", main_pages or "?", f"pages; JRSS-B asks for under {PAGE_LIMIT}")]
+    sup_pages = (docs.get(SUPPLEMENT) or {}).get("pages")
+
+    def pdf_link(name, pages):
+        return (f'<a href="_build/dashboard/tex/{name.replace(".tex", ".pdf")}">{plural(pages, "page")}</a>'
+                if pages else "no PDF")
+    hero_html = (
+        f'<p class="hero"><span class="figure">{left if paper else "?"}</span> paragraphs left to check'
+        f'<span class="meta">{trend(history)}</span></p>'
+        f'<table class="facts"><tr><th scope="row">Length</th><td>{pdf_link(PAPER, main_pages)}; JRSS-B asks for under {PAGE_LIMIT}</td></tr>'
+        f'<tr><th scope="row">Supplement</th><td>{left_sup if supplement else "?"} left to check, {trend(history_sup)}; '
+        f'{pdf_link(SUPPLEMENT, sup_pages)}</td></tr></table>')
     remote = git(MANUSCRIPT, "remote", "get-url", "origin")[1]
     project = re.fullmatch(r"https://(?:[^@/]+@)?git\.overleaf\.com/([0-9a-f]+)", remote)
     overleaf = (f'<a href="https://www.overleaf.com/project/{project[1]}">Open in Overleaf</a>' if project else "")
     alert = (f'<p class="alert" role="status">Couldn’t reach {esc(" or ".join(failed))}. '
              "The page shows the last version fetched.</p>" if failed else "")
     if mismatch:
-        alert += ('<p class="alert" role="status">The [Check] counts disagree between the tile, the sections '
+        alert += ('<p class="alert" role="status">The [Check] counts disagree between the total, the sections '
                   "and the chart. Treat them as wrong until tools/dashboard.py is fixed.</p>")
     fill = {
         "STAMP": str(int(now.timestamp())), "URL": URL,
         "BUILT": f"{nice_date(today)}, {now.hour % 12 or 12}:{now:%M} {now:%p}",
         "COMMAND": esc(f"{sys.executable} {SCRIPT} start"), "OVERLEAF": overleaf, "ALERT": alert,
-        "TILES": "".join(f'<div class="tile"><div class="label">{esc(a)}</div><div class="figure">{esc(b)}</div>'
-                         f'<div class="note">{esc(c)}</div></div>' for a, b, c in tiles),
-        "FOCUS": focus_html, "WAITING": waiting_html, "REVIEW": review_html, "REFEREE": referee_html, "TASKS": task_html,
-        "TASKCOUNT": plural(len(open_items), "open box", "open boxes"),
-        "ACTIVITY": activity_html, "HEALTH": f'<table class="health">{"".join(sorted(health, key=lambda r: "icon good" in r))}</table>'}
+        "HERO": hero_html, "REVIEW": review_html, "REFEREE": referee_html, "TASKS": task_html, "PROJECTS": project_html,
+        "ACTIVITY": activity_html, "HEALTH": f'<table class="health">{"".join(sorted(health, key=lambda r: "icon warning" not in r))}</table>'}
     return re.sub(r"@@([A-Z]+)@@", lambda m: fill[m[1]], TEMPLATE)
 
 
@@ -640,19 +669,23 @@ button, .button { font:inherit; font-weight:600; padding:7px 16px; border-radius
   background:var(--ink); color:var(--surface); text-decoration:none; }
 button:disabled { opacity:.6; cursor:default; }
 :focus-visible { outline:2px solid var(--series); outline-offset:2px; }
-.tiles, .columns { transition:opacity .15s; } .refreshing .tiles, .refreshing .columns { opacity:.5; }
+.columns { transition:opacity .15s; } .refreshing .columns { opacity:.5; }
 .alert { background:var(--surface); border:1px solid var(--warn-bg); border-radius:8px; padding:10px 14px; margin:0 0 16px; overflow-wrap:anywhere; }
-.tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; margin-bottom:14px; }
-.tile, section { background:var(--surface); border:1px solid var(--ring); border-radius:10px; padding:16px 18px; min-width:0; }
-.label { font-weight:600; } .figure { font-size:34px; line-height:1.2; font-weight:600; }
-.note, .sub, .meta, .missing { color:var(--ink2); font-size:13px; } .sub { margin:0 0 10px; }
+section { background:var(--surface); border:1px solid var(--ring); border-radius:10px; padding:16px 18px; min-width:0; }
+.hero { margin:4px 0 8px; } .figure { font-size:44px; line-height:1.1; font-weight:600; margin-right:4px; }
+.facts th { width:92px; font-weight:600; padding:3px 10px 3px 0; vertical-align:top; } .facts td { padding:3px 0; }
+h3 .meta { font-weight:400; }
+.lower { margin-top:14px; }
+.project { border-top:1px solid var(--grid); padding:12px 0; } .project:first-of-type { border-top:0; padding-top:4px; }
+.project h3 { margin-top:0; } .project p { margin:2px 0 6px; } .newer { font-size:14px; }
+.sub, .meta, .missing { color:var(--ink2); font-size:13px; } .sub { margin:0 0 10px; }
 .columns { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; align-items:start; }
 .columns > div { display:grid; gap:14px; min-width:0; }
 @media (max-width:860px) { .columns { grid-template-columns:minmax(0,1fr); } }
 ul { margin:4px 0; padding-left:18px; } li { margin:5px 0; overflow-wrap:anywhere; }
 ul.tasks, ul.steps, ul.activity { list-style:none; padding-left:0; } ul.tasks ul { list-style:none; padding-left:20px; }
-summary { cursor:pointer; } .meta { display:block; padding-left:17px; } .more > summary { font-weight:600; margin-top:12px; }
-.more > summary .meta { display:inline; padding-left:6px; font-weight:400; }
+summary { cursor:pointer; } .meta { padding-left:8px; } .flat { padding-left:17px; } .more > summary { font-weight:600; margin-top:12px; }
+.more > summary .meta { font-weight:400; }
 .detail { color:var(--ink2); font-size:14px; margin:4px 0 8px 17px; }
 code { font:12.5px ui-monospace,Menlo,monospace; }
 .steps li { display:grid; grid-template-columns:62px 1fr; } .mark { font-size:13px; font-weight:600; padding-top:1px; }
@@ -666,7 +699,7 @@ table { border-collapse:collapse; width:100%; font-size:14px; } th { text-align:
 .health td:first-child { width:28px; }
 .icon { display:inline-block; width:18px; height:18px; line-height:18px; border-radius:50%; text-align:center; font-size:12px; font-weight:700; }
 .icon.good { color:var(--good); border:1px solid currentColor; line-height:16px; } .icon.warning { background:var(--warn-bg); color:#0b0b0b; }
-.icon.unknown { color:var(--ink2); border:1px solid currentColor; line-height:16px; }
+.icon.unknown, .icon.note { color:var(--ink2); border:1px solid currentColor; line-height:16px; }
 .chart { margin:8px 0 0; position:relative; } svg { width:100%; display:block; }
 .grid { stroke:var(--grid); } .tick { fill:var(--ink2); font-size:11px; } .value { fill:var(--ink); font-size:13px; font-weight:600; }
 .line { fill:none; stroke:var(--series); stroke-width:2; } .dot, .cursor circle { fill:var(--series); stroke:var(--surface); stroke-width:2; }
@@ -679,17 +712,15 @@ table { border-collapse:collapse; width:100%; font-size:14px; } th { text-align:
 <header><h1>PerfRDD status</h1><span class="built">Updated @@BUILT@@</span>@@OVERLEAF@@
 <button id="refresh" type="button">Refresh</button></header>
 <p class="alert" id="message" role="status" hidden></p>@@ALERT@@
-<div class="tiles">@@TILES@@</div>
 <div class="columns"><div>
-<section><h2>This week’s priorities</h2>@@FOCUS@@</section>
-<section><h2>Waiting on you</h2>@@WAITING@@</section>
+<section><h2>Main paper</h2>@@HERO@@<h3>Left to check, by day and by section</h3><p class="sub">Paragraphs marked [Check]. New or rewritten paragraphs add marks.</p>@@REVIEW@@</section>
 <section><h2>Referee report of November 23</h2>@@REFEREE@@</section>
-<section><h2>Open tasks</h2><p class="sub">@@TASKCOUNT@@ on the task board, newest first. Click one for details.</p>@@TASKS@@</section>
 </div><div>
-<section><h2>Main-paper paragraphs left to check</h2><p class="sub">Marked [Check] at the end of each day. New or rewritten paragraphs add marks.</p>@@REVIEW@@</section>
-<section><h2>Project health</h2>@@HEALTH@@</section>
-<section><h2>Last 7 days</h2>@@ACTIVITY@@</section>
-</div></div></main>
+<section><h2>Remaining tasks</h2>@@TASKS@@</section>
+<section><h2>Side projects</h2>@@PROJECTS@@</section>
+</div></div>
+<div class="columns lower"><div><section><h2>Project health</h2>@@HEALTH@@</section></div>
+<div><section><h2>Last 7 days</h2>@@ACTIVITY@@</section></div></div></main>
 <script>
 (() => {
   const button = document.getElementById("refresh"), message = document.getElementById("message");

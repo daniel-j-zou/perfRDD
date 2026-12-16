@@ -9,6 +9,27 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-16 - Follow-up: status page rearranged, with a panel for the side projects (Claude)
+
+Author: "I want the left side of the dashboard to be about the main paper - how many checks are
+left. the right side top should be remaining tasks, and then find space for the other side
+projects - multiple scores, binary Y, treatment intensities, online, and their current status."
+
+- **Page.** Left: the main paper (paragraphs left to check, by day and by section) and the
+  referee report. Right: remaining tasks (this week, for the author, for Claude), then the four
+  side projects. Below: project health and the last 7 days.
+- **Side-project status lives in `../manuscript/TODO.md`**, "Side projects: current status", one
+  dated line each. Whoever finishes work on a side project updates its line; the page warns when
+  this log has a newer entry for that project.
+- **Claude skill** `perfrdd-dashboard` (workspace `.claude/skills/`, untracked) rebuilds the page,
+  brings those lines up to date and lists stale tasks for the author to approve.
+- **Stale tasks.** The board's 42 open items were checked against the paper, the response letter,
+  the notes and the data folders. The list went to the author; no item has been closed.
+
+No paper, data or result changed.
+
+— Claude
+
 ## 2026-12-16 - Follow-up: the GLM note now says its optimum depends on constant slopes (Claude)
 
 Author: "Yes, add it" (the open question of the entry below). Caveats paragraph of
