@@ -32,17 +32,17 @@ email are needed.
    download the file from the **Acción** column. The types are *Inscripción* (file B:
    demographics and school), *Rendición* (file C: test scores), *Postulación* (file D:
    applications and weighted scores) and *Matrícula* (enrollment).
-3. Get *Inscripción*, *Rendición* and *Matrícula* for **2014** first and put them in
-   `data/raw/2014/`, keeping the names. Claude checks the columns before more is fetched.
-4. If they fit, add 2012, 2013 and 2015. Stop before 2016, the first year of free tuition,
-   which has no score requirement. *Postulación* is optional (program cutoffs and weights).
+3. **Next (2026-12-15): only the *Matrícula* file for 2008, 2009 and 2010**, under 1 MB each,
+   into `data/raw/<year>/`. Its dictionary lists every program's minimum average, which
+   decides whether a year is usable (see "The 2014 files" below). The other files are
+   needed only for a year in which few programs use 475.
+4. Skip 2012, 2013 and 2015 unless 2008-2010 turn out usable, and 2016 onward in any case
+   (free tuition, which has no score requirement).
 
 The files link to each other by `ID_aux`, so `mrun` is not needed. The outcome is then
 enrollment in a university of the centralized admission system in the same year; enrollment
 anywhere else, as in Solis (2017), needs files with `mrun`, requested from
-solicituddatos@demre.cl. Some universities set their own minimum average score; if any used
-475, the jump at the line mixes the two rules, to be checked on the data. The income and
-parental-education columns still have to be confirmed on the first file.
+solicituddatos@demre.cl. The files have family income in 12 brackets and no parental education.
 
 Conditions of use (<https://demre.cl/portales/condiciones-uso-informacion-datos-abiertos>):
 no attempt to identify applicants, the tests are not to be read as measures of school
@@ -58,6 +58,30 @@ listed at the two URLs above), but `datosabiertos.mineduc.cl/robots.txt` returns
 nothing was fetched by script; the DEMRE portal page answers 200 behind a reCAPTCHA. The
 PAES 2023-2025 score files and the 2024-2025 enrollment files are already in
 `../chile_admission/data/raw` (browser downloads of 2026-09-29).
+
+## The 2014 files (2026-12-15): 475 is an admission minimum, not a loan line
+
+`python -m experiments.datasets.chile_cae.demre 2014`. Admission 2014: 278,623 registrants,
+232,861 tested that year, 76,214 enrolled in the 33 universities of the centralized system;
+every enrolled student links to a score. The checks use the 168,978 new graduates tested for
+the first time. Jumps are local linear, 20-point bandwidth, in points of enrollment:
+
+| students at | programs counted | jump (se) | level below |
+|---|---|---|---|
+| 475 | any | +9.2 (0.8) | 3.7 |
+| 475 | minimum average 475 | +9.2 (0.6) | 0.0 |
+| 475 | **minimum average 450** | **-0.1 (0.5)** | 3.7 |
+| 450 | any | +2.0 (0.3) | 0.0 |
+
+- In 2014, 20 of the 33 universities required an average of 475 for 594 of 1,419 programs
+  (42% of the places). The whole jump is in those programs, which nobody below 475 may enter.
+- Programs with a minimum of 450 are open on both sides of 475, so only the loan changes
+  there, and enrollment does not move, in any income group. A small loan effect could be
+  hidden if students who cross 475 switch from these programs to the others.
+- The outcome leaves out universities outside the centralized system, where the loan matters
+  most and which Solis (2017) counts.
+- **2014 is not usable as a loan setting.** The treatment at 475 is permission to enter
+  certain programs, so the effect on entering them is the rule itself.
 
 ## The PAES-era line, built (2026-11-11)
 

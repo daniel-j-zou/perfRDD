@@ -391,7 +391,7 @@ Source note: `DOSE_SCHEDULE_DATASETS_20261028.md` (2026-10-28, with entries to 2
 
 | folder | setting | outcome | data on this machine | status |
 |---|---|---|---|---|
-| chile_cae | Chile PSU 475 line for the state-guaranteed loan and scholarships (Solis 2017) | binary (enrollment) | no: author downloads from DEMRE by hand | waiting for the author; README has the steps |
+| chile_cae | Chile PSU 475 line for the state-guaranteed loan and scholarships (Solis 2017) | binary (enrollment) | 2014 (author, 2026-12-15) | 2014 checked: the jump at 475 (+9.2 points) is the universities' own minimum, none at programs with a 450 minimum; next, the minimums in 2008-2010 |
 | seer_oncotype | SEER breast cancer, Oncotype DX recurrence score, chemotherapy above 25 | binary (5-year death) | no: SEER Research Plus application | waiting for the author; README has the steps |
 | sba_7a | SBA 7(a) loans, 85% vs 75% guarantee at $150,000 | binary (charge-off) | yes (910 MB FOIA csv) | built and run: boundary, score manipulated (negative control) |
 | nyc_restaurants | NYC DOHMH restaurant grades, A at 13 points | binary (next score, inspection gap) | yes (145 MB) | built and run: not usable (manipulated score, weak first stage) |

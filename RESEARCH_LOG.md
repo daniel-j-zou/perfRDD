@@ -9,6 +9,23 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-15 - Chile 2014 DEMRE files: the jump at 475 is the universities' minimum, not the loan (Claude)
+
+The author downloaded the 2014 files. Script: `experiments/datasets/chile_cae/demre.py`;
+table in that folder's README.
+
+- The files link perfectly by `ID_aux`: 278,623 registrants, 76,214 enrolled in the 33
+  universities of the centralized system.
+- Enrollment jumps by 9.2 points (se 0.8) at 475, from 3.7. But 20 universities required an
+  average of 475 for 594 of 1,419 programs. The jump is +9.2 (0.6) in those programs and -0.1
+  (0.5) in the programs with a minimum of 450, where only the loan changes at 475.
+- So 2014 is not usable as a loan setting. Caveats: switching between programs could hide a
+  small loan effect, and universities outside the centralized system are not in the files.
+- **Next:** the enrollment file of 2008, 2009 and 2010 (its dictionary lists the minimums),
+  before anything else is downloaded. 2012, 2013 and 2015 are on hold. Registry tests pass.
+
+— Claude
+
 ## 2026-12-15 - Two-score estimator with a logit; the Chile samples again (Claude)
 
 - **Decision (author):** binary outcomes are allowed for the two-score side track ("Note that
