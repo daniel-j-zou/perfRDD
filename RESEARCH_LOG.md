@@ -9,6 +9,23 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-16 - Follow-up: the GLM note now says its optimum depends on constant slopes (Claude)
+
+Author: "Yes, add it" (the open question of the entry below). Caveats paragraph of
+`../manuscript/binary_outcome_vlbw.tex`, Section 6. The numbers are from a rerun on the note's own
+births (1995-2002, none dropped, n = 2,138,145; `vlbw_gestation_line --years late --donut none
+--pairs indep --tag _all`), cost of 3 points:
+
+| covariate slopes | best line | effect at the line | held-out deviance |
+|---|---|---|---|
+| constant (the note's model) | 1545 g | 3.15 points | 0 |
+| separate in each treatment state | 1300 g | 1.92 | -4,034 |
+| gestation slopes also change with the residual | 1200 g, edge | 0.44 | -4,738 |
+
+The note now says that its table illustrates the method and is not evidence for a line near 1546 g.
+
+— Claude
+
 ## 2026-12-16 - Birth weight: a line that depends on gestation is not usable; the single-line optimum depends on constant slopes (Claude)
 
 Author: "Yes, start it" (a birth-weight line that depends on gestation, 1985-1991 births).

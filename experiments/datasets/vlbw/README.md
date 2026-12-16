@@ -327,7 +327,9 @@ searched from -150 to +150 g per week.
   and 0.12 (0.04) in 1995-2002.
 
 **The single line has the same problem.** The new code gives 1545 g at a cost of 3 points for
-1995-2002 with `const` and no births dropped, against 1546 g from `binary_outcome_routes.py`. With
+1995-2002 with `const` and no births dropped, against 1546 g from `binary_outcome_routes.py`; on
+those births `arms` gives 1300 g and `vary` 1200 g, the edge (effect at the line 3.15, 1.92 and
+0.44 points; held-out deviance 0, -4,034 and -4,738). With
 round hundreds dropped, the best flat line at that cost is 1525 g (`const`), 1290 g (`arms`) and
 1200 g, the edge (`vary`). At 2 points it is 1800 (edge), 1440 and 1200 g (edge). So the interior
 optimum near 1546 g depends on the constant slopes, which the births reject.
