@@ -35,7 +35,7 @@ In the table, "n" is the main sample size in the README (units are rows of `load
 | il_school_designations | Illinois ESSA Comprehensive designation | single threshold (either-or for high schools) | continuous | 7,116 | yes | too small for four folds (2026-10-28) |
 | gpa | university academic probation (Lindo et al.) | group thresholds (three campuses) | binary and continuous | 44,362 (40,582 with next GPA) | yes (in `Dep_Data/`) | boundary optimum on every outcome (2026-11-10) |
 | chile_admission | Chile PAES university-application eligibility at 458 | single threshold (fuzzy) | binary | 267,341 | partial (PAES files yes, DEMRE application files no) | boundary optimum (2026-11-10); DEMRE files waiting for the author |
-| vlbw | very low birth weight at 1500 g | single threshold | binary | 285,610 used (4,027,475 births) | yes | interior optimum under the logit (2026-11-11) |
+| vlbw | very low birth weight at 1500 g | single threshold | binary | 285,610 used (4,027,475 births) | yes | interior optimum only with constant covariate slopes, which the births reject (2026-12-16) |
 | lending_default | same loans, repayment indicator | single threshold | binary | not stated | yes (reads lending_club files) | no note; adapter docstring claims an interior optimum |
 | chile_teacher_scholarship | teacher scholarship, PAES 625 or 595 | group thresholds | binary | 258,843 | yes (processed cache; raw in chile_admission) | not used for binary routes: 5% outcome (2026-11-10) |
 | chile_top10 | Chile top-10% class route | group thresholds in an either-or rule | binary | 21,479 (two-score 225,050) | yes (processed cache; raw in chile_admission) | not used for binary routes: 5% treated (2026-11-10) |
@@ -174,6 +174,7 @@ Author decision of 2026-10-28 (multi-rule note): the two-score work keeps to con
 - Treatment: very-low-birth-weight care below 1500 g (treat below; scripts mirror the score). Score: reported birth weight in grams. Y: infant death within one year (binary, survival used in the note). X: gestation, plurality, sex, mother's age, race, education, prenatal care, tobacco, others.
 - Source: NCHS 2002 birth-cohort linked birth/infant-death file, 4,027,475 births, sample 500-2500 g with known gestation 285,610; in hand (9 files, 1.1 GB). Loader: `load`. The README records that ftp.cdc.gov has robots.txt `Disallow: /` and the author instructed the download on 2026-11-11.
 - Notes (2026-11-11 addendum): the case where the link matters. Under the logit the effect grows as weight falls, so the optimum is interior once a per-infant cost is set (1512 g at cost 0.02, bootstrap interval 1476 to 1543); the linear probability model fails (effect extrapolates to +23 pp at 1800 g, optimum at the edge for every cost). The 1500 g line is a guideline and no cost is derived from the data.
+- Notes (2026-12-16): a line that depends on gestation is not usable. The tilt changes sign with the outcome model and the effect at 1500 g does not change with gestation. The single-line optimum (1546 g at cost 0.03) moves to 1290 g or to the 1200 g edge when the covariate slopes are freed. README, last section.
 - Disagreement: README says infant death is about 0.7% overall; the note says survival is 96.0% in the 500-2500 g sample. These are different samples, not a conflict.
 
 ### lending_default

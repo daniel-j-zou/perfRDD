@@ -348,7 +348,9 @@ only when the author asks; it does not change the sections above.
   1546 g at c = 0.03, bootstrap [1502, 1578] g; 2002 alone 1445 g, [1252, 1508] g; smaller
   costs give the top edge of 1200-1800 g. The earlier optima at c = 0 to 0.02 came from the
   penalized fit. The local jump in 1995-2002 mostly goes away without the births recorded
-  at exactly 1500 g; it is clear in 1985-1991, log 2026-11-12). The write-up of this setting with its method is
+  at exactly 1500 g; it is clear in 1985-1991, log 2026-11-12. Finding of 2026-12-16: the
+  1546 g optimum needs constant covariate slopes, which the births reject; with the slopes
+  free it is 1290 g or the 1200 g edge). The write-up of this setting with its method is
   `../manuscript/binary_outcome_vlbw.tex` (2026-11-11). Decision 2026-11-12: the method is the
   logit on both arms (spline tails or empirical tails, the latter the default); the linear probability
   model is kept only as the contrast and the additive-effect route is dropped. Decision 2026-11-19: W stays the difference of survival

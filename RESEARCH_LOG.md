@@ -9,6 +9,36 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-16 - Birth weight: a line that depends on gestation is not usable; the single-line optimum depends on constant slopes (Claude)
+
+Author: "Yes, start it" (a birth-weight line that depends on gestation, 1985-1991 births).
+Scripts `experiments/scripts/vlbw_gestation_line.py` and `vlbw_gestation_checks.py`, with a test
+against the brute-force pairwise sum; table in `experiments/datasets/vlbw/README.md`, last section.
+
+- **The tilt is set by the outcome model.** Best tilt in 1985-1991: +55 g per week with the
+  constant-slope logit used so far, -150 with separate slopes in each arm, +150 when the
+  gestation slopes also change with the residual (the last two are the ends of the grid).
+- **At 1500 g the effect does not change with gestation:** +0.01 points of survival per week
+  (se 0.11), local linear, both periods. The fits behind the positive tilts have about +0.3.
+- **The constant-slope logit is misspecified, with consequences for the single line.**
+  - Effect within 50 g of the line: 4.12 points in 1985-1991 and 3.03 in 1995-2002, against local
+    jumps of 1.31 (0.43) and 0.25 (0.28). The most flexible fit gives 0.73 and 0.26, and has the
+    lowest held-out deviance (by 3,416 and 4,526).
+  - Simulated from the flexible fit, where the effect at the line is 0.85, the constant-slope
+    fit reports 4.2 to 4.4, as on the real births.
+  - Single line, 1995-2002, cost of 3 points, round hundreds dropped: 1525 g with constant
+    slopes, 1290 g with separate slopes, 1200 g (edge) with the flexible fit. The new code
+    reproduces the 1546 g of 2026-11-19 (1545 g on the same births).
+  - This extends the entry of 2026-11-17 (index form rejected within arms), which had not
+    recomputed the optimum.
+- **Open, for the author:** whether `../manuscript/binary_outcome_vlbw.tex` should keep birth
+  weight as its proof of concept, or say that the optimum depends on the constant slopes. The
+  note is not edited.
+- No bootstrap; results are for four rotations and two splits. The flexible fit is not shown to
+  be right either: its effect away from the line is extrapolation.
+
+— Claude
+
 ## 2026-12-15 - Chile 2014 DEMRE files: the jump at 475 is the universities' minimum, not the loan (Claude)
 
 The author downloaded the 2014 files. Script: `experiments/datasets/chile_cae/demre.py`;

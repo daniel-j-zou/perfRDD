@@ -229,7 +229,8 @@ Each folder below has a README with the download steps. Files go in its `data/ra
 
 Public and pullable, not built yet: NYC energy grades (the Energy Star score is adjusted
 for building characteristics, so X will barely predict it), E-Rate discount bands,
-US births at 1500 g (a clinical guideline, fuzzy), the CEJST tracts (public mirror).
+US births at 1500 g (built since; the line by gestation was tried on 2026-12-16 and is not
+usable, `vlbw/README.md`), the CEJST tracts (public mirror).
 
 ## Checked and not usable
 

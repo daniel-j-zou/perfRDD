@@ -276,3 +276,58 @@ against 20 to 100 at other gram values), and the round-gram heaps carry higher m
 (exactly 1500 g: 9.9% against 5.8% at 1490-1499 g in 1985-1991). The `_d100` variants drop
 every birth recorded at a multiple of 100 g. Local jumps with and without donuts:
 `experiments/scripts/vlbw_heaping_check.py`, output in `experiments/runs/vlbw_heaping_check.txt`.
+
+## A line that depends on gestation (2026-12-16)
+
+Question: should the weight below which an infant gets the extra care depend on weeks of
+gestation? Next-paper side track. Script `experiments/scripts/vlbw_gestation_line.py` (checks
+in `vlbw_gestation_checks.py`, test in `experiments/tests/test_vlbw_gestation_line.py`),
+outputs in the git-ignored `experiments/runs/vlbw_gestation_line/`.
+
+**Verdict: not usable.** The direction of the tilt is set by the outcome model, and at 1500 g
+the effect does not change with gestation.
+
+**Setup.** Candidate rule: care if weight < L(G), with L between 1200 and 1800 g: flat, tilted
+(L = a + b(G - 32)), or one line per gestation band. Gestation is a covariate of the score, so
+the score regression, outcome fit and trim are unchanged; only the set of treated pairs
+changes. Births of 500-2500 g, round hundreds dropped, eps = 0.1, four rotations, no bootstrap.
+The cost is the one at which 1500 g is the best flat line ("implied cost").
+
+Outcome models, all logits: `const` (common covariate slopes, effect linear in gestation on
+the log-odds scale: the model used so far), `arms` (separate slopes in each arm), `vary`
+(`arms`, and the gestation slopes change with the residual).
+
+| | 1985-1991: `const` | `arms` | `vary` | 1995-2002: `const` | `arms` | `vary` |
+|---|---|---|---|---|---|---|
+| implied cost, points | 4.25 | 2.26 | 0.84 | 3.09 | 1.85 | 0.37 |
+| effect within 50 g of the line | 4.12 | 2.38 | 0.73 | 3.03 | 1.76 | 0.26 |
+| best tilt, g per week | +55 | -150 | +150 | +55 | +35 | +150 |
+| held-out deviance against `const` | 0 | -2,913 | -3,416 | 0 | -3,841 | -4,526 |
+
+Local jump in survival at 1500 g and 32 weeks, adjusted for gestation (100 g bandwidth, round
+hundreds dropped): 1.31 points (se 0.43) in 1985-1991 and 0.25 (0.28) in 1995-2002. Tilts are
+searched from -150 to +150 g per week.
+
+- **At the line the effect does not change with gestation.** Local linear fit, both periods:
+  +0.01 points per week (se 0.11) at 100 g and -0.01 (0.09) at 150 g. The `const` and `vary` fits
+  have about +0.3 points per week between 30 and 35 weeks, and their tilts rest on it.
+- **`const` is wrong, not noisy.** In 1985-1991 it puts survival 1.3, 2.8 and 4.2 points too high
+  at 1400-1499 g (30-31, 32-33 and 34-35 weeks). Simulation with the real covariates, 3
+  replications per case: if `vary` is the truth (effect at the line 0.85), the `const` fit reports
+  4.2 to 4.4, as on the real births; if `const` is the truth, `vary` still finds the tilt (+50,
+  +55, +70 against +55).
+- **`vary` fits best and gives no usable line.** Its lines by band sit at 1200 or 1800 g, because
+  its effect rises with weight from 1250 to 1750 g.
+- **Coverage.** At 1500 g the trim keeps nearly all births of 30-35 weeks, about half at 28-29,
+  a fifth or less at 36 and over, and none at 27 or under.
+- **Same signs** with a second split, with 10 interior knots (1985-1991, `const` and `vary`), and
+  when each infant is paired only with residuals of its own week. With eps = 0.02 (1985-1991)
+  the tilts are +60, -150 and +150.
+- **Balance.** Mean gestation is lower just below the line by 0.16 weeks (se 0.06) in 1985-1991
+  and 0.12 (0.04) in 1995-2002.
+
+**The single line has the same problem.** The new code gives 1545 g at a cost of 3 points for
+1995-2002 with `const` and no births dropped, against 1546 g from `binary_outcome_routes.py`. With
+round hundreds dropped, the best flat line at that cost is 1525 g (`const`), 1290 g (`arms`) and
+1200 g, the edge (`vary`). At 2 points it is 1800 (edge), 1440 and 1200 g (edge). So the interior
+optimum near 1546 g depends on the constant slopes, which the births reject.
