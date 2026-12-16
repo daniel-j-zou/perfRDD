@@ -3,6 +3,9 @@
 Written by Claude at the author's request ("find more datasets with binary Y"). It adds to the
 two scans in `BINARY_OUTCOME_DATASETS_20261111.md`; nothing listed there is repeated. The six
 criteria are the same. **Nothing new was downloaded or built; the author picks first.**
+Setting 2 is not new to the project: `us_tracts_qct/` has waited for an author download since
+2026-10-27, with subsidized units as a continuous outcome. New here are the yes/no outcome, the
+cost that follows from the rule, and a first estimate from files in hand.
 
 Sources: web pages and papers, three search subagents, HUD's and DOT's open-data services (field
 names and counts only), and two quick checks on files already in the project. "Read" means read
@@ -21,12 +24,12 @@ changes along the score.
 | rank | setting | score and line | treatment | binary outcome | n | published jump | access | main risk |
 |---|---|---|---|---|---|---|---|---|
 | 1 | Wikipedia edits flagged as damaging | ORES probability that an edit is damaging, 0-1; three lines per language edition, set by the platform | a colored flag shown to patrollers | edit undone within 48 hours | 16.9 million edits within 0.03 of a line, 23 editions | 5.6 -> 17, 25 -> 47, 73 -> 80 percent at the three lines | Harvard Dataverse, CC0, no login; the author downloads | the file may hold only edits near the lines; columns not checked |
-| 2 | Extra housing tax credit in poor neighborhoods (QCT) | share of households under 60 percent of area income, line 50 percent; since about 2002 also poverty rate, line 25 percent (either one) | 30 percent larger tax credit for a project in the tract | at least one subsidized project opens in the tract | 45,305 metropolitan tracts; about 8,200 within 10 points of the line; 9.6 percent of the study sample got a project in 1994-1999 | +0.06 projects per tract (SE 0.03), +6 units (SE 2.6) | HUD project file open; score built from census tables | few projects, so a noisy effect; projects may only move between tracts |
+| 2 | Extra housing tax credit in poor neighborhoods (QCT) | share of households under 60 percent of area income, line 50 percent; since about 2002 also poverty rate, line 25 percent (either one) | 30 percent larger tax credit for a project in the tract | at least one subsidized project opens in the tract | 45,305 metropolitan tracts; about 8,200 within 10 points of the line; 9.6 percent of the study sample got a project in 1994-1999 | +0.06 projects per tract (SE 0.03), +6 units (SE 2.6) | project file and 2011-2015 poverty already in `us_tracts_lic/`; HUD's designation tables are an author download | few projects, so a noisy effect (first check here: +2.6 points, SE 0.95, on 4.5 percent); projects may only move between tracts |
 | 3 | Pentagon contracts that must be advertised | contract value, $25,000 | public notice required | cost overrun; delay | about 86,000 contracts of $10,000-$40,000, 2015-2019 | +2 points overruns, +1.5 points delays | USAspending/FPDS and the old FedBizOpps files, public (not checked) | notice only goes from 30 to 50 percent; the value is set after the notice |
 | 4 | Trucking companies put on alert | safety percentile, line 65 or 80 percent by category | alert: warning letter, investigation priority | a crash in the next 12-18 months | 32,821 carriers with an unsafe-driving score in the audit | none found | DOT open data, public | past months not posted; percentiles of freight carriers hidden since 2015 |
 | 5 | Bondora consumer loans | expected loss, grade lines at 2, 3, 5.5, 9, 13, 18, 25 percent | worse grade, possibly a higher rate | default | not stated | none found | official file offline; IEEE DataPort copy needs a login | no evidence that the rate jumps at a grade line |
 
-Recommended: build 1 first, 2 second. Keep 3 as a reserve. Do not start 4 or 5 without new
+Recommended: build 1 first, 2 second (2 can start now, since half of its data is here). Keep 3 as a reserve. Do not start 4 or 5 without new
 information.
 
 ## 1. Wikipedia edit flags
@@ -96,16 +99,35 @@ HUD notice [2025-19007](https://www.govinfo.gov/content/pkg/FR-2025-09-30/pdf/20
 - **Covariates.** Race, education, rent, vacancy, building age, density, distance to the center, and
   the previous census. A high R-squared is expected, to be computed.
 - **Eta.** Change in the tract since the last census, and survey sampling error.
-- **Data.** HUD's project file is open through its map service: 50,566 projects with a tract code,
-  coordinates and year opened (about 1,200-1,700 a year in 1995-2009); 4,078 have no usable year.
-  How often the tract code is filled in, and its census year, were not checked. `huduser.gov` blocks scripts,
+- **First check, files in hand** (`experiments/scripts/qct_poverty_line_check.py`, no bootstrap).
+  Score: 2011-2015 poverty, line 25 percent. Outcome: a project opened in 2017-2020.
+
+  | sample, distance from the line | jump (SE), points | level just below | tracts |
+  |---|---|---|---|
+  | all tracts, 5 points | +2.61 (0.95) | 4.5 | 11,559 |
+  | all tracts, 10 points | +1.32 (0.69) | 5.3 | 24,729 |
+  | metropolitan, 5 points | +2.78 (1.08) | 4.3 | 8,860 |
+  | metropolitan, 10 points | +1.54 (0.78) | 5.1 | 18,865 |
+  | earlier projects, 2005-2012, all, 5 points | +1.22 (1.55) | 17.0 | 11,559 |
+  | earlier projects, 2005-2012, metropolitan, 5 points | -0.67 (1.79) | 18.3 | 8,860 |
+
+  R-squared of poverty on 2010 census counts: 0.72. Tracts per point of poverty fall smoothly
+  through 25. **Read it with care.** The jump halves in the wider window. False lines at 15, 20 and
+  35 give -0.6, +0.9 and -0.3, but 30 gives +2.6 (SE 1.5). And the share of 2017-2020 projects that
+  HUD marks as in a qualified tract rises only from about 44 percent by 13 points (SE 8), because
+  other years of poverty data and the income route also count. HUD's own tables would sharpen it.
+- **Data.** HUD's project file is in hand (`us_tracts_lic/data/raw/lihtc_hud.csv`, 50,566
+  projects, about 1,200-1,700 opened a year in 1995-2009; 4,078 without a usable year). 95 percent
+  have a tract code, and 99 percent of those codes are 2010 census tracts. `huduser.gov` blocks scripts,
   so HUD's own tract tables (`qct_data_2025.xlsx`, all tracts) are an author download. For the
   1990s the score must be built from 1990 income tables and HUD area incomes.
 - **Main risks.** (1) About one tract in ten gets a project, so with a t-value near 2 the local jump
   is fragile. (2) States hand out nearly all of a fixed credit total, so a project gained above the
   line may be a project lost elsewhere; the paper's model ignores that. (3) The goal can be
   disputed: more projects in poor tracts is not obviously good.
-- **Cheapest first check.** The 1990s rule: one score, sharp, published numbers to reproduce.
+- **Next step.** With HUD's designation tables: the exact scores and flags by year, then the
+  two-score either-rule. The 1990s rule is the cleaner fallback: one score, sharp, published numbers
+  to reproduce.
 
 ## 3. Pentagon contracts above $25,000 (reserve)
 
@@ -163,6 +185,6 @@ The HMDA files here hold only loans that were made, so loan approval could not b
 1. Wikipedia: from the Dataverse page, `cutoff_revisions_sample.csv` (1.4 GB),
    `historical_thresholds.tab` and `threshold_strata_counts.tab`, into
    `experiments/datasets/wiki_ores/data/raw/`. Leave the 4.6 GB pair until the sample is checked.
-2. Tax credit: HUD's LIHTC database and QCT tables from `huduser.gov`, into
-   `experiments/datasets/lihtc_qct/data/raw/`. The project file can also be fetched from HUD's map
-   service once the author agrees.
+2. Tax credit: the QCT designation data spreadsheets from
+   <https://www.huduser.gov/portal/datasets/qct.html>, as many years as are listed, into
+   `experiments/datasets/us_tracts_qct/data/raw/` (steps in that folder's README).

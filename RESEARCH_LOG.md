@@ -9,6 +9,28 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-16 - Follow-up: the tax-credit tracts were already listed, and a first check with files in hand (Claude)
+
+Corrects the entry below. The housing tax credit setting is not new: `us_tracts_qct/` has waited for
+an author download since 2026-10-27 (two scores, continuous outcome), and HUD's project file is
+already in `us_tracts_lic/`. New are the yes/no outcome and the cost that follows from the rule.
+
+`experiments/scripts/qct_poverty_line_check.py`: local linear fits at 25 percent poverty (2011-2015),
+outcome a project opened in 2017-2020, no bootstrap.
+
+| window | jump (SE), points | level just below | tracts |
+|---|---|---|---|
+| 5 points | +2.61 (0.95) | 4.5 | 11,559 |
+| 10 points | +1.32 (0.69) | 5.3 | 24,729 |
+
+- R-squared of poverty on 2010 census counts: 0.72. No pile-up at the line. Projects opened in
+  2005-2012 show no clear jump (+1.2, SE 1.6).
+- Weak points: the jump halves in the wider window; a false line at 30 percent gives +2.6 (SE 1.5);
+  the score is not exactly HUD's, so the qualified share among projects rises only about 13 points.
+- The ranking stands: Wikipedia first, tax credit second. The second can start now.
+
+— Claude
+
 ## 2026-12-16 - Third scan for data sets with a binary outcome (Claude)
 
 Author: "find more datasets with binary Y". List, reasons and first checks:

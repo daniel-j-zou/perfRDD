@@ -351,7 +351,7 @@ Source note: `DOSE_SCHEDULE_DATASETS_20261028.md` (2026-10-28, with entries to 2
 
 ### us_tracts_qct
 - Treatment: HUD qualified census tract (share of households under 60% of area median income at or above 50, or poverty at or above 25; a population cap makes it fuzzy). Y planned: LIHTC units placed in service. About 74,000 tracts. huduser.gov blocks scripts.
-- Data: none; no adapter loader. Notes (2026-10-27): waiting for the author.
+- Data: none; no adapter loader. Notes (2026-10-27): waiting for the author. Notes (2026-12-16): also a binary-outcome candidate (a project opens in the tract, yes or no). With the files of `us_tracts_lic`, the jump at 25 percent poverty is +2.6 points (SE 0.95) on 4.5 percent within 5 points, +1.3 (0.69) within 10 (`experiments/scripts/qct_poverty_line_check.py`; `BINARY_OUTCOME_DATASETS_20261216.md`).
 
 ### fannie_mae
 - Fannie Mae loan performance data, a decision matrix on credit score and LTV like `freddie_mac`. Requires a free account. No data and no adapter loader; README says waiting for the author. The multi-rule note (2026-10-27) groups it with freddie_mac.
