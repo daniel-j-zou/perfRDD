@@ -9,6 +9,36 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-16 - Housing tax credit at 25 percent poverty: a real effect, no interior optimum (Claude)
+
+Author picked both of the first two settings of the third scan ("both").
+
+**Tax credit, built** (`experiments/datasets/us_tracts_qct`, `experiments/scripts/qct_poverty_line.py`).
+Q = poverty rate of a 2000 census tract; a tract at or above 25 percent gets a 30 percent larger housing
+tax credit; Y = at least one project awarded credits in 2003-2012; 61,713 tracts. No bootstrap.
+
+| jump at 25 percent | within 5 points (SE) | within 10 points (SE) |
+|---|---|---|
+| HUD's own flag among projects, 2003-2007 | +47 (5) | |
+| the same, 1995-2000, before the line existed | +3 (4) | |
+| Y, credits 2003-2012, level 22 percent | +3.6 (2.3) | +3.9 (1.6) |
+| Y, credits 1995-2000, level 15 percent | -1.1 (1.9) | -0.8 (1.3) |
+
+- R-squared of poverty on X: 0.76; no pile-up at the line.
+- The logit estimator gives 4 to 5 points at every poverty rate from 15 to 35. The credit is paid per
+  project, so what matters is the ratio of the two chances, which hardly changes. The best line is
+  40 (nobody) when a project is worth up to twice its credit and 15 (everybody) from about three times,
+  with covariate slopes shared or free.
+- The estimation population was narrowed after a first run: tracts already qualified by income do not
+  respond to the poverty line, and most other tracts are predicted far below 25. The first run also
+  ended at the ends of the range.
+- Verdict: a clean binary example with a known cost, but not one with an interior optimum.
+
+**Wikipedia flags, prepared** (`experiments/datasets/wiki_ores`): README with the three files and a check
+script tested on made-up data. Waiting for the author's download.
+
+— Claude
+
 ## 2026-12-16 - Follow-up: the tax-credit tracts were already listed, and a first check with files in hand (Claude)
 
 Corrects the entry below. The housing tax credit setting is not new: `us_tracts_qct/` has waited for

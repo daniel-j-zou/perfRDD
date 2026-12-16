@@ -2,7 +2,9 @@
 
 Written by Claude at the author's request ("find more datasets with binary Y"). It adds to the
 two scans in `BINARY_OUTCOME_DATASETS_20261111.md`; nothing listed there is repeated. The six
-criteria are the same. **Nothing new was downloaded or built; the author picks first.**
+criteria are the same. **Update, same day: the author picked both 1 and 2.** Setting 2 is built and
+has no interior optimum (`us_tracts_qct/README.md`); setting 1 waits for the author's download
+(`wiki_ores/README.md`).
 Setting 2 is not new to the project: `us_tracts_qct/` has waited for an author download since
 2026-10-27, with subsidized units as a continuous outcome. New here are the yes/no outcome, the
 cost that follows from the rule, and a first estimate from files in hand.
@@ -69,6 +71,10 @@ Data: [doi:10.7910/DVN/E0RYJ4](https://doi.org/10.7910/DVN/E0RYJ4).
   weights are required. (4) Bots that act on high scores could add a jump at the top line.
 
 ## 2. Extra tax credit in Qualified Census Tracts
+
+**Built 2026-12-16; see `us_tracts_qct/README.md`.** With 2000 census poverty and credits awarded in
+2003-2012, the jump is +3.9 points (SE 1.6) on 22 percent, and -0.8 (1.3) before the line existed. The
+effect is about the same at all poverty rates, so the best line is always an end of the range.
 
 Sources: Baum-Snow and Marion (2007 working paper; J. Public Economics 2009)
 [pdf](https://economics.brown.edu/sites/default/files/papers/2007-5_paper.pdf); Census working paper
