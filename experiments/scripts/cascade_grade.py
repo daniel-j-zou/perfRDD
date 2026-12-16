@@ -12,6 +12,7 @@ Usage:
   python cascade_grade.py --dir experiments/runs/cascade_pilot --stage pilot --small 4b --large 32b
 """
 import argparse
+import glob
 import json
 import os
 import re
@@ -96,7 +97,12 @@ def join(units, problems, small, large):
 
 
 def read_answers(path):
-    return {r["unit_id"]: r for r in cu.read_jsonl(path)}
+    """Answers of one model by unit: one file, or the shards answers_<tag>_s<k>.jsonl of an array job."""
+    stem = path[:-len(".jsonl")]
+    files = [path] if os.path.exists(path) else sorted(glob.glob(glob.escape(stem) + "_s[0-9]*.jsonl"))
+    if not files:
+        raise FileNotFoundError(path)
+    return {r["unit_id"]: r for p in files for r in cu.read_jsonl(p)}
 
 
 def main(argv=None):

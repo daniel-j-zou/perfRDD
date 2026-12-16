@@ -211,7 +211,11 @@ def report(rows, title, cost, score="Q"):
 def pool_cost(infos, rate):
     out = ["# Check (iv): a 20,000-unit pool\n", "| model | units | hours of generation | GPU-hours for 20,000 | dollars |", "|---|---|---|---|---|"]
     total = 0.0
+    by_model = {}                                                   # shards of one run are added up
     for i in infos:
+        m = by_model.setdefault(i["model"], dict(i, units=0, seconds_generate=0.0))
+        m["units"] += i["units"]; m["seconds_generate"] += i["seconds_generate"]
+    for i in by_model.values():
         h = i["seconds_generate"] / 3600
         full = h * i["gpus"] * 20000 / max(i["units"], 1)
         total += full

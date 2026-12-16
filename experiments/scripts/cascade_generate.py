@@ -78,12 +78,18 @@ def main(argv=None):
     ap.add_argument("--gpu-mem", type=float, default=0.90)
     ap.add_argument("--chunk", type=int, default=1000)
     ap.add_argument("--limit", type=int, default=0, help="first n units only (tests)")
+    ap.add_argument("--shard", default=None, metavar="k/n", help="units k, k + n, k + 2n, ... only (k from 0)")
     args = ap.parse_args(argv)
 
     inputs = cu.read_json(args.inputs)
     units = cu.read_jsonl(args.units)
     if args.limit:
         units = units[:args.limit]
+    if args.shard:
+        k, n = map(int, args.shard.split("/"))
+        if not 0 <= k < n:
+            ap.error(f"--shard {args.shard}: k must be between 0 and n - 1")
+        units = units[k::n]
     done = done_units(args.out)
     todo = [u for u in units if u["unit_id"] not in done]
     print(f"{len(units)} units, {len(done)} already answered", file=sys.stderr)

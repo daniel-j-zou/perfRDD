@@ -149,6 +149,10 @@ class CascadeTest(unittest.TestCase):
         assert recs[0]["q_final"] == approx(0.2 + 0.3 + 0.4 + 0.05)
         cgen.main(base + ["--out", str(large), "--limit", "200"])
         assert "logprobs" not in cu.read_jsonl(large)[0]
+        with contextlib.redirect_stderr(io.StringIO()):
+            for k in range(3):
+                cgen.main(base + ["--out", str(data / f"answers_p_s{k}.jsonl"), "--limit", "200", "--shard", f"{k}/3"])
+        assert cg.read_answers(str(data / "answers_p.jsonl")) == cg.read_answers(str(large))
         cg.main(["--dir", str(data), "--small", "s", "--large", "l"])
         rows = cu.read_jsonl(data / "rows_s_l.jsonl")
         assert len(rows) == 200
