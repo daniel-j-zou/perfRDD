@@ -201,6 +201,21 @@ class CascadeTest(unittest.TestCase):
             return (r[:, 1] - r[:, 0]).mean()
         assert gap(False) < 0.002 < gap(True)
 
+    def test_replay_wrapper_runs_the_online_rules(self):
+        import subprocess
+        rows = cs.fake_rows(2000)
+        for r in rows:
+            r["context_words"] = 0                     # as in the pool: a constant setting is dropped
+        path = os.path.join(self.tmp.name, "replay_rows.jsonl")
+        with open(path, "w") as f:
+            f.writelines(json.dumps(r) + "\n" for r in rows)
+        script = os.path.join(os.path.dirname(cs.__file__), "cascade_replay.py")
+        run = lambda *a: subprocess.run([sys.executable, script, *a], capture_output=True, text=True, check=True).stdout
+        out = run("eg", path, "--sizes", "500", "--reps", "2")
+        assert "5 covariates" in out and "N=   500: EG regret" in out
+        out = run("sieve", path, "--rules", "quad", "dr-sgd", "--sizes", "500", "--reps", "2", "--shift", "0.05")
+        assert "score log(Q + 0.05)" in out and "rule=dr-sgd N=500" in out
+
 
 if __name__ == "__main__":
     unittest.main()

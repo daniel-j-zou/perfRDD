@@ -9,6 +9,81 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-17 - Learning to defer: first look at the pool, and the online learner on it (Claude)
+
+Author, 2026-12-17: "Are you able to run some pilot optimizations with the current data? what is
+the first stage r^2", then "try the epoch-greedy online learner on these units. Also, check what
+other papers with the same or similar datasets have done and what they conclude". The pool jobs
+(1176188/89/200) were 10 of 32 pieces done: Qwen3-4B 17,500 of 20,000 units, Qwen3-1.7B 5,000,
+Qwen3-32B-AWQ 2,000. Shards are strided, so 2,000 units have 4B and 32B answers and 1,000 have all
+three. Nothing unreadable or cut at 1,536 tokens so far. Outputs (git-ignored):
+`experiments/runs/cascade_pool/partial_20261217/` (rows, scripts, `replay/*.out`).
+
+1. **First stage** (R^2 of log(Q + shift) on temperature, worked examples, template; no unrelated
+   text in the pool). 4B: 0.185 with shift 0.05, 0.163 with 0.001 (pilot GSM8K 0.173 / 0.148);
+   1.7B: 0.162 / 0.136 (pilot 0.162 / 0.132). Train and test problems agree within 0.01 (4B) and
+   0.012 (1.7B). Within a problem the settings explain 0.24 (4B) and 0.20 (1.7B), shift 0.001.
+   Slopes, 4B: temperature +0.59 (t 32), each worked example -0.16 (t -41), template 1 -0.26.
+2. **Accuracy.** 4B 0.919 (train 0.926, test 0.893); 1.7B 0.767 (0.779 / 0.722), up from 0.665
+   in the pilot (the pool has no unrelated text). On the 2,000 / 1,000 units with 32B answers the
+   32B is right in 0.969 / 0.970; mean W = 0.042 (4B) and 0.187 (1.7B).
+3. **Offline threshold, held-out halves.** The threshold beats both always and never deferring
+   only near c = 0.05 for 4B (defers 34%, +0.008 per unit) and near c = 0.20 for 1.7B (defers 41%,
+   +0.005); elsewhere it ties one of them. A band never beats the threshold on held-out problems.
+4. **Replay of the online rules** (new `experiments/scripts/cascade_replay.py`, which runs the
+   rules of `popqa_replay.py` and `popqa_replay_sieve.py` unchanged on cascade rows; score
+   log(Q + 0.001); first epoch 250, doubling, start at the median; 100 runs; regret against the
+   pool's best of 97 thresholds). Regret at N = 2k / 8k / 32k:
+
+   | rule | 4B, c = 0.05 | 1.7B, c = 0.20 | 1.7B, c = 0.05 |
+   | --- | --- | --- | --- |
+   | keep the start | 9 / 36 / 144 | 8 / 32 / 128 | 102 / 408 / 1632 |
+   | EG, last epoch (the note) | 25 / 96 / 403 | 24 / 112 / 606 | 62 / 302 / 724 |
+   | EG, all epochs | 19 / 57 / 208 | 22 / 66 / 193 | 42 / 91 / 165 |
+   | quad-tr | 13 / 59 / 221 | 12 / 49 / 166 | 70 / 146 / 276 |
+   | spline-ls-tr | 12 / 59 / 213 | 11 / 45 / 187 | 69 / 162 / 433 |
+   | sieve-sgd-poly | 24 / 112 / 466 | 9 / 35 / 104 | 40 / 101 / 167 |
+   | dr-sgd | 32 / 137 / 548 | 15 / 52 / 115 | 16 / 17 / 42 |
+   | dr-sgd-tr | 20 / 113 / 487 | 10 / 43 / 104 | 68 / 132 / 242 |
+   | treat all | 39 / 156 / 624 | 56 / 224 / 896 | 0 |
+
+   At 128k (EG only; the sieve runs were stopped after 32k): EG 1736 / 2800 / 869, EG all epochs
+   845 / 608 / 180, keep 576 / 512 / 6528. Optimum: 4B at the 65th percentile (U* 0.0110, start
+   0.0065); 1.7B c = 0.20 at the 59th (U* 0.0150, start 0.0110); 1.7B c = 0.05 at the 2nd.
+   **With a small gain the least-squares rules lose to keeping the start;** their regret grows
+   linearly (4B, EG all epochs ends at U 0.0034 at 128k). Sieve-SGD beats the start for 1.7B at
+   c = 0.20 (last threshold 51st-55th percentile, U 0.0125-0.0129) but defers 82-93% for 4B.
+   With a large gain (1.7B, c = 0.05) every rule finds the optimum; dr-sgd fastest.
+5. **Why.** Fitted on the whole 4B pool with both outcomes, the model finds the optimum even when
+   linear in eta (61st percentile, U 0.0100; quadratic 69th). Fitted on one outcome per unit,
+   deployed at the 20th or 50th percentile, it picks the 98th (U 0.0020); deployed at the 80th, the
+   2nd. Same for 1.7B at c = 0.20. Deferring changes the 4B's answer in 6% of units and U spans
+   0.02, so 2,000 units do not pin down the sign of alpha(eta) - c. Draws past 2,000 reuse the same
+   units and add nothing. The full pool has 10 times the units (se about a third); if that is not
+   enough, this setting needs a larger gain (weaker small model, harder task) or the trust limit.
+6. **Literature** (subagent searches; claims read in the papers' abstracts or HTML, not
+   exhaustive). Closest: Saketos, Reveillard, Proutiere, Dalleiger and Xiao (2026), "To defer or
+   not to defer? Online learning with LLMs and congested experts", arXiv:2610.15128: GSM8K,
+   NuminaMath, MedMCQA with Qwen3-4B-Instruct-2507 and Qwen3-0.6B; confidence = agreement of 20
+   sampled answers; labels only for deferred queries; regret O(K log T / gamma) with matching lower
+   bounds; **the plain greedy rule can lock in an optimistic estimate and stop the labels that
+   would correct it**, fixed by pessimism (a KL lower confidence bound). Not yet in
+   online_settings.tex; our no-exploration argument must answer it. No paper found uses a
+   discontinuity design or the deployed threshold to identify the gain. Bandit routers (MixLLM,
+   PILOT, BaRP arXiv:2510.07429, StageRoute arXiv:2506.17254) explore on purpose; BaRP beats
+   full-information routers on its eight-task average (70.8 vs 60.6) but not on GSM8K (64.6 vs
+   66.3). Offline maths cascades use answer agreement (Yue et al., ICLR 2024, GPT-4 accuracy at
+   about 40% of its cost) or a probe before generation (Lugoloobi et al. 2026, arXiv:2602.09924,
+   Qwen2.5-Math, GSM8K 94.1% with 39% routed); none tests one-pass average surprisal on
+   chain-of-thought maths. Jitkrittum et al. (2023): a confidence threshold is optimal only when
+   the large model's error is about constant or ordered like the confidence. Contamination: the
+   Qwen2.5 report decontaminates against GSM8K test; nothing found on its train split; treat train
+   items as possibly seen.
+
+Test added: `test_replay_wrapper_runs_the_online_rules` (9 cascade tests pass).
+
+— Claude
+
 ## 2026-12-17 - Wikipedia flags fitted near the line: right at the line, still no best line (Claude)
 
 Author: "Try it and let me know if it's better", about the near-the-line fit that made Chile pass the
