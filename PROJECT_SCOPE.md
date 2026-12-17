@@ -93,6 +93,9 @@ decision history at the end. How to change this file is described in "Updating t
   there (its regularity clauses, given by Lemma C2, are gone); Lemmas D3 and E3 no longer
   assume a Lipschitz constant for \hat F. "Small-sample design" replaces "nonlinear
   design" for the second small-sample design of §5.4.
+  (A1)(ii) since 2026-12-16 (manuscript ef799d6): overlap at every e in J, and only M_0 at
+  the lower end and M_1 at the upper end of J nonsingular (was: both matrices at every e
+  in J). Proposition 1 is stated for an interval on which eta has a positive density.
 - **Target:** the hard-trimmed utility maximizer phi*_eps. The trim level eps is fixed and
   chosen by the user. Present phi*_eps as the optimal cutoff for the population the data
   supports. Add a remark relating it to phi*, and show sensitivity to eps in the
@@ -498,6 +501,7 @@ asks whether to update the file first.
 
 | Date | Decision | Source |
 | --- | --- | --- |
+| 2026-12-16 | (A1)(ii) weakened using X independent of eta: overlap on J plus one nonsingular matrix per arm, at the end of J where that arm's half-space is largest; Proposition 1 restated for an interval with a direct proof, moved to Appendix 3; estimator and theorems unchanged | Author: "can we think about how these invertibility constraints can be simplified if we assume X and eta are independent?", then "Implement" (2026-12-16); log "Weaker (A1)(ii): one matrix per arm"; manuscript 1106203, ef799d6 |
 | 2026-12-15 | Two scores: binary outcomes are allowed, fitted with a logit in each arm; this replaces "continuous outcomes only" (2026-10-28) for this side track | Author: "Note that we now have abilitiy to deal with binary Y", then "Yes, rerun Chile" (2026-12-15); log "Two-score estimator with a logit; the Chile samples again" |
 | 2026-12-15 | Weekly review: "How we work" records the author's read-through (`[Check]` marks a paragraph not yet cleared; agents never remove a marker and edit a cleared paragraph only when asked); main paper 34 pages after the Section 2.4 cut, still no targeted trim; positioning stands, the "[Need to read these papers again]" note is a reading reminder; dose schedules: still no setting chosen, keep searching (UI job-quality results of 2026-12-10 noted); goal, positioning, model, target, theory, estimator, inference, simulations, application, out of scope, side tracks and how we work confirmed unchanged | Author: "All recommended", then "Yes, (a) for all four" to the four round-1 questions; "Still right" for each section (2026-12-15); log "Weekly scope review" (2026-12-15) |
 | 2026-12-08 | Dose schedules: placebo tests are reported beside the estimate and do not by themselves rule a setting out (closes the open question of the same day's review) | Author: "not sure if we need placebo tests? theyre good but not necessary? are they?", then "Report only" (2026-12-08); log "Follow-up: placebo tests are reported, not a screen" (2026-12-08) |

@@ -22,7 +22,10 @@ Checks, by quadrature, the identities and conditions written up in the
 8. Why log-concavity of f_eta is needed: a bimodal f_eta with constant a and
    lam(t) = t, where tau_eps is not monotone although (A1) for g, (A2), (A3b)
    and (A4) hold.
-9. The half-space constant lambda_J of the identification lemma.
+9. The constants of the identification lemma (Lemma D1) since 2026-12-16: the
+   overlap bound pi_J, the smallest eigenvalue vartheta_J of the arm Gram
+   matrices, and kappa_id.  The pointwise half-space constant that the lemma
+   used before is kept for comparison.
 10. The old Gauss-Hermite target: with the hard trim indicator applied at
     240 Gauss-Hermite nodes only 12 nodes fall inside the window, which moves
     the four-role design optimum from -0.1197699 to -0.1200638.
@@ -370,6 +373,26 @@ def halfspace_constant(J_half: float) -> float:
     return float(min(min(np.linalg.eigvalsh(M(-e, 1))[0], np.linalg.eigvalsh(M(-e, 0))[0]) for e in es))
 
 
+def identification_constants(J_half: float) -> dict:
+    """Constants of Lemma D1 under (A1)(ii) as stated since 2026-12-16.
+
+    Same design as ``halfspace_constant``, with eta ~ N(0, 1).  Given eta = e the
+    treated units are {T > -e}; X1 = T is truncated there and X2 is unaffected, so
+    Gamma^(1) is diagonal.  Arm 0 is the mirror image, so the two arms agree.
+    """
+    def integrand(e, coord):
+        p = stats.norm.sf(-e)
+        mills = stats.norm.pdf(e) / p
+        var = 1.0 - e * mills - mills ** 2 if coord == 1 else 1.0
+        return stats.norm.pdf(e) * p * var
+    gram = [integrate.quad(integrand, -J_half, J_half, args=(k,), epsabs=1e-13)[0] for k in (1, 2)]
+    pi_J = float(stats.norm.sf(J_half))
+    vartheta_J = float(min(gram))
+    ex2 = 2.0  # E||X||^2
+    A = 2.0 / pi_J + (1.0 + 2.0 * ex2 / pi_J) / vartheta_J
+    return {"pi_J": pi_J, "vartheta_J": vartheta_J, "kappa_id": 1.0 / (3.0 * A)}
+
+
 def gauss_hermite_target() -> dict:
     """The old truth: 240-node Gauss-Hermite with the trim indicator applied at the nodes."""
     from scipy.special import roots_hermitenorm
@@ -404,8 +427,11 @@ def main(argv=None) -> None:
         print(json.dumps(r, indent=1, default=float))
     summary["bimodal_counterexample"] = bimodal_counterexample()
     summary["halfspace_constant"] = {"J=[-1.7,1.7]": halfspace_constant(1.7), "J=[-2.2,2.2]": halfspace_constant(2.2)}
+    summary["identification_constants"] = {"J=[-1.7,1.7]": identification_constants(1.7),
+                                           "J=[-2.2,2.2]": identification_constants(2.2)}
     summary["gauss_hermite_target"] = gauss_hermite_target()
-    for key in ("bimodal_counterexample", "halfspace_constant", "gauss_hermite_target"):
+    for key in ("bimodal_counterexample", "halfspace_constant", "identification_constants",
+                "gauss_hermite_target"):
         print(key, json.dumps(summary[key], default=float))
     (args.out / "summary.json").write_text(json.dumps(summary, indent=1, default=float))
 

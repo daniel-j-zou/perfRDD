@@ -9,6 +9,39 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-16 - Weaker (A1)(ii): one matrix per arm (Claude)
+
+Author: "can we think about how these invertibility constraints can be simplified if we assume X and eta
+are independent?", then "Implement". Manuscript 1106203 (proof of Proposition 1 to Appendix 3), ef799d6.
+
+- **Old:** M_0(e) and M_1(e) nonsingular at every e in J. **New:** 0 < P(T > phi_0 - e) < 1 on J, and only
+  M_0 at the lower end and M_1 at the upper end of J nonsingular.
+- **Why it is enough.** With X independent of eta the arm half-spaces are nested in e and the slopes are
+  pooled over eta, so only the largest half-space of each arm matters. Overlap then gives alpha and b.
+  The matrix condition is also necessary. It weakens the assumption only for discrete or mixed covariates:
+  if X has a density, both versions reduce to overlap.
+- **Constants (Lemma D1).** pi_J = overlap bound, vartheta_J = smallest eigenvalue of the two arm Gram
+  matrices (this symbol meant something else before), 1/kappa_id = 3 {2/pi_J + (1 + 2 E||X||^2/pi_J)/vartheta_J}.
+  Baseline design: pi_J .045, vartheta_J .22 on [-1.7, 1.7]; .014 and .25 on [-2.2, 2.2]. kappa_id is 7.3e-4
+  and 2.5e-4, against 3.3e-4 and 6.1e-5 before. So the guaranteed bound gains a factor of about 2 to 4 here; the gain is a
+  simpler assumption, not a more precise estimator.
+- **Taxi.** On J = [-0.410, 1.032] the treated-side share is .052 at the lower end and .515 at the upper. The
+  smallest whitened eigenvalue is .047 for M_1 at the upper end and .133 for M_0 at the lower end
+  (`taxi_theta_J`, run of 2026-11-19), so the condition holds there. X independent of eta remains the
+  assumption the taxi data depart from.
+- **Review.** Two Fable reviewers. The first found that my draft Proposition 1 put the matrix condition on the
+  trim window, which the new (A1)(ii) does not imply; it is now stated for an interval. The second read the
+  text as applied: nothing blocking, two unlisted hypotheses and some wording, fixed. In a design with a
+  binary covariate where the old condition fails, the Gram eigenvalues stay bounded away from zero in K and
+  the spline fit's errors shrink with n (scratch scripts, not kept).
+- **Not checked:** the full four-role estimator in such a design; unchanged proofs beyond their use of the
+  condition.
+
+`ds_identification_check` now reports the new constants (`identification_constants`, matched by a Monte
+Carlo run with 4 million draws) beside the old one.
+
+— Claude
+
 ## 2026-12-16 - Learning to defer: pilot results, the 4B model gives a real threshold on GSM8K (Claude)
 
 Author: "Yes, download them", then "feel free to parallelize jobs as needed". Follow-up to "pilot prepared,
