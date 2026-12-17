@@ -117,14 +117,13 @@ September runs (Codex) used the older scripts in this folder; their results are 
 `ds_section5_coverage_array.sbatch` and `ds_section5_coverage_merge.sbatch`; see the header of
 the array script for the submit commands and the run log below for what was submitted.
 
-## Model cascade, learning to defer (pilot prepared 2026-12-16, not run)
+## Model cascade, learning to defer (pilot run 2026-12-16)
 
 `online_settings.tex` §4.2: a small model answers, or the query goes to a large model. Scripts
 `experiments/scripts/cascade_{units,generate,grade,screen}.py`, tests
 `experiments/tests/test_cascade.py`. The design is in the header of `cascade_units.py`.
 
-Downloads, each needing the author's yes first (sizes and revisions read from Hugging Face on
-2026-12-16; none is gated):
+Downloaded 2026-12-16 with the author's yes (byte sizes checked against Hugging Face; none is gated):
 
 | What | Revision | Size | Licence | Where |
 |---|---|---|---|---|
@@ -140,11 +139,13 @@ Steps:
    Send `units_pilot.jsonl` and `inputs_pilot.json` up through the tab to
    `~/src/perfRDD/experiments/runs/cascade_pilot/`.
 2. Cluster: `cascade_setup.sbatch`, then the 64-unit test, then one job per model
-   (`cascade_generate.sbatch`; the submit lines are in its header).
+   (`cascade_generate.sbatch`; the submit lines are in its header). When spgpu is full, split a model
+   with `SHARDS=8 sbatch --array=0-7`: short jobs start sooner, at 2 to 4 minutes of loading per piece.
 3. Mac: copy `answers_*` and `provenance_*` back, then `cascade_grade.py` and `cascade_screen.py`
    for each small model against the same large-model answers.
 
-Cost, estimated and not measured: 2 to 3.5 GPU-hours for 4,000 units, about $0.25 to $0.45.
+Cost, measured: 3.1 GPU-hours and $0.34 for the pilot, tests included. Generation for 4,000 units took
+10 minutes (1.7B), 24 (4B) and 119 (32B-AWQ). Results: research log, 2026-12-16.
 
 ## Spending
 
@@ -227,6 +228,11 @@ months is slower still.
 | 2026-12-06 | none | login failed: port 22 of greatlakes.arc-ts.umich.edu timed out off campus; the author connected the U-M VPN, then logged in (tab "gl login") | the cluster accepts logins only from the U-M network or VPN |
 | 2026-12-06 | 423950 | pool units and BM25 retrieval (`STAGE=pool popqa_bm25.sbatch`), 8 CPUs, cluster commit f3b08c1, out `experiments/runs/popqa_pool`; the pilot's `history_answers.json` copied into the pool directory first | COMPLETED in 7:13 on gl3040; 20,000 units (PopQA evaluation questions 500-5,499 x 4 draws) |
 | 2026-12-07 | 423951 | pool generation, 20,000 units, 1 A40, `--time=03:00:00`, afterok:423950 | COMPLETED in 1:11:31 on gl1511: load 105 s, prompts 71 s, generation 4,106 s, 38.4M prompt tokens at 9,350 per second; no history answers generated (all cached); vLLM raised the temperature of the 190 units drawn below 0.01 to 0.01 (32 such units in the pilot); about $0.15 with 423950; rows, info, units meta and provenance (progress bars stripped) copied back through the tab (6,328,084-byte archive, 3 parts, sha256 matched) to local `experiments/runs/popqa_pool/`; the passages (74 MB) stay on the cluster; `~/xfer_popqa_pool.tgz` and `~/xfer_pool/` left there |
+| 2026-12-16 | 1141023 | cascade setup (`cascade_setup.sbatch`), three Qwen3 models to scratch, commit 32db289 | COMPLETED in 5:33; model weights match the published byte sizes |
+| 2026-12-16 | 1141304, 1141305 | cascade test, 64 units, 4B and 32B-AWQ, 1 A40 each | COMPLETED in 2:23 and 5:34 after about 20 minutes in the queue; one 32B answer cut at 1,024 tokens, so `MAX_TOKENS=1536` afterwards |
+| 2026-12-16 | 1143194 | cascade pilot, 1.7B, 4,000 units, out `experiments/runs/cascade_pilot` | COMPLETED in 12:04 on gl1501; copied back (2,686,097-byte archive, sha256 matched) |
+| 2026-12-16 | 1143192, 1143193 | cascade pilot, 32B-AWQ and 4B as single jobs | cancelled while pending, replaced by the arrays below (author: "feel free to parallelize jobs") |
+| 2026-12-16 | 1147746, 1147747 | cascade pilot, 32B-AWQ in 8 pieces (40 min limit) and 4B in 4 pieces (20 min limit), commit ef8d42d | all 12 COMPLETED, 16-18 and 7-8 minutes each, started 16:54 to 19:50; copied back (4,807,759-byte archive, 3 parts, sha256 matched); `~/xfer_ct/` left there |
 
 Lesson (2026-11-15): seconds per replication at n = 64k ranged from 796 to 1637 across
 standard nodes, a factor of two, so a time limit of 1.7 times the median was too tight for

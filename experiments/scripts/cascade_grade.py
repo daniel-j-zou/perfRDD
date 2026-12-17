@@ -4,8 +4,8 @@ Reads the units, the problems and one answers file per model (cascade_generate.p
 row per unit: the settings, the score Q of the small model, Y0 (small model correct), Y1 (large
 model correct) and the token counts. No GPU; rerun it whenever the grading changes.
 
-An answer is read from the last line "Answer: ...", then from \\boxed{...}, then from "the answer
-is ...". For GSM8K an answer that stopped by itself may also end in a bare number. The way each
+An answer is read from the last line "Answer: ..." (or the line after a heading "Answer:"), then from \\boxed{...}, then from "the answer is ...". An answer that stopped by itself may also end
+in a bare number (GSM8K) or be nothing but the chosen option (MMLU-Pro). The way each
 answer was read is stored (how0, how1), and an answer that cannot be read counts as wrong.
 
 Usage:
@@ -52,7 +52,11 @@ def to_letter(s):
 def extract(text, kind, finish="stop"):
     """(answer, how): a float for gsm8k, a letter for mmlu_pro, None if nothing can be read."""
     read = to_number if kind == "gsm8k" else to_letter
-    spans = [("line", m.group(1)) for m in re.finditer(r"[Aa]nswer\s*(?:\*\*)?\s*:\s*(?:\*\*)?\s*([^\n]+)", text)]
+    # The answer must be on the line of the colon: "### Final Answer:\n\nAnswer: E" is one heading and one answer.
+    head = r"[Aa]nswer[ \t]*(?:\*\*)?[ \t]*:[ \t]*(?:\*\*)?"
+    found = [(m.start(), "line", m.group(1)) for m in re.finditer(head + r"[ \t]*([^\n]+)", text)]
+    found += [(m.start(), "next line", m.group(1)) for m in re.finditer(head + r"[ \t]*\n\s*([^\n]+)", text)]
+    spans = [(how, s) for _, how, s in sorted(found)]
     boxed = [("boxed", m.group(1)) for m in re.finditer(r"\\boxed\{((?:[^{}]|\{[^{}]*\})*)\}", text)]
     phrase = [("phrase", m.group(1)) for m in re.finditer(r"[Aa]nswer is:?\s*([^\n]+)", text)]
     for group in (spans, boxed, phrase):
@@ -64,6 +68,10 @@ def extract(text, kind, finish="stop"):
         nums = re.findall(NUM, _clean(text))
         if nums:
             return float(re.sub(r"[,$\s]", "", nums[-1])), "last number"
+    if kind == "mmlu_pro" and finish == "stop":
+        m = re.fullmatch(r"\(?([A-J])(?:[).:][^\n]*)?", _clean(text))
+        if m:
+            return m.group(1), "option only"
     return None, "none"
 
 

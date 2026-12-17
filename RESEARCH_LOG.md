@@ -9,6 +9,45 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-16 - Learning to defer: pilot results, the 4B model gives a real threshold on GSM8K (Claude)
+
+Author: "Yes, download them", then "feel free to parallelize jobs as needed". Follow-up to "pilot prepared,
+nothing downloaded or run" below. 4,000 units (500 problems x 8 draws), all three models on the same
+units. W = large correct - small correct, c = 0.05. Standard errors are clustered by problem. Jobs and
+cost ($0.34): run log in `experiments/cluster/README.md`.
+
+| | 4B, GSM8K | 4B, MMLU-Pro | 1.7B, GSM8K | 1.7B, MMLU-Pro |
+|---|---|---|---|---|
+| small / large correct | .895 / .946 | .593 / .712 | .665 / .946 | .428 / .712 |
+| (ii) R^2 of log(Q + .05) on the settings | .173 | .128 | .162 | .115 |
+| (iii) E(W - c), lower half of scores | -.029 (.013) | +.039 (.020) | +.137 (.024) | +.235 (.030) |
+| (iii) E(W - c), upper half | +.031 (.018) | +.099 (.026) | +.324 (.028) | +.232 (.032) |
+| share deferred by the best threshold | 47% | 85% | 100% | 100% |
+| held-out value: threshold / always defer | .013 / .001 | .072 / .069 | .229 / .231 | .233 / .234 |
+
+- **(i) passes:** no ties. **(ii) passes within each set** but not for the sets pooled (.079 for 4B, .099 for
+  1.7B), where the difference between the sets adds variation. Report by set.
+- **(iii) The net effect changes sign only for 4B on GSM8K.** The gain from a threshold is small: about 1.3
+  points of net accuracy on held-out problems. On MMLU-Pro it is not distinguishable from always deferring.
+  With 1.7B, always deferring is best at c = 0.05; GSM8K gets an interior threshold near c = 0.25.
+- **The note's main risk did not appear.** A band of scores never beat the threshold by more than 0.0001 on
+  held-out problems, and the net effect does not fall significantly in the top tenth.
+- **The model's assumptions.** Temperature does most of the work, worked examples some (GSM8K), unrelated
+  text none (R^2 drop 0.0001, about half of the prompt). With log(Q + 0.05) the temperature slope is
+  almost three times larger for hard problems (GSM8K, 4B: .13 against .36) and the residual spreads 1.7
+  times wider at high temperature. With log(Q + 0.001) these are .57 against .74 and 1.2 times. Q is far
+  below 0.05 here (median .02), so the retrieval setting's shift should not be reused.
+- **A grading fault was found and fixed before these numbers.** "### Final Answer:" followed by "Answer: E" on
+  a later line was read as no answer, mostly for the 32B model. The fix turned 34 of its answers, 1 of 4B's
+  and 4 of 1.7B's from wrong to right and none the other way; regression test added. 38 of the 32B model's
+  MMLU-Pro answers were cut at 1,536 tokens and count as wrong.
+- **(iv)** A 20,000-unit pool with 4B and 32B needs 12 GPU-hours of generation, about $1.30 plus loading.
+
+Suggested for the pool, author's decision: Qwen3-4B as the small model, GSM8K as the main set, score
+log(Q + 0.001), and no unrelated text. The estimator itself has not been run on these data.
+
+— Claude
+
 ## 2026-12-16 - Wikipedia edit flags: small real effects, the published jumps do not hold, the estimator fails its test (Claude)
 
 Author: "wikipedia is in downloads". Follow-up to the entry below and to the third scan, which ranked this

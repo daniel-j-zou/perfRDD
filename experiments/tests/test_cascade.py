@@ -125,6 +125,15 @@ class CascadeTest(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(cg.grade(text, gold, kind), (ok, how))
 
+    def test_answer_below_a_heading(self):
+        for text, want in [("x = 1\n\n### Final Answer:\n\nAnswer: E", "E"), ("### **Answer:**\nAnswer: C", "C"),
+                           ("### Final Answer:\n**Answer: G**", "G"), ("### Final Answer:\n\n**J**", "J"),
+                           ("Answer: B would be wrong.\n\n### Final Answer:\n(D) 4 m", "D"),
+                           ("### Final Answer:\nAnswer: F. 16.6 in.", "F"), ("E. Outer core", "E"), ("G", "G"),
+                           ("Answer: None of the given options.", None), ("A long answer without a choice", None)]:
+            self.assertEqual(cg.extract(text, "mmlu_pro")[0], want, text)
+        self.assertEqual(cg.extract("### Final Answer:\n\nAnswer: 1,250", "gsm8k")[0], 1250)
+
     def test_cut_answer_is_not_read_from_a_bare_number(self):
         self.assertEqual(cg.grade("First, 5 + 4 = 9", "9", "gsm8k", finish="length"), (0, "none"))
 

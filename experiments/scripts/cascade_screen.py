@@ -11,8 +11,8 @@ for each problem set and for the sets together:
      a < Q <= b), chosen on half of the problems and valued on the other half. A band wins when the
      large model also fails on the hardest problems, the risk named in the note.
   G. check (iv): GPU time for a 20,000-unit pool from the measured throughput.
-Standard errors are clustered by problem. The score is log(Q + 0.05) in B-D, as in the retrieval
-setting; a threshold on it is a threshold on Q.
+Standard errors are clustered by problem. The score is log(Q + shift) in B-D, shift 0.05 as in the
+retrieval setting unless --shift says otherwise; a threshold on it is a threshold on Q.
 
 Usage:
   python cascade_screen.py --rows rows_4b_32b.jsonl --info answers_4b_info.json answers_32b_info.json --out report_4b.md
@@ -117,7 +117,7 @@ def band_against_threshold(q, w, g, n_split=200, seed=1):
     return np.array(out)
 
 
-def report(rows, title, cost, score="Q"):
+def report(rows, title, cost, score="Q", shift=SHIFT):
     out = []
     P = out.append
     rows = [r for r in rows if r.get(score) is not None and np.isfinite(r[score])]
@@ -145,11 +145,11 @@ def report(rows, title, cost, score="Q"):
         m = np.isfinite(v)
         if m.sum() > 100 and 0 < Y0[m].mean() < 1:
             P(f"| {lab} | {auc(v[m], 1 - Y0[m]):.3f} | {stats.spearmanr(v[m], W[m])[0]:.3f} | "
-              f"{ols(np.log(v[m] + SHIFT), X[m], g[m])[2]:.3f} |")
+              f"{ols(np.log(v[m] + shift), X[m], g[m])[2]:.3f} |")
 
-    y = np.log(Q + SHIFT)
+    y = np.log(Q + shift)
     coef, se, r2, eta = ols(y, X, g)
-    P(f"\n## B. Check (ii): the settings and the score, log(Q + {SHIFT})\n\nR^2 = {r2:.3f} (raw Q: {ols(Q, X, g)[2]:.3f}). "
+    P(f"\n## B. Check (ii): the settings and the score, log(Q + {shift})\n\nR^2 = {r2:.3f} (raw Q: {ols(Q, X, g)[2]:.3f}). "
       f"The note asks for 0.1 to 0.9. Problems alone explain {1 - np.sum(demean(y, g) ** 2) / np.sum((y - y.mean()) ** 2):.3f}.\n")
     P("| setting | coefficient (t) | R^2 drop without it |\n|---|---|---|")
     for j, c in enumerate(SETTINGS):
@@ -231,14 +231,15 @@ def main(argv=None):
     ap.add_argument("--cost", type=float, default=0.05)
     ap.add_argument("--gpu-rate", type=float, default=0.13, help="dollars per A40-hour (2026-12-07: $0.15 for 1.2 hours)")
     ap.add_argument("--score", default="Q", choices=sorted(SCORES))
+    ap.add_argument("--shift", type=float, default=SHIFT, help="added to the score before the logarithm")
     ap.add_argument("--fake", type=int, default=0)
     ap.add_argument("--fake-band", action="store_true")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     rows = fake_rows(a.fake, a.fake_band) if a.fake else read_jsonl(a.rows)
-    parts = [report([r for r in rows if r["set"] == s], s, a.cost, a.score) for s in sorted({r["set"] for r in rows})]
+    parts = [report([r for r in rows if r["set"] == s], s, a.cost, a.score, a.shift) for s in sorted({r["set"] for r in rows})]
     if len(parts) > 1:
-        parts.append(report(rows, "both sets together", a.cost, a.score))
+        parts.append(report(rows, "both sets together", a.cost, a.score, a.shift))
     if a.info:
         parts.append(pool_cost([read_json(p) for p in a.info], a.gpu_rate))
     with open(a.out, "w") as f:
