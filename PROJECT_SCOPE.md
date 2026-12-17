@@ -353,7 +353,10 @@ only when the author asks; it does not change the sections above.
   penalized fit. The local jump in 1995-2002 mostly goes away without the births recorded
   at exactly 1500 g; it is clear in 1985-1991, log 2026-11-12. Finding of 2026-12-16: the
   1546 g optimum needs constant covariate slopes, which the births reject; with the slopes
-  free it is 1290 g or the 1200 g edge). The write-up of this setting with its method is
+  free it is 1290 g or the 1200 g edge. Second finding of 2026-12-16: at false lines, where no treatment
+  changes, the same model reports up to 4.4 points against 3.0 at 1500 g; for Chile same-year enrollment, a logit
+  fitted only on scores of 400-510 is within about 1 point of zero at false lines and gives an interior line,
+  464 at c = 0.10, `experiments/datasets/FALSE_LINE_TEST_20261216.md`). The write-up of this setting with its method is
   `../manuscript/binary_outcome_vlbw.tex` (2026-11-11). Decision 2026-11-12: the method is the
   logit on both arms (spline tails or empirical tails, the latter the default); the linear probability
   model is kept only as the contrast and the additive-effect route is dropped. Decision 2026-11-19: W stays the difference of survival

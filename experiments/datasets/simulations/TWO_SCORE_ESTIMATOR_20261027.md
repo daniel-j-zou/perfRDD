@@ -314,3 +314,7 @@ Effect of eligibility near 458, in points of enrollment (local: local linear, 20
   their own higher cutoffs. So the cutoff at a given cost is too low: 458 is optimal at
   c = 0.15-0.17 in the same-year fits, but the local jumps there are 0.09-0.11.
 - No bootstrap was run; the rotation values are in `runs/two_score_chile_logit/summary.json`.
+
+**Follow-up, 2026-12-16.** The overstated effect at 458 comes from fitting all scores. With averages of 400-510 only, the
+logit gives 8.5 points (same year) and 5.8 (next year), close to the local jumps, and the same-year best lines are
+464, 482 and 498 at c = 0.10, 0.15 and 0.20. See `../FALSE_LINE_TEST_20261216.md`.

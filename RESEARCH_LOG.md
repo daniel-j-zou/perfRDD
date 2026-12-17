@@ -9,6 +9,38 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-16 - False lines: the birth-weight effect is within the method's error; Chile works when fitted near the line (Claude)
+
+Author: "Run the test". Follow-up to "Wikipedia edit flags" and "Birth weight: a line that depends on gestation"
+(both today) and "Two-score estimator with a logit" (2026-12-15). The binary-outcome estimator was run at lines
+where everybody on both sides has the same real treatment, so the true effect is zero. Tables, design and limits:
+`experiments/datasets/FALSE_LINE_TEST_20261216.md`. Scripts `false_line_test.py` and `false_line_shift.py`, with
+tests. Standard errors from 8 disjoint parts; no bootstrap.
+
+| | effect at the real line | local jump there | effects at false lines |
+|---|---|---|---|
+| birth weight 1995-2002, all births | 3.0 (0.05) at 1500 g | 0.1 (0.3) | 0.4, 0.2, -0.1 above 1500 g; 4.3, 4.4 below |
+| the same, births within 250 g | 0.9 (0.1) | 0.1 (0.3) | 0.3, 0.1, 0.0 above; 0.7 below |
+| Chile same year, all scores | 15.8 (0.5) at 458 | 9.3 (0.7) | -0.6 to 1.8 |
+| Chile same year, scores 400-510 | 8.5 (0.6) | 9.3 (0.7) | -0.4 to 1.0 |
+
+- **Birth weight:** the 3-point effect and the 1546 g line are not supported. The effect at 1500 g falls from 3.0 to
+  0.9 as the births used get closer to the line, and no best line inside 1200-1800 g is left at costs of 2 or 3 points.
+- **Chile, same-year enrollment:** the overstated effect of 2026-12-15 came from fitting all scores. Near the line
+  the effect is the right size, the false lines are near zero, and the best line is 440, 464, 482 and 498 at costs
+  of 5, 10, 15 and 20 points. Same in each cohort, for a second split, for richer X and for ranges of 40 to 80 points
+  on each side (within 10 points). With 27 points, which leaves out the loan line at 485, the curve is flatter: 378,
+  450, 500 and 550. Subtracting the error of each false line moves the lines by at most 8 points.
+- **Chile, next-year enrollment:** right size at the line (5.8 against 4.9), but the best line changes with the range.
+- **This revises** "Not a main example" (2026-12-15) for same-year enrollment as far as the overstated effect goes, and
+  "no binary setting in hand has a dependable interior optimum" (today). Whether to use Chile is the author's call.
+- **Caveat:** the range 400-510 was picked after the run with all scores. The test cannot show an error that exists
+  only near 458. Reading and math weights were not re-estimated, and the costs are illustrative.
+- **Open, for the author:** `../manuscript/binary_outcome_vlbw.tex` still uses birth weight as its worked example (not
+  edited). Not tried: the same near-the-line fit on the Wikipedia flags.
+
+— Claude
+
 ## 2026-12-16 - Catalogue of every data source, with the author's verdict kept apart from ours (Claude)
 
 **Request (author):** "I want some control over the data we have. We download and test a lot of datasets. We

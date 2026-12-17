@@ -333,3 +333,15 @@ those births `arms` gives 1300 g and `vary` 1200 g, the edge (effect at the line
 round hundreds dropped, the best flat line at that cost is 1525 g (`const`), 1290 g (`arms`) and
 1200 g, the edge (`vary`). At 2 points it is 1800 (edge), 1440 and 1200 g (edge). So the interior
 optimum near 1546 g depends on the constant slopes, which the births reject.
+
+## False lines (2026-12-16)
+
+The estimator was run at lines where no care changes, with births from one side of 1500 g only. Tables and design:
+`../FALSE_LINE_TEST_20261216.md`.
+
+- The constant-slope logit behind the 1546 g line reports 3.0 points at 1500 g and also 4.3 and 4.4 points at 1050
+  and 1250 g, where every infant gets the care (1995-2002). Above 1500 g its false effects are under 1 point.
+- With births within 250 g of the line the effect at 1500 g is 0.9 points (se 0.1), against false effects of up to 0.8,
+  and no best line is inside the range at a cost of 2 or 3 points.
+- This replaces the reading in `OTHER_LINES_20261112.md`, whose runs used the penalized fit and births on both sides of
+  1500 g, so the true effect there was not zero.

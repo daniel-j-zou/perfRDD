@@ -83,3 +83,11 @@ penalty), estimated cutoff on (CL + M1)/2 with the weights fixed:
   models overstate the effect at 458 by 6 points or more. See `../simulations/TWO_SCORE_ESTIMATOR_20261027.md`,
   "Binary outcomes".
 - The costs are illustrative, not derived from data.
+
+## Fit only near the line (2026-12-16)
+
+The runs above use every score. At false lines, where eligibility does not change, that fit is off by up to 2 points at
+the line and 8 points 60 points away. With averages of 400-510 only (98,940 students, same-year enrollment, cohorts 2024
+and 2025) the error is about 1 and 2.5 points, the effect at 458 is 8.5 points (se 0.6; local jump 9.3), and the best
+line is 440, 464, 482 and 498 at costs of 5, 10, 15 and 20 points. It holds in each cohort and for ranges of 40 to 80 points
+on each side, but not for 27. Next-year enrollment has no stable best line. Tables: `../FALSE_LINE_TEST_20261216.md`.

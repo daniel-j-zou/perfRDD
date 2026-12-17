@@ -18,7 +18,8 @@ in the source. "Not checked" means exactly that.
 
 No binary setting in hand has a trustworthy interior optimum. At 1500 g it depends on constant
 slopes, and the local jump is far below the global fit. In Chile the interior cutoff rests on
-enrollment in the same year. So this scan gave most weight to (a) a switch that is sharp in the
+enrollment in the same year. (Later the same day: fitted only on scores near the line, the Chile same-year
+result passes a false-line test and the birth-weight one does not; `FALSE_LINE_TEST_20261216.md`.) So this scan gave most weight to (a) a switch that is sharp in the
 rule itself, (b) a published jump that is clearly nonzero, and (c) evidence that the effect
 changes along the score.
 
