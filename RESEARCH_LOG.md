@@ -9,6 +9,26 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-17 - Choosing the interval of Proposition 1; (A1)(ii) checked on the taxi data (Claude)
+
+Author: "add a note for how we choose \bar e and the consquences of positive density on the real line,
+where each is necessary". Follow-up to "Weaker (A1)(ii): one matrix per arm" (2026-12-16). Manuscript
+(this push): notes in Sections 2.3 and 4.1, Appendices 3 and 5.
+
+- **The interval of Proposition 1 is not estimated.** The proposition needs only that one exists. If eta has
+  a positive density on the whole line, a wide enough interval always works once E(X~X~') is nonsingular:
+  M_1(e) -> E(X~X~') as e -> infinity by dominated convergence, and M_0 likewise at minus infinity. So for
+  identification of the slopes the matrix condition is mild; the slopes are the same at every eta.
+- **Estimation is different.** The fit uses only units with eta-hat in J, so (A1)(ii) is needed at the ends
+  of J, which cannot move far into the tails (kappa_id <= pi_J/6).
+- **Taxi, epsilon = .05, J = [-0.410, 1.032].** `taxi_theta_J` rerun 2026-12-17, same values as 2026-11-19.
+  Whitened covariates: smallest eigenvalue .047 for M_1 at the upper end (51.5% of rides), .133 for M_0 at
+  the lower end (94.8%). Overlap on J at least .052. Not checked at epsilon = .075 and .10, where the
+  lower end of J is higher.
+- **Review.** A Sonnet reviewer found nothing blocking, five wording points, all fixed.
+
+— Claude
+
 ## 2026-12-16 - False lines: the birth-weight effect is within the method's error; Chile works when fitted near the line (Claude)
 
 Author: "Run the test". Follow-up to "Wikipedia edit flags" and "Birth weight: a line that depends on gestation"
