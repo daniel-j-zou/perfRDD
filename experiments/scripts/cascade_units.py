@@ -20,11 +20,15 @@ Randomized settings, the note's list:
   n_examples     0-4 worked examples in the system prompt: the first n of a fixed list of four
                  (per set for GSM8K, per subject for MMLU-Pro)
   template       one of four system prompts
+With --no-context every context_words is 0 and the other settings keep their values. The pilot
+(2026-12-16) found that the unrelated text does not move the score, so the pool leaves it out.
 
 Usage:
   python cascade_units.py --data experiments/runs/cascade_data \
       --context experiments/runs/popqa_pilot/passages_pilot.jsonl \
       --stage pilot --outdir experiments/runs/cascade_pilot
+  python cascade_units.py --data experiments/runs/cascade_data --no-context --sets gsm8k \
+      --stage pool --outdir experiments/runs/cascade_pool
 """
 import argparse
 import json
@@ -39,7 +43,7 @@ SETS = ("gsm8k", "mmlu_pro")
 N_EXAMPLES = 4
 MAX_CONTEXT_WORDS = 1500
 N_CONTEXT_BANK = 1500
-STAGES = {"pilot": (0, 250, 8), "pool": (250, 2750, 4)}  # eval slice [a, b) per set, draws per problem
+STAGES = {"pilot": (0, 250, 8), "pool": (250, 5250, 4)}  # eval slice [a, b) per set, draws per problem
 LETTERS = "ABCDEFGHIJ"
 
 TEMPLATES = [
@@ -140,7 +144,7 @@ def read_context(path):
     return [texts[ids[j]] for j in keep]
 
 
-def draw_units(evals, name, stage, n_bank):
+def draw_units(evals, name, stage, n_bank, context=True):
     a, b, draws = STAGES[stage]
     if b > len(evals):
         raise ValueError(f"{name}: stage {stage} needs {b} problems, the set has {len(evals)}")
@@ -157,6 +161,8 @@ def draw_units(evals, name, stage, n_bank):
                 template=int(rng.integers(len(TEMPLATES))),
                 context_ids=[int(j) for j in rng.choice(n_bank, 40, replace=False)],
                 seed=int(rng.integers(2 ** 31 - 1))))
+            if not context:                                         # after the draws, so the rest is unchanged
+                units[-1].update(context_words=0, context_ids=[])
     return units
 
 
@@ -190,17 +196,20 @@ def messages(unit, inputs):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--data", required=True, help="directory with gsm8k/ and mmlu_pro/ parquet files")
-    ap.add_argument("--context", required=True, help="PopQA passages file, the source of the context")
+    ap.add_argument("--context", help="PopQA passages file, the source of the context")
+    ap.add_argument("--no-context", action="store_true", help="no unrelated text in any prompt")
     ap.add_argument("--stage", choices=sorted(STAGES), default="pilot")
     ap.add_argument("--sets", nargs="+", choices=SETS, default=list(SETS))
     ap.add_argument("--outdir", required=True)
     args = ap.parse_args(argv)
-    bank = read_context(args.context)
+    if args.no_context == bool(args.context):
+        ap.error("give either --context or --no-context")
+    bank = [] if args.no_context else read_context(args.context)
     inputs = dict(problems={}, examples={}, context=bank)
     units = []
     for name in args.sets:
         evals, examples = eval_and_examples(args.data, name)
-        new = draw_units(evals, name, args.stage, len(bank))
+        new = draw_units(evals, name, args.stage, len(bank) or N_CONTEXT_BANK, not args.no_context)
         used = {u["pid"] for u in new}
         inputs["problems"].update({r["pid"]: dict(question=r["question"], gold=r["gold"], category=r["category"])
                                    for r in evals if r["pid"] in used})

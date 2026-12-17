@@ -152,7 +152,8 @@ def report(rows, title, cost, score="Q", shift=SHIFT):
     P(f"\n## B. Check (ii): the settings and the score, log(Q + {shift})\n\nR^2 = {r2:.3f} (raw Q: {ols(Q, X, g)[2]:.3f}). "
       f"The note asks for 0.1 to 0.9. Problems alone explain {1 - np.sum(demean(y, g) ** 2) / np.sum((y - y.mean()) ** 2):.3f}.\n")
     P("| setting | coefficient (t) | R^2 drop without it |\n|---|---|---|")
-    for j, c in enumerate(SETTINGS):
+    varies = [(j, c) for j, c in enumerate(SETTINGS) if np.ptp(X[:, j]) > 0]     # the pool has no unrelated text
+    for j, c in varies:
         P(f"| {LABEL[c]} | {coef[1 + j]:.4f} ({coef[1 + j] / se[1 + j]:.1f}) | {r2 - ols(y, np.delete(X, j, 1), g)[2]:.4f} |")
     P("| template | " + ", ".join(f"{coef[4 + k]:.3f} ({coef[4 + k] / se[4 + k]:.1f})" for k in range(3))
       + f" | {r2 - ols(y, X[:, :3], g)[2]:.4f} |")
@@ -164,12 +165,12 @@ def report(rows, title, cost, score="Q", shift=SHIFT):
     cw, sw, _, _ = ols(demean(y, g), demean(np.column_stack([X, X[:, :3] * mc[:, None]]), g), g, intercept=False)
     q10, q90 = np.quantile(m - m.mean(), [.1, .9])
     P("| setting | slope, easy (10%) | slope, hard (90%) | t of the change |\n|---|---|---|---|")
-    for j, c in enumerate(SETTINGS):
+    for j, c in varies:
         b, d = cw[j], cw[X.shape[1] + j]
         P(f"| {LABEL[c]} | {b + d * q10:.4f} | {b + d * q90:.4f} | {d / sw[X.shape[1] + j]:.1f} |")
 
     P("\n## D. Spread of the residual by setting\n\n| setting | sd of eta-hat by group | largest / smallest |\n|---|---|---|")
-    for c in SETTINGS + ["template"]:
+    for c in [c for _, c in varies] + ["template"]:
         v = np.array([r[c] for r in rows], float)
         if c in ("n_examples", "template"):
             groups = [v == l for l in np.unique(v)]

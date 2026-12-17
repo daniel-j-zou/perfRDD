@@ -120,6 +120,20 @@ class CascadeTest(unittest.TestCase):
         temp = np.array([u["temperature"] for u in units]); words = np.array([u["context_words"] for u in units])
         assert abs(temp.mean() - 0.5) < 0.02 and abs(words.mean() - 750) < 30 and abs(np.corrcoef(temp, words)[0, 1]) < 0.05
 
+    def test_no_context_keeps_the_other_settings(self):
+        tmp = self.data.parent
+        with contextlib.redirect_stderr(io.StringIO()):
+            cu.main(["--data", str(tmp), "--no-context", "--sets", "gsm8k", "--outdir", str(tmp / "plain")])
+        units, inputs = load(tmp / "plain")
+        assert len(units) == 2000 and not inputs["context"]
+        before = {u["unit_id"]: u for u in load(self.data)[0]}
+        for u in units:
+            old = before[u["unit_id"]]
+            assert all(u[k] == old[k] for k in ("temperature", "n_examples", "template", "seed")) and u["context_words"] == 0
+        assert cu.messages(units[0], inputs)[1]["content"].startswith("Question:")
+        rows = [dict(r, context_words=0) for r in cs.fake_rows(800)]
+        assert "context (per" not in cs.report(rows, "x", 0.05)
+
     def test_grading(self):
         for text, kind, gold, ok, how in GRADING:
             with self.subTest(text=text):
