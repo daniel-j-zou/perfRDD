@@ -86,4 +86,52 @@ as a whole, not the sum of a part from X and a separate part from the residual. 
 range, but not an example for the estimator. Many lines at different scores identify the effect better
 than one line and a model.
 
+## Fit only near the line (2026-12-17)
+
+Author: "Try it and let me know if it's better", about the change that made Chile pass the false-line test.
+Script `experiments/scripts/wiki_false_line.py` (`--summary` prints the comparison below); test in
+`experiments/tests/test_false_line.py`; outputs in the git-ignored `experiments/runs/false_line_test/`.
+
+English, "likely" line, 38.7 million edits from 20 February 2019. Score s = log-odds of the probability minus
+the log-odds of the line, so the line is at s = 0 (probability 0.63). The outcome is fitted only on edits
+within 0.4 of the line (probability 0.54 to 0.72), not everywhere between the "maybe" and "very likely"
+lines. Seven false lines with arms of the same width, at probabilities 0.25 to 0.86. Trim 0.05, four roles
+rotated, SE from 8 random parts. Points; the local jump at the real line is +1.61 (SE 0.21).
+
+| fit | real line | false lines, at the line | false lines, 0.3 away | misfit near the line |
+|---|---|---|---|---|
+| between the neighbouring lines, as on 16 Dec | -0.67 (0.06) | -0.45 to -1.22 | up to 2.1 | -0.8 to -1.5 |
+| within 0.4 | +1.19 (0.17) | -0.20 to -1.07 | up to 1.5 | -0.6 to -1.4 |
+| within 0.4, X slopes differ by arm | +1.59 (0.17) | -0.78 to +0.12 | up to 6.4 | -0.3 to +0.2 |
+| within 0.4, a shared curve in the score | +1.64 (0.17) | -0.71 to +0.18 | up to 2.1 | -0.7 to -0.3 |
+| within 0.8, a shared curve in the score | +1.20 (0.11) | -0.69 to -1.09 | up to 2.5 | -0.8 to -0.4 |
+
+"0.3 away" is 0.3 in s, about 0.07 in probability. The first row uses the same trim and measures as the
+others, so its numbers differ from the table above.
+
+- **At the line: better, and now right.** With X slopes that differ by arm, or with a shared curve, the
+  effect at 0.63 is 1.6 points, the same as the local jump. False lines give -0.3 to +0.2 at six of seven
+  lines and -0.7 to -0.8 at the one at 0.80.
+- **Away from the line: still wrong.** 0.07 in probability from the line, false lines report errors up to
+  1.5 to 6.4 points, and the error has the same shape at every line, real or false. The shared fit and the
+  curve report an effect that falls with the score. Slopes that differ by arm report one that rises steeply
+  (-3.4 to +7.2 points at the real line), and give a best line inside the range at every false line too.
+- **Why.** Without an effect (`--simulate`: Y drawn from one logit) all three fits are within 0.4 points
+  (one value 0.7), and the fit matches the outcomes. So the method is sound and the model does not fit the
+  real edits. With one X slope for both arms, observed minus fitted is about +1 to +4.5 points at both
+  edges of each window and -1 at the line. That is what a shared slope leaves when the true X slope
+  differs on the two sides. Separate slopes absorb it, but then the change in slope is read as an effect
+  that grows with the score.
+- **After subtracting the false lines' average error,** as was done for Chile, the effect is flat:
+  1.1 to 1.7 points (shared X slope) and 1.5 to 1.8 (shared curve) from probability 0.56 to 0.70. The
+  error varies by 0.2 to 0.5 points from one false line to the next. A flat effect has no best line inside
+  this range. Lower the line if a color costs less than about 1.6 undone edits per 100, raise it if more.
+  The jumps at the three lines (+0.1, +1.4, +2.4 at 0.15, 0.63, 0.93) grow by about 0.25 points over
+  0.07, too little to see here.
+- A window of 0.8 is worse than 0.4 at the false lines (-0.7 to -1.2 at the line).
+
+**Verdict.** Better than on 16 December. With a flexible enough fit, the effect at the line is now measured
+correctly (1.6 points). The best line still cannot be read off, because 0.07 from the line the model's
+error is as large as the effect. Not an example for the estimator.
+
 **Not in the file:** edits by bots, edits undone by bots, and edits undone by their own author.

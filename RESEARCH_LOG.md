@@ -9,6 +9,37 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-17 - Wikipedia flags fitted near the line: right at the line, still no best line (Claude)
+
+Author: "Try it and let me know if it's better", about the near-the-line fit that made Chile pass the
+false-line test. Follow-up to "Wikipedia edit flags" and "False lines" (both 2026-12-16). Script
+`experiments/scripts/wiki_false_line.py`; tables in `experiments/datasets/wiki_ores/README.md`. No bootstrap.
+
+English, "likely" line (probability 0.63), 38.7 million edits from 20 February 2019. Outcome fitted only on
+edits within 0.4 log-odds of the line (probability 0.54-0.72); seven false lines with the same width at
+0.25-0.86. Points; local jump at the real line +1.61 (SE 0.21).
+
+| fit | real line | false lines, at the line | false lines, 0.07 away |
+|---|---|---|---|
+| all edits between the neighbouring lines | -0.67 | -0.45 to -1.22 | up to 2.1 |
+| within 0.4 log-odds | +1.19 | -0.20 to -1.07 | up to 1.5 |
+| within 0.4, X slopes differ by arm | +1.59 | -0.78 to +0.12 | up to 6.4 |
+| within 0.4, shared curve in the score | +1.64 | -0.71 to +0.18 | up to 2.1 |
+
+- Better at the line: the last two fits get the effect at the line right, and six of seven false lines give
+  -0.3 to +0.2.
+- Not away from it: the error 0.07 from the line has the same shape at every line, real or false, and is as
+  large as the effect. Separate slopes also give an interior best line at every false line.
+- Simulation without an effect: all fits within about 0.4 points (one 0.7) and no misfit. So the method is
+  sound; one X slope for both arms does not fit the edits (misfit +1 to +4.5 points at the window edges,
+  -1 at the line).
+- Real minus the false lines' average error: flat, 1.1 to 1.8 points from probability 0.56 to 0.70, so no
+  best line inside this range.
+- Verdict: better than on 16 December, still not an example for the estimator. Chile same-year enrollment
+  remains the only binary setting with a dependable interior line.
+
+— Claude
+
 ## 2026-12-17 - Follow-up: (A1)(ii) can be checked on the data (Claude)
 
 Author: "Also, write why it is a checkable condition", then "and a quick comment in section 2 where we first

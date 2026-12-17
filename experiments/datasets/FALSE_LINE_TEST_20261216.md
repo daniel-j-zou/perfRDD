@@ -16,6 +16,9 @@ errors move Chile's best line); test `experiments/tests/test_false_line.py`; out
   most 8 score points. With all scores, as reported on 2026-12-15, the effect is 15.8 and the test shows it.
 - **Chile, next-year enrollment: not stable.** Right size at the line, but the best line depends on how wide
   a range of scores is used.
+- **Wikipedia edit flags (added 2026-12-17): right at the line, not away from it.** Fitted near the line,
+  the effect at the "likely" line is 1.6 points, as the local jump says, but false lines show errors of up
+  to 1.5 to 6.4 points 0.07 away, so there is still no best line.
 
 ## Design
 
@@ -123,6 +126,19 @@ the curve itself.)
   or stays flat, so the rise is not produced by the method.
 - **What a best line means here:** at a cost of 10 points (making 100 more students eligible is worth it if at least 10
   more enroll) the best line is about 463. The line in force, 458, is best at a cost of about 9 points.
+
+## Wikipedia edit flags (follow-up, 2026-12-17)
+
+Author: "Try it and let me know if it's better". The same near-the-line fit for the "likely damaging" line
+on English Wikipedia (`experiments/scripts/wiki_false_line.py`; tables in `wiki_ores/README.md`).
+
+- Better at the line: with X slopes that differ by arm, or a shared curve in the score, the effect at the
+  line is 1.6 points, the same as the local jump, and false lines give -0.3 to +0.2 (one -0.7). With all
+  edits between the neighbouring lines it was -0.7 at the real line and down to -1.2 at false lines.
+- Not away from it: 0.07 in probability from the line, false lines report 1.5 to 6.4 points of error, with
+  the same shape at every line, against an effect of 1.6. No best line can be read off.
+- The simulation without an effect passes (errors within about 0.4), so the model, not the method, is at
+  fault: a single X slope for both arms does not fit the edits.
 
 ## Limits
 
