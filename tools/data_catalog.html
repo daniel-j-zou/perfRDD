@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data sources</title>
+<style>
+:root { color-scheme: light dark;
+  --page:#f9f9f9; --surface:#fff; --ink:#191919; --ink2:#666; --grid:#e7e7e7; --axis:#c2c2c2;
+  --series:#257de0; --warn:#fbb315; --ring:rgba(11,11,11,.10); }
+@media (prefers-color-scheme: dark) { :root {
+  --page:#0b0b0b; --surface:#191919; --ink:#efefef; --ink2:#9c9c9c; --grid:#303030; --axis:#474747;
+  --series:#338ced; --ring:rgba(255,255,255,.10); } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--ink); font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+main { max-width:1180px; margin:0 auto; padding:28px 24px 110px; }
+h1 { font-size:22px; margin:0; } h2 { font-size:17px; margin:0 0 2px; } h3 { font-size:14px; margin:18px 0 4px; }
+h3:first-child { margin-top:0; } p { margin:0 0 8px; max-width:78ch; } a { color:var(--series); }
+header { display:flex; flex-wrap:wrap; gap:4px 20px; align-items:baseline; margin-bottom:6px; }
+.quiet { color:var(--ink2); } .fine { font-size:13px; }
+button { font:inherit; font-weight:600; padding:7px 16px; border-radius:8px; border:0; cursor:pointer; background:var(--ink); color:var(--surface); }
+button:disabled { opacity:.6; cursor:default; }
+.chip { font-size:13px; font-weight:400; padding:3px 10px; background:transparent; color:var(--ink); border:1px solid var(--axis); }
+.chip[aria-pressed=true] { background:var(--ink); color:var(--surface); border-color:var(--ink); }
+:focus-visible { outline:2px solid var(--series); outline-offset:2px; }
+input, select, textarea { font:inherit; color:var(--ink); background:var(--page); border:1px solid var(--axis); border-radius:6px; padding:6px 8px; width:100%; min-width:0; }
+.filters { background:var(--surface); border:1px solid var(--ring); border-radius:10px; padding:14px 16px; margin:14px 0 18px; }
+.row { display:grid; grid-template-columns:2fr repeat(5,1fr); gap:10px; } .row label, .mine label { display:grid; gap:3px; font-size:13px; color:var(--ink2); }
+.chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; align-items:center; }
+.group { margin:22px 0 0; } .list { background:var(--surface); border:1px solid var(--ring); border-radius:10px; margin-top:6px; }
+details.item { border-top:1px solid var(--grid); } details.item:first-child { border-top:0; }
+details.item > summary { list-style:none; cursor:pointer; padding:11px 16px; display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1.5fr) 150px; gap:4px 20px; }
+summary::-webkit-details-marker { display:none; } details.item > summary:hover { background:var(--page); }
+details.item[open] > summary { background:var(--page); border-bottom:1px solid var(--grid); border-radius:10px 10px 0 0; }
+.name { font-weight:600; } .own { font-weight:600; } .own.none { font-weight:400; color:var(--ink2); }
+.body { padding:16px; display:grid; grid-template-columns:minmax(0,1fr) 330px; gap:8px 32px; }
+table { border-collapse:collapse; width:100%; } th { text-align:left; font-weight:600; vertical-align:top; } td { vertical-align:top; }
+.facts th { width:120px; padding:3px 12px 3px 0; } .facts td { padding:3px 0; overflow-wrap:anywhere; }
+.results th, .results td { border-top:1px solid var(--grid); padding:7px 14px 7px 0; } .results th { width:150px; font-size:14px; }
+.results details > summary { cursor:pointer; color:var(--ink2); font-size:13px; } blockquote { margin:4px 0; padding-left:10px; border-left:2px solid var(--axis); font-size:13px; overflow-wrap:anywhere; }
+ul { margin:0; padding-left:18px; } li { margin:0 0 5px; max-width:78ch; }
+aside { align-self:start; position:sticky; top:12px; } .ours, .mine { border:1px solid var(--axis); border-radius:8px; padding:12px 14px; margin-bottom:12px; }
+.mine { border:2px solid var(--ink); } .mine .chips { margin:6px 0 10px; } textarea { min-height:84px; resize:vertical; }
+.save { position:fixed; left:0; right:0; bottom:0; background:var(--surface); border-top:1px solid var(--axis); padding:10px 24px; display:flex; gap:16px; align-items:center; justify-content:center; }
+[hidden] { display:none !important; }
+@media (max-width:900px) { .row { grid-template-columns:1fr 1fr; } .row label:first-child { grid-column:1/-1; } .body, details.item > summary { grid-template-columns:minmax(0,1fr); } aside { position:static; } }
+</style>
+</head>
+<body>
+<main>
+<header><h1>Data sources</h1><span class="quiet">@@SOURCES@@ with data or code here, @@CONSIDERED@@ considered and never set up. Built @@DATE@@.</span></header>
+<p class="quiet">Each source shows what was measured first, then the agents’ verdict and the choices it rests on. Your own verdict is kept separately and overrides ours.</p>
+<div class="filters">
+  <div class="row">
+    <label>Search<input id="q" type="search" placeholder="name, score, outcome, result"></label>
+    <label>Status<select id="status"></select></label>
+    <label>Rule<select id="rule"></select></label>
+    <label>Outcome<select id="outcome"></select></label>
+    <label>Field<select id="topic"></select></label>
+    <label>Your verdict<select id="own"></select></label>
+  </div>
+  <div class="chips" id="tags"><span class="fine quiet">Problems the agents recorded:</span></div>
+</div>
+<p id="count" class="quiet" aria-live="polite"></p>
+<div id="out"></div>
+</main>
+<div class="save" id="save" hidden><span id="pending"></span><button id="send">Save my verdicts</button></div>
+<script id="data" type="application/json">@@DATA@@</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("data").textContent), $ = id => document.getElementById(id);
+const served = location.protocol.startsWith("http"), KEY = "perfrdd-data-verdicts";
+const CHECKS = ["Treatment at the threshold", "Outcome jump at the threshold", "Covariates explain the score",
+  "Bunching at the threshold", "Best threshold estimated", "Interval for the best threshold",
+  "Effect of the dose", "False thresholds or placebo", "Fit of the outcome model"];
+let draft = {};
+try { draft = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(draft)); } catch (e) {} };
+const own = id => draft[id] || D.author[id] || {};
+
+function el(tag, attrs, ...kids) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) k.startsWith("on") ? node.addEventListener(k.slice(2), v) : node.setAttribute(k, v);
+  node.append(...kids.flat().filter(x => x !== null && x !== undefined && x !== ""));
+  return node;
+}
+const text = r => r._text ||= JSON.stringify(r).toLowerCase();
+const shown = s => { s = s.replace("the author", "you"); return s[0].toUpperCase() + s.slice(1); };
+const status = r => r.kind === "source" ? r.verdict.status : "considered, never set up";
+const tags = r => r.reason_tags || [];
+const facts = rows => el("table", {class: "facts"}, rows.filter(([, v]) => v && String(v).length).map(([k, v]) => el("tr", {}, el("th", {}, k), el("td", {}, v))));
+const list = (title, items, note) => items && items.length ? [el("h3", {}, title), note ? el("p", {class: "quiet fine"}, note) : "", el("ul", {}, items.map(x => el("li", {}, x)))] : [];
+const where = e => [e.file, e.under].filter(Boolean).join(", ");
+
+function quote(e) {
+  return e.quote ? el("details", {}, el("summary", {}, "Source" + (e.date && e.date !== "not recorded" ? ", " + e.date : "")),
+    el("blockquote", {}, e.quote), el("div", {class: "fine quiet"}, where(e))) : "";
+}
+function results(r) {
+  if (!r.evidence.length) return [el("h3", {}, "What was measured"), el("p", {}, "Nothing. This source was never tested.")];
+  const order = e => { const i = CHECKS.indexOf(e.check); return i < 0 ? 99 : i; };
+  const rows = [...r.evidence].sort((a, b) => order(a) - order(b));
+  return [el("h3", {}, "What was measured"), el("table", {class: "results"}, rows.map((e, i) =>
+    el("tr", {}, el("th", {}, i && rows[i - 1].check === e.check ? "" : e.check), el("td", {}, e.result, quote(e)))))];
+}
+function link(url) {
+  return /^https?:\/\//.test(url || "") ? el("a", {href: url, target: "_blank", rel: "noopener noreferrer"}, url) : url;
+}
+function mine(r) {
+  const now = own(r.id), box = el("div", {class: "mine"}, el("h3", {}, "Your verdict"));
+  const set = change => {
+    draft[r.id] = Object.assign({verdict: "", note: ""}, own(r.id), change); delete draft[r.id].date;
+    const saved = D.author[r.id] || {};
+    if (draft[r.id].verdict === (saved.verdict || "") && draft[r.id].note === (saved.note || "")) delete draft[r.id];
+    keep(); bar(); label(r);
+  };
+  const chips = D.choices.map(c => el("button", {class: "chip", type: "button", "aria-pressed": String(now.verdict === c), onclick: ev => {
+    const on = ev.currentTarget.getAttribute("aria-pressed") !== "true";
+    chips.forEach(x => x.setAttribute("aria-pressed", "false")); ev.currentTarget.setAttribute("aria-pressed", String(on)); set({verdict: on ? c : ""});
+  }}, c));
+  const note = el("textarea", {maxlength: "4000", oninput: ev => set({note: ev.target.value})}); note.value = now.note || "";
+  box.append(el("div", {class: "chips"}, chips), el("label", {}, "Note", note));
+  return box;
+}
+function ours(r) {
+  const v = r.verdict;
+  return el("div", {class: "ours"}, el("h3", {}, v.by === "author" ? "Decided by you" : "The agents’ verdict"), el("p", {}, el("b", {}, shown(v.status) + ".")),
+    el("p", {}, v.reason), quote(v));
+}
+function body(r) {
+  if (r.kind === "considered") return el("div", {class: "body"},
+    el("div", {}, facts([["What it is", r.what], ["Score", r.score], ["Threshold", r.threshold], ["Outcome", r.outcome], ["Access", r.access], ["What was checked", r.what_was_checked]])),
+    el("aside", {}, el("div", {class: "ours"}, el("h3", {}, "Why not: " + r.reason_kind), el("p", {}, r.why_not), quote(r)), mine(r)));
+  return el("div", {class: "body"}, el("div", {},
+      facts([["What it is", r.what], ["Score", r.score], ["Threshold", r.threshold], ["Treatment", r.treatment], ["Outcomes", (r.outcomes || []).join("; ")],
+        ["Covariates", r.covariates], ["Sample", r.n]]),
+      results(r),
+      list("Never checked", r.not_checked),
+      list("Choices the verdict depends on", r.choices, "Change one of these and the verdict could change."),
+      list("Your earlier decisions on record", (r.author_decisions || []).map(d => [d.decision, quote(d)])),
+      list("Corrected since", r.superseded), list("Where our files disagree", r.inconsistencies),
+      el("h3", {}, "About the data"),
+      facts([["Years", r.years], ["On this computer", r.disk], ["Publisher", r.publisher], ["Link", link(r.url)], ["Access", r.access],
+        ["Code", r.folder ? "experiments/datasets/" + r.folder + "/" + (r.loaders.length ? ", " + r.loaders.join(", ") : "") : ""]])),
+    el("aside", {}, ours(r), mine(r)));
+}
+const labels = {};
+function label(r) {
+  const now = own(r.id), node = labels[r.id]; if (!node) return;
+  node.className = "own" + (now.verdict || now.note ? "" : " none");
+  node.textContent = (now.verdict || (now.note ? "Note only" : "Not judged yet")) + (draft[r.id] ? " (unsaved)" : "");
+}
+function item(r) {
+  labels[r.id] = el("span", {}); label(r);
+  const node = el("details", {class: "item", id: "s-" + r.id}, el("summary", {},
+    el("span", {}, el("span", {class: "name"}, r.name), el("br"), el("span", {class: "fine quiet"}, r.kind === "source" ? `${r.topic}. ${r.evidence.length} result${r.evidence.length === 1 ? "" : "s"} on record` : r.reason_kind)),
+    el("span", {}, r.kind === "source" ? r.verdict.reason : r.why_not), labels[r.id]));
+  node.addEventListener("toggle", () => { if (node.open && node.children.length === 1) node.append(body(r)); });
+  return node;
+}
+const GROUPS = [...D.statuses, "considered, never set up"], picked = new Set();
+function show() {
+  const words = $("q").value.toLowerCase().split(/\s+/).filter(Boolean), v = id => $(id).value;
+  const hit = D.records.filter(r => words.every(w => text(r).includes(w)) && (!v("status") || status(r) === v("status"))
+    && (!v("rule") || r.rule === v("rule")) && (!v("outcome") || r.outcome_type === v("outcome") || r.outcome_type === "both" && v("outcome") !== "")
+    && (!v("topic") || r.topic === v("topic")) && [...picked].every(t => tags(r).includes(t))
+    && (!v("own") || (v("own") === "none" ? !own(r.id).verdict && !own(r.id).note : own(r.id).verdict === v("own"))));
+  $("count").textContent = hit.length === D.records.length ? `All ${hit.length} shown.` : `${hit.length} of ${D.records.length} shown.`;
+  $("out").replaceChildren(...GROUPS.map(g => [g, hit.filter(r => status(r) === g)]).filter(([, rs]) => rs.length).map(([g, rs]) =>
+    el("section", {class: "group"}, el("h2", {}, `${shown(g)} (${rs.length})`), el("div", {class: "list"}, rs.map(item)))));
+}
+function options(id, values) {  // values: [stored value, shown text]
+  $(id).append(el("option", {value: ""}, "All"), ...values.map(([value, shown]) => el("option", {value}, shown))); $(id).addEventListener("change", show);
+}
+const same = values => values.map(x => [x, shown(x)]);
+const distinct = f => [...new Set(D.records.map(f).filter(Boolean))].sort();
+options("status", same(GROUPS.filter(g => D.records.some(r => status(r) === g)))); options("rule", same(distinct(r => r.rule)));
+options("outcome", same(["continuous", "binary"])); options("topic", same(distinct(r => r.topic))); options("own", [["none", "Not judged yet"], ...same(D.choices)]);
+const tally = {}; D.records.forEach(r => tags(r).forEach(t => tally[t] = (tally[t] || 0) + 1));
+$("tags").append(...Object.entries(tally).sort((a, b) => b[1] - a[1]).map(([t, n]) => el("button", {class: "chip", type: "button", "aria-pressed": "false", onclick: ev => {
+  picked.has(t) ? picked.delete(t) : picked.add(t); ev.currentTarget.setAttribute("aria-pressed", String(picked.has(t))); show();
+}}, `${t} ${n}`)));
+$("q").addEventListener("input", show);
+
+function bar(message) {
+  const n = Object.keys(draft).length; $("save").hidden = !n && !message; $("send").hidden = !n;
+  $("send").disabled = !served;
+  $("pending").textContent = message || (served ? `${n} unsaved verdict${n === 1 ? "" : "s"}.` : "Open this page from the status page to save. Your entries are kept in this browser until then.");
+}
+$("send").addEventListener("click", async () => {
+  $("send").disabled = true; const sent = JSON.parse(JSON.stringify(draft));
+  try {
+    const reply = await fetch("/verdicts", {method: "POST", headers: {"X-Dashboard": "verdicts", "Content-Type": "application/json"}, body: JSON.stringify(sent)});
+    const out = await reply.json(); if (!out.ok) throw new Error(out.error);
+    D.author = out.author;
+    for (const id of Object.keys(sent)) if (JSON.stringify(draft[id]) === JSON.stringify(sent[id])) delete draft[id];
+    keep(); D.records.forEach(label); bar(out.message); setTimeout(bar, 6000);
+  } catch (e) { bar("Not saved: " + e.message); $("send").disabled = false; }
+});
+show(); bar();
+if (location.hash) { const node = document.getElementById("s-" + location.hash.slice(1)); if (node) { node.open = true; node.scrollIntoView(); } }
+</script>
+</body>
+</html>

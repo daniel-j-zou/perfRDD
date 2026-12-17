@@ -12,6 +12,26 @@ tracked in the sibling manuscript repository at `../manuscript/TODO.md`.
 Keep commands, inputs, and outputs reproducible, and do not add unrelated working-tree
 changes to a task's commit.
 
+## Catalogue of data sources
+
+Every data source the project has used, tried or considered is listed at
+<http://127.0.0.1:8780/data> (linked from the status page) and in
+`experiments/datasets/CATALOG.md`. Each record shows what was measured, with the exact quote and
+file behind every number, what was never checked, the agents' verdict, and the choices that
+verdict depends on. The author gives their own verdict on the page. It is saved in
+`experiments/datasets/catalog/author.json`, committed, and takes precedence over the agents'.
+
+```sh
+python tools/data_catalog.py check   # every quote still occurs in its source file
+python tools/data_catalog.py build   # check, then rewrite CATALOG.md and the page
+```
+
+Both outputs are generated from the records in `experiments/datasets/catalog/`. When you add a
+source, test one, or change what is concluded about one, edit its record in `sources.json` (or
+`considered.json` if it has no folder) and run `build`. Put results that speak for a source in
+the record too, not only the ones against it. Only the author's words go in `author.json`. Read
+the author's verdict there before you drop, revive or describe a source.
+
 ## Status page
 
 `tools/dashboard.py` builds a local status page from the tracked files and serves it at

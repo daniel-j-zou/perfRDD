@@ -52,6 +52,7 @@ ROOT = SCRIPT.parents[2]  # PerfRDD/
 CODE = ROOT / "code"
 MANUSCRIPT = ROOT / "manuscript"
 PAGE = ROOT / "dashboard.html"
+CATALOG = ROOT / "data_sources.html"  # written by tools/data_catalog.py
 BUILD = ROOT / "_build" / "dashboard"
 TEX = BUILD / "tex"
 HOST, PORT = "127.0.0.1", 8780
@@ -711,7 +712,7 @@ table { border-collapse:collapse; width:100%; font-size:14px; } th { text-align:
 </style></head>
 <body data-stamp="@@STAMP@@"><main>
 <header><h1>PerfRDD status</h1><span class="built">Updated @@BUILT@@</span>@@OVERLEAF@@
-<button id="refresh" type="button">Refresh</button></header>
+<a class="hint" href="/data">Data sources</a> <button id="refresh" type="button">Refresh</button></header>
 <p class="alert" id="message" role="status" hidden></p>@@ALERT@@
 <div class="columns"><div>
 <section><h2>Main paper</h2>@@HERO@@<h3>Left to check, by day and by section</h3><p class="sub">Paragraphs marked [Check]. New or rewritten paragraphs add marks.</p>@@REVIEW@@</section>
@@ -942,11 +943,22 @@ def change_board(data):
         return what
 
 
+def save_verdicts(raw):
+    """Hand the author's verdicts on data sources to the catalogue script, which checks them."""
+    with EDITING:
+        done = subprocess.run([sys.executable, "-I", str(CODE / "tools" / "data_catalog.py"), "save"],
+                              input=raw, capture_output=True, timeout=180, env=ENV)
+    if done.returncode:
+        raise Refused("The catalogue script stopped: " + done.stderr.decode(errors="replace").strip()[-200:])
+    return json.loads(done.stdout)
+
+
 # ---------------------------------------------------------------- server
 
 class Handler(BaseHTTPRequestHandler):
     server_version = APP
     files = {"/": (PAGE, "text/html; charset=utf-8"), "/dashboard.html": (PAGE, "text/html; charset=utf-8"),
+             "/data": (CATALOG, "text/html; charset=utf-8"),
              **{f"/_build/dashboard/tex/{n.replace('.tex', '.pdf')}":
                 (TEX / n.replace(".tex", ".pdf"), "application/pdf") for n, _ in DOCUMENTS}}
 
@@ -989,12 +1001,14 @@ class Handler(BaseHTTPRequestHandler):
         if not self.allowed():
             return
         # The custom header makes a browser block this request from any other site.
-        if self.path not in ("/refresh", "/task") or self.headers.get("X-Dashboard") != self.path[1:]:
+        if self.path not in ("/refresh", "/task", "/verdicts") or self.headers.get("X-Dashboard") != self.path[1:]:
             return self.reply(403, {"ok": False, "error": "not allowed"})
         try:
             if self.path == "/refresh":
                 return self.reply(200, {"ok": True, "unreachable": build(fetch=True)})
             size = int(self.headers.get("Content-Length") or 0)
+            if self.path == "/verdicts":
+                return self.reply(200, save_verdicts(self.rfile.read(size) if 0 < size <= 500000 else b"{}"))
             data = json.loads(self.rfile.read(size)) if 0 < size <= 20000 else None
             if not isinstance(data, dict) or data.get("action") not in ("add", "done", "remove", "undo"):
                 return self.reply(400, {"ok": False, "error": "The page sent something this server does not understand."})

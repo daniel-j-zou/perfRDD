@@ -9,6 +9,52 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-16 - Catalogue of every data source, with the author's verdict kept apart from ours (Claude)
+
+**Request (author):** "I want some control over the data we have. We download and test a lot of datasets. We
+consider them and evaluate them and throw them out. Sometimes, I disagree with how we evaluate them and what
+conclusions we can draw. Thus, I want a full compilation of all the data sources that we have so that I can
+evaluate them."
+
+**What there is now.** One record per source in `experiments/datasets/catalog/`, shown at
+<http://127.0.0.1:8780/data> and in the generated `experiments/datasets/CATALOG.md`. A record keeps the results
+(each with an exact quote and its file), what was never checked, the agents' verdict, and the choices the
+verdict depends on (cost, candidate range, window, outcome, sample). The author's verdict is saved from the page in
+`catalog/author.json` and takes precedence. How to use it: "Catalogue of data sources" in `README.md`.
+The catalogue of 2026-11-11 missed 12 folders and every source rejected on reading; it is archived as
+`catalog/CATALOG_20261111.md`.
+
+**Counts.** 85 sources with data or code (82 folders, 3 online settings), 115 more considered and never set up,
+737 results.
+
+| status | sources |
+|---|---|
+| in the paper / in a side-project note | 1 / 8 |
+| kept as a candidate / waiting for data | 7 / 11 |
+| judged unfit by agents after estimating an effect | 46 |
+| judged unfit by agents without estimating an effect | 11 |
+| set aside by the author | 1 (GPA) |
+
+**What the compilation shows about our evaluations.**
+- Agents judged 57 of the 85 unfit. The record holds an author decision to set aside for one.
+- 25 of the 57 carry "best threshold at an end" as a reason. For `hospital_340b`, `us_tracts_qct`,
+  `tx_index_2013` and `lending_roi` it is the only recorded problem.
+- Of the 46 judged after an estimate, 29 have a best threshold and 8 of those record any bootstrap. The other
+  21 are point estimates. The rest of the 46 are mostly dose schedules, where there is no single threshold.
+- `epa_pm25`: the notes say "no local jump" (-0.12, SE 0.30). That is the 1997 round. The README also has +0.95
+  (0.23) with covariates in the 2006 round. The estimator was never run.
+- `la_school_grades`: "too small" refers to the two-score sample of 1,089. The single-score sample of 5,839 is not
+  recorded as run.
+- Records list 115 places where our files disagree or are out of date, and 66 claims that a later entry corrected.
+  Those files were not changed.
+
+**How it was checked.** Subagents extracted the records from the READMEs, this log and the notes. A script confirmed
+all 1,114 quotes in their files and looked up every number in a result near its quote or in the same file. I read 16 random
+results against the source: no error. The grouping into statuses is mine. The lists of what was never checked and
+of choices were not verified line by line. No estimate was rerun and no data were downloaded.
+
+— Claude
+
 ## 2026-12-16 - Weaker (A1)(ii): one matrix per arm (Claude)
 
 Author: "can we think about how these invertibility constraints can be simplified if we assume X and eta
