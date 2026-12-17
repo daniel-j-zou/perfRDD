@@ -9,6 +9,21 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-17 - Follow-up: (A1)(ii) can be checked on the data (Claude)
+
+Author: "Also, write why it is a checkable condition", then "and a quick comment in section 2 where we first
+see it". Follow-up to "Choosing the interval of Proposition 1" (same day).
+
+- Both parts of (A1)(ii) involve only X and T = gamma'X~, not eta or Y. Because X is independent of eta, every
+  unit in a half-space informs its matrix, not only units with eta near the end of J.
+- Appendix 4 now shows that the sample matrices, the overlap shares and the rescaled smallest eigenvalues are
+  consistent when gamma-hat is: indicators with gamma-hat and gamma differ only when |T - s| <= ||delta|| ||X~||,
+  and T has a continuous distribution.
+- Wording decided with a Sonnet reviewer: the stability condition cannot be checked, and X independent of eta
+  can only be probed through the residuals (as Section 6 does), so the paper does not call it uncheckable.
+
+— Claude
+
 ## 2026-12-17 - Choosing the interval of Proposition 1; (A1)(ii) checked on the taxi data (Claude)
 
 Author: "add a note for how we choose \bar e and the consquences of positive density on the real line,
