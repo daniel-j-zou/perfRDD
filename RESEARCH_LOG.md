@@ -9,6 +9,26 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-18 - Proposition 3 needs only the derivative; the truncated utility leaves Section 3 (Claude)
+
+Author, 2026-12-18: "Is this paragraph actually necessary?" (Section 3.3, defining U^T), "If not, move
+into the proof", and "yes, do what you suggested". Manuscript a803e9b.
+
+1. **Finding.** The fitted tails G-hat and H-hat_X integrate only up to the top of the density interval
+   T, so U-hat targets U_eps minus C_T = G-bar(t_T) E{(alpha(eta) - c) I_0} + beta_2' H_X(t_T) P(I_0 = 1).
+   C_T does not depend on phi and is generally nonzero, since T sits strictly inside a bounded support
+   of T and is finite otherwise.
+2. **Decision.** Proposition 3 (`prop:ds-consistency`) no longer states level convergence. Because
+   Phi = [phi_L, phi_U] is an interval, sup |{U-hat(phi) - U-hat(phi_L)} - {U(phi) - U(phi_L)}| <=
+   (phi_U - phi_L) sup |U-hat' - U'| = o_p(1), and van der Vaart Thm 5.7 applied to these differences
+   gives phi-hat -> phi*. C^1 of U-hat on Phi holds on the proof's event (all retained arguments in
+   V within int T, (A3)). The level result was used nowhere else; the pseudo-target proof, the
+   near-maximizer step and the rotation proof now cite the derivative result.
+3. **Checked.** An independent reviewer (two rounds): the C_T algebra, the integrands F^(1), F^(2),
+   Thm 5.7's conditions, the pseudo-target ingredients, and no remaining use of U^T, G-bar^T or H_X^T.
+   No blocking findings; its minor and cosmetic fixes were applied. Both PDFs build with no undefined
+   references. Not checked by simulation (no numerical claim changed).
+
 ## 2026-12-18 - Learning to defer: the 20,000-unit pool (Claude)
 
 Author, 2026-12-16: "Run the pool" (GSM8K only, no unrelated text, both small models against the
