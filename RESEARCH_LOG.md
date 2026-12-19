@@ -9,6 +9,50 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-19 - Learning to defer: from a bad start the pooled epoch-greedy rule finds the optimum (Claude)
+
+Author, 2026-12-19: "Free replay first" (option 1 of my pricing: replay the 1.7B GSM8K pool from
+starting thresholds away from the optimum, since the median start was nearly optimal in the
+2026-12-18 replay). New option `--start P` in `popqa_replay.py` and `popqa_replay_sieve.py` (the
+P-th percentile of Q; default 50 reproduces earlier runs exactly, checked at N = 2,000 for EG,
+EG-pool and quad-tr), passed through by `cascade_replay.py`. Pool, score log(Q + 0.001), first
+epoch 250, doubling, 100 runs as in the entry below. Outputs (git-ignored):
+`experiments/runs/cascade_pool/replay_start/`.
+
+Regret at N = 2k / 8k / 32k / 128k (sieve rules to 32k); U at the start and U*:
+
+| cost, start | U start / U* | keep the start | EG, last epoch | EG, all epochs | quad-tr | sieve-sgd-poly |
+| --- | --- | --- | --- | --- | --- | --- |
+| c = 0.20, 50th (2026-12-18) | 0.0209 / 0.0228 | 4 / 15 / 61 / 243 | 28 / 130 / 547 / 1636 | 22 / 58 / 106 / 203 | 8 / 34 / 77 | 10 / 45 / 154 |
+| c = 0.20, 20th | 0.0087 / 0.0228 | 28 / 113 / 453 / 1811 | 32 / 136 / 564 / 1813 | 26 / 55 / 104 / 222 | 25 / 66 / 171 | 32 / 130 / 501 |
+| c = 0.20, 90th | 0.0125 / 0.0228 | 21 / 82 / 330 / 1318 | 32 / 140 / 545 / 1870 | 25 / 55 / 111 / 213 | 20 / 55 / 162 | 15 / 54 / 144 |
+| c = 0.15, 50th | 0.0459 / 0.0489 | 6 / 24 / 96 / 384 | 26 / 133 / 639 / 2002 | 19 / 48 / 85 / 145 | 8 / 27 / 52 | 2 / 5 / 17 |
+| c = 0.15, 90th | 0.0175 / 0.0489 | 63 / 251 / 1005 / 4019 | 32 / 139 / 642 / 2000 | 24 / 40 / 79 / 140 | 57 / 174 / 432 | 36 / 114 / 261 |
+| c = 0.25, 50th | -0.0041 / 0.0083 | 25 / 99 / 395 / 1581 | 32 / 162 / 767 / 2495 | 26 / 56 / 63 / 158 | 17 / 31 / 53 | 28 / 98 / 205 |
+| c = 0.25, 20th | -0.0314 / 0.0083 | 79 / 317 / 1267 / 5069 | 44 / 169 / 724 / 2560 | 34 / 44 / 74 / 144 | 68 / 172 / 349 | 78 / 296 / 1025 |
+
+(spline-ls-tr is close to quad-tr; dr-sgd-tr close to sieve-sgd-poly, worse from the 20th
+percentile. Standard errors are 1-13% of each mean, 4-13% for the pooled rule.)
+
+Findings:
+1. **The pooled epoch-greedy rule does not depend on where it starts.** For each cost its regret
+   at 32k and 128k is nearly the same from every start (c = 0.20: 104-111 and 203-222), and its
+   last epoch reaches U 0.0218-0.0219 (of 0.0228), 0.0480-0.0485 (of 0.0489) and 0.0075 (of
+   0.0083). From a bad start it has 6 to 35 times less regret than keeping the start at 128k.
+2. **Its regret does not flatten to order log N.** From 32k to 128k it grows by 60-120 (se of
+   the difference about 15), 0.0006-0.0012 per unit, the gap between the threshold it settles on and the best one (a bias of the
+   quadratic fit, as in the 2026-12-18 one-outcome check), not noise.
+3. **The note's rule, re-estimated from the last epoch only, is worst in every case** (1,800-2,560
+   at 128k, last-epoch U far below the pooled rule's). The paper's rule should pool the epochs
+   (online_regret.tex, Remark "Pooling the epochs").
+4. **The trust limit helps near the optimum and slows the rule from far away:** quad-tr has the
+   least regret at c = 0.25 from the median (53 at 32k) but 349-432 from the far starts.
+5. **Sieve-SGD leans toward deferring too much:** best of all when the optimum defers more than
+   the start (c = 0.15 from the median, 17 at 32k), worst when it must defer less (c = 0.25 from
+   the 20th percentile, 1,025; it still defers 62%). Same pattern as on the 4B pool.
+
+— Claude
+
 ## 2026-12-18 - Proposition 3 needs only the derivative; the truncated utility leaves Section 3 (Claude)
 
 Author, 2026-12-18: "Is this paragraph actually necessary?" (Section 3.3, defining U^T), "If not, move

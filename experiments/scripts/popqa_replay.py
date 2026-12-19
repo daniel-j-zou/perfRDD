@@ -9,7 +9,8 @@ Rules:
            psi(eta) = (1, eta, eta^2); unsmoothed (indicator in place of Lambda)
   EG-pool  the same, re-estimated from all epochs so far
   fixed    the starting threshold kept; treat-all
-Start: the median of Q; first epoch 250 units, doubling; 100 runs per horizon.
+Start: the median of Q (--start sets another percentile); first epoch 250 units, doubling;
+100 runs per horizon.
 
 First stage (author, 2026-12-06, "so only include text score then"): settings + text score on
 log(Q + 0.05), from popqa_covariates.py; --covariates and --scale give the other variants of
@@ -36,6 +37,7 @@ ap.add_argument("--covariates", default="text", choices=COVARIATE_SETS)
 ap.add_argument("--scale", default="log", choices=("log", "raw"))
 ap.add_argument("--sizes", type=int, nargs="*", default=[2000, 8000, 32000, 128000])
 ap.add_argument("--reps", type=int, default=100)
+ap.add_argument("--start", type=float, default=50, help="start at this percentile of Q (default 50, the median)")
 args = ap.parse_args()
 c = args.c
 R = read_jsonl(args.rows)
@@ -102,10 +104,10 @@ def run_eg(N, n1, k1, pooled, rng):
 
 
 if __name__ == "__main__":
-    k1 = int(np.argmin(np.abs(grid - np.quantile(Q, 0.5))))   # start: treat the less sure half
+    k1 = int(np.argmin(np.abs(grid - np.quantile(Q, args.start / 100))))   # start: the median treats the less sure half
     print(f"c = {c}; pool: {n_pool} units. phi* = {grid[k_star]:.4f} (Q percentile "
           f"{100 * np.mean(Q <= grid[k_star]):.0f}), U* = {U_star:.4f}; treat all: U = {np.mean(W):.4f}; "
-          f"start phi_1 = median Q = {grid[k1]:.4f}, U = {Ug[k1]:.4f}")
+          f"start phi_1 = Q percentile {args.start:g} = {grid[k1]:.4f}, U = {Ug[k1]:.4f}")
     print("U on the grid at percentiles 2,10,20,...,90,98:",
           " ".join(f"{Ug[j]:.4f}" for j in [0, 8, 18, 28, 38, 48, 58, 68, 78, 88, 96]))
     for pdep in [17, 50, 80]:

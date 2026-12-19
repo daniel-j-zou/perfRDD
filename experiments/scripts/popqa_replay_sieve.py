@@ -76,6 +76,7 @@ ap.add_argument("--scale", default="log", choices=("log", "raw"))
 ap.add_argument("--sizes", type=int, nargs="*", default=[2000, 8000, 32000, 128000])
 ap.add_argument("--reps", type=int, default=100)
 ap.add_argument("--n1", type=int, default=250)
+ap.add_argument("--start", type=float, default=50, help="start at this percentile of Q (default 50, the median)")
 ap.add_argument("--s", type=float, default=2.0, help="assumed smoothness of g0, g1")
 ap.add_argument("--omega", type=float, default=0.51, help="Sieve-SGD weights t_j = j^(-2 omega)")
 ap.add_argument("--g0", type=float, default=0.5,
@@ -289,7 +290,7 @@ class SieveSGD:
 def run(N, rule, idx_all, rng):
     tr = rule.endswith("-tr")
     kind = rule[:-3] if tr else rule
-    k = int(np.argmin(np.abs(grid - np.quantile(Q, 0.5))))
+    k = int(np.argmin(np.abs(grid - np.quantile(Q, args.start / 100))))
     used, n, reg, path = 0, args.n1, 0.0, []
     seen, Dseen, Yseen = [], [], []
     sgd = SieveSGD(N, SGD_BASIS[kind]) if kind in SGD_BASIS else None
@@ -332,7 +333,7 @@ def run(N, rule, idx_all, rng):
 
 if __name__ == "__main__":
     t0 = time.time()
-    k1 = int(np.argmin(np.abs(grid - np.quantile(Q, 0.5))))
+    k1 = int(np.argmin(np.abs(grid - np.quantile(Q, args.start / 100))))
     print(f"pool {n_pool} units, {d} covariates ({args.covariates}, {args.scale} score); c = {c}; "
           f"phi* at pct {pct[k_star]:.0f}, U* = {U_star:.4f}; start at pct {pct[k1]:.0f}, "
           f"U = {Ug[k1]:.4f}; s = {args.s}, omega = {args.omega}, g0 = {args.g0}, "

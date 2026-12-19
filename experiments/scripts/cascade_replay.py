@@ -19,7 +19,8 @@ model it chose. Regret is against the best of 97 thresholds (2nd to 98th percent
 Usage:
   python cascade_replay.py eg rows.jsonl [--c 0.05] [--sizes 2000 8000 32000] [--reps 100]
   python cascade_replay.py sieve rows.jsonl --rules quad quad-tr dr-sgd [--c 0.05] [...]
-  (--shift S before the script name's own options sets the score's shift)
+  --shift S sets the score's shift; --start P starts both kinds of rule at the P-th percentile of
+  Q (default 50, the median; added 2026-12-19, author: "Free replay first")
 """
 import os
 import runpy
