@@ -25,7 +25,7 @@ September runs (Codex) used the older scripts in this folder; their results are 
   Claude app's Terminal panel:
 
   ```bash
-  screen -S gl ssh -o ControlMaster=no -o ControlPath=none greatlakes
+  screen -S gl ssh -o ControlMaster=no -o ControlPath=none -o ServerAliveInterval=60 greatlakes
   ```
 
   The agent pastes commands into that session (`screen -S gl -X readbuf <file>` then
@@ -117,7 +117,7 @@ September runs (Codex) used the older scripts in this folder; their results are 
 `ds_section5_coverage_array.sbatch` and `ds_section5_coverage_merge.sbatch`; see the header of
 the array script for the submit commands and the run log below for what was submitted.
 
-## Model cascade, learning to defer (pilot run 2026-12-16)
+## Model cascade, learning to defer (pilot 2026-12-16, pool 2026-12-17 to 18)
 
 `online_settings.tex` §4.2: a small model answers, or the query goes to a large model. Scripts
 `experiments/scripts/cascade_{units,generate,grade,screen}.py`, tests
@@ -135,9 +135,9 @@ Downloaded 2026-12-16 with the author's yes (byte sizes checked against Hugging 
 
 Steps:
 
-1. Mac: `bash experiments/scripts/cascade_data.sh`, then `cascade_units.py` (usage in its header).
-   Send `units_pilot.jsonl` and `inputs_pilot.json` up through the tab to
-   `~/src/perfRDD/experiments/runs/cascade_pilot/`.
+1. Mac: `bash experiments/scripts/cascade_data.sh`, then `cascade_units.py` (usage in its header;
+   the pool used `--stage pool --no-context`, GSM8K only). Send `units_<stage>.jsonl` and
+   `inputs_<stage>.json` up through the tab to `~/src/perfRDD/experiments/runs/cascade_<stage>/`.
 2. Cluster: `cascade_setup.sbatch`, then the 64-unit test, then one job per model
    (`cascade_generate.sbatch`; the submit lines are in its header). When spgpu is full, split a model
    with `SHARDS=8 sbatch --array=0-7`: short jobs start sooner, at 2 to 4 minutes of loading per piece.
@@ -146,6 +146,10 @@ Steps:
 
 Cost, measured: 3.1 GPU-hours and $0.34 for the pilot, tests included. Generation for 4,000 units took
 10 minutes (1.7B), 24 (4B) and 119 (32B-AWQ). Results: research log, 2026-12-16.
+Pool (20,000 GSM8K units, 5,000 problems x 4 draws, no unrelated text): 3.3 GPU-hours, about $0.36, in
+32 pieces of 1,000 (32B), 2,500 (4B) and 5,000 (1.7B) units. Generation took 10 minutes (1.7B), 26
+(4B) and 118 (32B-AWQ), loading 1-1.5 minutes per piece. With about 8,000 jobs waiting on spgpu the
+pieces started between 2 and 32 hours after submission. Results: research log, 2026-12-18.
 
 ## Spending
 
@@ -233,6 +237,8 @@ months is slower still.
 | 2026-12-16 | 1143194 | cascade pilot, 1.7B, 4,000 units, out `experiments/runs/cascade_pilot` | COMPLETED in 12:04 on gl1501; copied back (2,686,097-byte archive, sha256 matched) |
 | 2026-12-16 | 1143192, 1143193 | cascade pilot, 32B-AWQ and 4B as single jobs | cancelled while pending, replaced by the arrays below (author: "feel free to parallelize jobs") |
 | 2026-12-16 | 1147746, 1147747 | cascade pilot, 32B-AWQ in 8 pieces (40 min limit) and 4B in 4 pieces (20 min limit), commit ef8d42d | all 12 COMPLETED, 16-18 and 7-8 minutes each, started 16:54 to 19:50; copied back (4,807,759-byte archive, 3 parts, sha256 matched); `~/xfer_ct/` left there |
+| 2026-12-16 | 1176188, 1176189, 1176200 | cascade pool, 20,000 GSM8K units (`STAGE=pool`, `MAX_TOKENS=1536`), commit 53c11f8: 32B-AWQ in 20 pieces (45 min limit), 4B in 8 and 1.7B in 4 (30 min limit, `KEEP=1`), submitted 22:27 (author: "Run the pool") | all 32 COMPLETED, started 2026-12-17 00:51 to 2026-12-18 06:59; 3.3 GPU-hours (2.47 / 0.58 / 0.26); copied back in two batches through the tab (11,571,499 and 11,639,393-byte archives, 6 parts each, sha256 matched) to local `experiments/runs/cascade_pool/`; `~/xfer_ct/p1`, `p2` left there |
+| 2026-12-17 | none | the logged-in session ended twice while the pool waited (10:43, and about 13:00 when the Mac slept and the VPN dropped); the author logged in again each time; since 2026-12-18 the login uses `-o ServerAliveInterval=60` | jobs are unaffected by a lost login |
 
 Lesson (2026-11-15): seconds per replication at n = 64k ranged from 796 to 1637 across
 standard nodes, a factor of two, so a time limit of 1.7 times the median was too tight for

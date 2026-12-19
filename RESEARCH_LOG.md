@@ -9,6 +9,77 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-18 - Learning to defer: the 20,000-unit pool (Claude)
+
+Author, 2026-12-16: "Run the pool" (GSM8K only, no unrelated text, both small models against the
+same 32B answers). Follow-up to "first look at the pool" (2026-12-17), whose partial numbers this
+replaces. Jobs 1176188/89/200, commit 53c11f8, all 32 pieces COMPLETED (2026-12-17 00:51 to
+2026-12-18 06:59), 3.3 GPU-hours, about $0.36 (cluster README run log). 20,000 units per model
+(5,000 problems x 4 draws; 15,724 from GSM8K train, 4,276 from test); input checksums match the
+provenance files; unreadable answers 6 (4B), 8 (1.7B), 2 (32B), all cut at 1,536 tokens but one
+("cannot be determined"). Reports and scripts (git-ignored): `experiments/runs/cascade_pool/`
+(`report_pool_*.md` from `cascade_screen.py --shift 0.001`, `sweep_c_pool.py`,
+`diag_fit_pool.py`, `first_stage_pool.py`, `replay/*.out`).
+
+1. **Accuracy.** 4B 0.920, 1.7B 0.765, 32B 0.960. Deferring helps (only the 32B right) in 5.2%
+   (4B) and 20.4% (1.7B) of units and hurts in 1.2% and 1.0%.
+2. **First stage**, R^2 of log(Q + shift) on temperature, worked examples and template:
+
+   | | shift 0.05 | shift 0.001 | within problem (0.001) |
+   | --- | --- | --- | --- |
+   | 4B, all / train / test | 0.185 / 0.184 / 0.188 | 0.163 / 0.163 / 0.165 | 0.241 |
+   | 1.7B, all / train / test | 0.156 / 0.154 / 0.165 | 0.133 / 0.131 / 0.140 | 0.187 |
+
+   Additivity is weaker than in the pilot: 4B temperature slope 0.39 for easy and 0.81 for hard
+   problems (1.7B 0.49 and 0.82); residual sd varies up to 1.26-fold across settings.
+3. **Net effect and threshold, 4B, c = 0.05.** E(W - c) by decile of Q: -0.037 (lowest), -0.016
+   (5th), -0.002 (8th), +0.006 (9th), +0.061 (top). Best threshold defers the top 19% (Q > 0.041),
+   held-out +0.0060 per unit. A band never beats the threshold on held-out problems (any model,
+   split or cost tried): no inverted U on GSM8K.
+4. **Cost sweep** (held-out threshold minus the better of always and never deferring, 100
+   half-sample splits; spread over splits 0.0002-0.0008). 4B: c = 0.03 +0.0031 (defers 60%), 0.05
+   +0.0060 (19%), 0.10 +0.0023 (5%), from 0.20 none. 1.7B: always defer up to c = 0.10; 0.15
+   +0.0031 (81%), 0.20 +0.0219 (34%), 0.25 +0.0070 (26%), 0.30 +0.0030 (4%).
+5. **Train against test.** The 32B is as accurate on both (0.961 / 0.955); 4B 0.927 / 0.894, 1.7B
+   0.778 / 0.718. For 4B at c = 0.05, train: defer 7%, held-out +0.0036; test: defer 46%, held-out
+   +0.0194. Consistent with the small models having seen the train split, or with train problems
+   being easier for them; not separated here.
+6. **One-outcome fit** (the note's model fitted once on the whole pool, as if a threshold at the
+   20th / 50th / 80th percentile had been deployed). 1.7B, c = 0.20: quadratic picks the 63rd /
+   76th / 71st percentile, optimum 66th (U 0.0225 / 0.0198 / 0.0218 against U* 0.0228): works.
+   4B, c = 0.05: quadratic picks 98th / 98th / 2nd; cubic 80th / 93rd / 93rd against the 81st;
+   4B test: every basis picks an end. With both outcomes the quadratic picks the 70th (4B) and
+   60th (1.7B). So 20,000 units suffice when deferring changes about a fifth of answers, not a
+   twentieth.
+7. **Online replay** (`cascade_replay.py`, score log(Q + 0.001), start at the median, first epoch
+   250, doubling, 100 runs). Regret at N = 2k / 8k / 32k / 128k (sieve rules to 32k):
+
+   | rule | 4B, c = 0.05 | 1.7B, c = 0.20 | 4B test, c = 0.05 |
+   | --- | --- | --- | --- |
+   | start U / U* | 0.0037 / 0.0069 | 0.0209 / 0.0228 | 0.0206 / 0.0216 |
+   | keep the start | 6 / 25 / 101 / 403 | 4 / 15 / 61 / 243 | 2 / 8 / 33 / 132 |
+   | EG, last epoch (the note) | 16 / 71 / 308 / 1389 | 28 / 130 / 547 / 1636 | 20 / 100 / 397 / 1601 |
+   | EG, all epochs | 12 / 45 / 97 / 298 | 22 / 58 / 106 / 203 | 17 / 52 / 153 / 617 |
+   | quad-tr | 7 / 31 / 91 | 8 / 34 / 77 | 8 / 46 / 154 |
+   | spline-ls-tr | 7 / 30 / 82 | 9 / 38 / 91 | 8 / 44 / 139 |
+   | sieve-sgd-poly | 17 / 78 / 326 | 10 / 45 / 154 | 9 / 49 / 220 |
+   | dr-sgd | 26 / 110 / 439 | 16 / 66 / 191 | 15 / 64 / 248 |
+   | treat all | 33 / 133 / 533 / 2131 | 56 / 226 / 902 / 3610 | 20 / 79 / 317 / 1266 |
+
+   Last-epoch U at the largest N: 4B EG all epochs 0.0042, spline-ls-tr 0.0061 (threshold at the
+   78th percentile); 1.7B EG all epochs 0.0218; 4B test EG all epochs 0.0161 (below the start).
+   Findings: (a) **re-estimating from the last epoch only is always worst**, its regret linear;
+   pooling is needed. (b) The pooled and trust-limited least-squares rules beat keeping the start
+   only when the start is far off (4B: 82-97 against 101 at 32k, 298 against 403 at 128k), and
+   their regret still grows about linearly (4B EG all epochs: 0.0021 per unit from 32k to 128k
+   against 0.0032 for the start). (c) The median start is within 0.0019 (1.7B) and 0.0010
+   (4B test) of the optimum, so keeping it is a strong baseline there. (d) Sieve-SGD defers too
+   much on 4B (it ends at the 8th-22nd percentile). Overall: on GSM8K with these models the gain
+   is too small and too concentrated in the top decile for the rule to reach log-N regret within
+   128k units; the 1.7B at c = 0.20 comes closest.
+
+— Claude
+
 ## 2026-12-17 - Learning to defer: first look at the pool, and the online learner on it (Claude)
 
 Author, 2026-12-17: "Are you able to run some pilot optimizations with the current data? what is
