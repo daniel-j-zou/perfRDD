@@ -49,6 +49,14 @@ python tools/dashboard.py start   # start the server if needed and rebuild the p
 python tools/dashboard.py stop
 ```
 
+`python tools/dashboard.py --brief` prints a plain-text Markdown session brief (about 14,000
+characters) and exits. It does not start the server, fetch, compile LaTeX or write a file. It reads the
+scope file and research log from `origin/main` and the task board and paper from `origin/master`, and
+reports the scope review age (with a warning past 7 days), the log entries after the entry the scope
+file covers, the side-project status lines and open tasks with their age, the commits since the
+coverage date (and whether a frozen prelim file was touched), the state of both repositories, and the
+`[Check]` counts. A new session can read it in place of the raw scope file, log and board.
+
 Claude's session-start hook runs `start`; Codex can run it by hand. The page finds its
 content by these formats, so keep them when editing the files:
 
@@ -62,3 +70,14 @@ content by these formats, so keep them when editing the files:
   the "Weekly scope review" entry the line `**Priorities for the week** ...: a; b; c.`;
 - "Last reviewed with the author", "Covers decisions up to" and "Open questions for the
   author" in `PROJECT_SCOPE.md`.
+
+## Reading briefs of the prior papers
+
+`briefs/` holds one reading brief for each of the two closest prior papers:
+`mukherjee_banerjee_ritov.md` (constant effect, SCENTS) and `wibisono_et_al.md`
+(heterogeneous effect, ATT at a fixed cutoff). Each gives the model, the conditions and
+results in the paper's wording, the estimator, the proof roadmap and the known slips, with
+line pointers into the text copy of the paper under `../work/papers_txt/`. A session reads
+them at start instead of the papers (author, 2026-12-20), and opens the paper itself before
+writing any claim about it. If a brief is wrong against the paper, correct it and log the
+correction.

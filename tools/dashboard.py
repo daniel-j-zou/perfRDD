@@ -10,6 +10,7 @@ script again. Standard library only.
     python code/tools/dashboard.py build    # fetch both repositories, rebuild, exit
     python code/tools/dashboard.py serve    # run the server in the foreground
     python code/tools/dashboard.py stop     # stop the server
+    python code/tools/dashboard.py --brief  # print a short Markdown session brief, exit
 
 Page: http://127.0.0.1:8780/
 
@@ -1072,11 +1073,213 @@ def start():
     detach("serve")
 
 
+# ---------------------------------------------------------------- session brief
+
+BRIEF_STALE_DAYS = 14
+BUILD_SUFFIXES = (".aux", ".log", ".fls", ".fdb_latexmk", ".synctex.gz", ".out", ".bbl", ".blg")
+FROZEN = ("prelim/prelim.tex", "prelim/slides.tex")
+
+
+def cut(text, limit):
+    text = re.sub(r"\s+", " ", text).strip()
+    return text if len(text) <= limit else text[:limit - 3].rstrip() + "..."
+
+
+def brief_scope(text, today):
+    """Lines for the scope file header: review date, coverage line, age, warning."""
+    review = re.search(r"Last reviewed with the author:?\**:?\s*(20\d\d-\d\d-\d\d)", text)
+    covers = re.search(r"Covers decisions up to:?\**:?\s*(.+)", text)
+    if not review or not covers:
+        raise ValueError("no 'Last reviewed with the author' or 'Covers decisions up to' line")
+    age = (today - dt.date.fromisoformat(review[1])).days
+    out = [f"- Last reviewed with the author: {review[1]}",
+           f"- Covers decisions up to: {covers[1].strip()}",
+           f"- Days since review: {age}"]
+    if age > REVIEW_DAYS:
+        out.append(f"WARNING: review is {age} days old")
+    return out
+
+
+def coverage_of(text):
+    """(date, title) named in the 'Covers decisions up to' line, title may be None."""
+    line = re.search(r"Covers decisions up to:?\**:?\s*(.+)", text)
+    if not line:
+        raise ValueError("no 'Covers decisions up to' line")
+    d = re.search(r"(20\d\d-\d\d-\d\d)", line[1])
+    if not d:
+        raise ValueError("no date in 'Covers decisions up to'")
+    t = re.search(r'["\u201c]([^"\u201d]+)["\u201d]', line[1])
+    return d[1], t[1].strip() if t else None
+
+
+def brief_log(log, covers_line_text, limit=200):
+    """Lines listing the log entries above the coverage entry (newest first in the file)."""
+    date, title = coverage_of(covers_line_text)
+    lines = log.split("\n")
+    heads = [(i, m) for i, l in enumerate(lines)
+             if (m := re.match(r"## (20\d\d-\d\d-\d\d)\s+[-\u2013\u2014]+\s+(.+?)\s*$", l))]
+    if not heads:
+        raise ValueError("no dated entry headings in the log")
+    pos = None
+    if title:
+        for k, (i, m) in enumerate(heads):
+            name = re.sub(r"\s*\((?:Claude|Codex)[^)]*\)\s*$", "", m[2])
+            if m[1] == date and name.lower().startswith(title.lower()):
+                pos = k
+                break
+    note = []
+    if pos is None:
+        note = [f"Coverage entry not found; listing all entries dated on or after {date}."]
+        chosen = [k for k, (i, m) in enumerate(heads) if m[1] >= date]
+    else:
+        chosen = list(range(pos))
+    out = note + [f"{len(chosen)} entries"]
+    for k in chosen:
+        i, m = heads[k]
+        end = heads[k + 1][0] if k + 1 < len(heads) else len(lines)
+        body = [l.strip() for l in lines[i + 1:end] if l.strip()]
+        pick = next((l for l in body if re.search(r"\bauthor\b", l, re.I)), None)
+        snippet = cut(pick, limit) if pick else cut(" ".join(body), 160)
+        out.append(f"- L{i + 1} {cut(re.sub(r' [(](?:Claude|Codex)[^)]*[)]$', '', lines[i][3:].strip()), 95)} :: {snippet}")
+    return out
+
+
+def brief_board(text, today):
+    projects = parse_projects(text)
+    out = ["Side projects:"]
+    if not projects:
+        out.append("could not parse: no 'Side projects: current status' lines")
+    for name, (date, status) in projects.items():
+        first = re.split(r"(?<=[a-z0-9)])\. ", status)[0]
+        out.append(f"- {name} ({date}): {cut(first, 110)}")
+    items = [i for i in parse_board(text) if not i["done"]]
+    out.append(f"Open items: {len(items)}")
+    for it in items:
+        body = " ".join(it["lines"]).strip()
+        bold = re.match(r"\*\*(.+?)\*\*", body)
+        title = (bold[1].rstrip(".") if bold else body)
+        owner = re.search(r"owner:\s*([^\u00b7,)\n_]+)", body)
+        d = re.search(r"(?:since|added|week of)\s+(20\d\d-\d\d-\d\d)", body) or re.search(r"(20\d\d-\d\d-\d\d)", body)
+        parts = [f"L{it['at'] + 1}", ("  " if it["indent"] else "") + cut(title, 110)]
+        if owner:
+            parts.append(f"[{owner[1].strip()}]")
+        if d:
+            age = (today - dt.date.fromisoformat(d[1])).days
+            parts.append(f"{d[1]} {age}d" + (" STALE" if age > BRIEF_STALE_DAYS else ""))
+        out.append("- " + " ".join(parts)[:190])
+    return out
+
+
+def brief_commits(since):
+    out = []
+    ok, log = git(CODE, "log", "origin/main", f"--since={since} 00:00", "--format=%h %as %s")
+    out.append("code (origin/main):")
+    if not ok:
+        out.append("could not parse: git log failed on origin/main")
+    else:
+        out += [f"- {cut(l, 95)}" for l in log.split("\n") if l] or ["- none"]
+    ok, log = git(MANUSCRIPT, "log", "origin/master", f"--since={since} 00:00", "--name-only",
+                  "--format=@@%h %as %s")
+    out.append("manuscript (origin/master):")
+    touched = set()
+    if not ok:
+        out.append("could not parse: git log failed on origin/master")
+        return out
+    overleaf, files, agent = 0, {}, []
+    for block in log.split("@@")[1:]:
+        head, *names = [l for l in block.split("\n") if l.strip()]
+        touched.update((head, n) for n in names if n in FROZEN)
+        if re.match(r"\S+ \S+ Update on Overleaf", head):
+            overleaf += 1
+            for n in set(names):
+                files[n] = files.get(n, 0) + 1
+        else:
+            agent.append(f"- {cut(head, 95)}")
+    out += agent
+    out.append(f"- Update on Overleaf: {overleaf} commits" + (
+        "; files: " + ", ".join(f"{n} x{c}" for n, c in sorted(files.items(), key=lambda kv: -kv[1])) if files else ""))
+    all_log = [(h, n) for h, n in touched]
+    out.append("Frozen files (prelim/prelim.tex, prelim/slides.tex): " + (
+        "touched by " + "; ".join(f"{h.split()[0]} {n}" for h, n in sorted(all_log)) if all_log
+        else "no commit in the period touched them."))
+    return out
+
+
+def brief_repo(repo, fallback):
+    ok, branch = git(repo, "symbolic-ref", "--short", "-q", "HEAD")
+    ok2, head = git(repo, "rev-parse", "--short", "HEAD")
+    ok3, up = git(repo, "rev-parse", "--abbrev-ref", "@{u}")
+    base = up if ok3 else fallback
+    ok4, lr = git(repo, "rev-list", "--left-right", "--count", f"HEAD...{base}")
+    ab = f"ahead {lr.split()[0]}, behind {lr.split()[1]} vs {base}" if ok4 and len(lr.split()) == 2 else "ahead/behind unknown"
+    ok5, st = git(repo, "status", "--porcelain", "-uno")
+    changed = [re.sub(r"^\s*\S+\s+", "", l) for l in st.split("\n") if l.strip()] if ok5 else []
+    ok6, un = git(repo, "ls-files", "--others", "--exclude-standard")
+    untracked = [f for f in un.split("\n") if f and not f.endswith(BUILD_SUFFIXES)] if ok6 else []
+    return [f"- {'branch ' + branch if ok and branch else 'detached'} @ {head if ok2 else '?'}; {ab}",
+            f"  tracked changes: {', '.join(changed) if changed else 'none'}",
+            f"  untracked files (excluding LaTeX build output): {len(untracked)}"]
+
+
+def guarded(title, fn, *a):
+    out = [f"## {title}"]
+    try:
+        out += fn(*a)
+    except Exception as e:  # a section that cannot be parsed must not stop the brief
+        out.append(f"could not parse: {e}")
+    return out
+
+
+def brief(today=None):
+    """The session brief as Markdown text. Reads git objects only: no fetch, no file written."""
+    today = today or dt.date.today()
+    def show(repo, rev, name):
+        ok, text = git(repo, "show", f"{rev}:{name}")
+        if not ok:
+            raise ValueError(f"cannot read {name} on {rev}")
+        return text
+    scope = log = board = None
+    out = [f"# PerfRDD session brief, {today}"]
+    def scope_sec():
+        nonlocal scope
+        scope = show(CODE, "origin/main", "PROJECT_SCOPE.md")
+        lines = brief_scope(scope, today)
+        ok, st = git(CODE, "status", "--porcelain", "--", "PROJECT_SCOPE.md")
+        lines.append("- PROJECT_SCOPE.md has uncommitted edits in the checkout" if ok and st
+                     else "- PROJECT_SCOPE.md has no uncommitted edits in the checkout" if ok
+                     else "- could not parse: git status failed")
+        return lines
+    def log_sec():
+        return brief_log(show(CODE, "origin/main", "RESEARCH_LOG.md"),
+                         scope if scope else show(CODE, "origin/main", "PROJECT_SCOPE.md"))
+    def board_sec():
+        return brief_board(show(MANUSCRIPT, "origin/master", "TODO.md"), today)
+    def commits_sec():
+        return brief_commits(coverage_of(scope or show(CODE, "origin/main", "PROJECT_SCOPE.md"))[0])
+    def repos_sec():
+        return ["code:"] + brief_repo(CODE, "origin/main") + ["manuscript:"] + brief_repo(MANUSCRIPT, "origin/master")
+    def checks_sec():
+        return [f"- {name}: {count_checks(show(MANUSCRIPT, 'origin/master', name))}" for name in (PAPER, SUPPLEMENT)]
+    out += guarded("1. Scope file", scope_sec)
+    out += guarded("2. Log entries after the coverage entry", log_sec)
+    out += guarded("3. Task board", board_sec)
+    out += guarded("4. Commits since the coverage date", commits_sec)
+    out += guarded("5. Repos", repos_sec)
+    out += guarded("6. [Check] markers on origin/master", checks_sec)
+    return "\n".join(out) + "\n"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("command", choices=["start", "build", "serve", "stop"])
+    parser.add_argument("command", nargs="?", choices=["start", "build", "serve", "stop"])
+    parser.add_argument("--brief", action="store_true", help="print a Markdown session brief and exit")
     parser.add_argument("--no-fetch", action="store_true", help="build from what is already fetched")
     args = parser.parse_args()
+    if args.brief:
+        sys.stdout.write(brief())
+        return
+    if args.command is None:
+        parser.error("a command or --brief is required")
     if args.command == "build":
         failed = build(fetch=not args.no_fetch)
         print(f"Wrote {PAGE}" + (f" (could not reach {', '.join(failed)})" if failed else ""))

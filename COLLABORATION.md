@@ -18,6 +18,15 @@ instruction files should point here rather than maintain competing versions.
   `differing_slopes.tex` (author, 2026-10-27): when a manuscript push changes the paper's
   sections, their contents or their status, update the matching part of the outline in
   the same push. Keep the author's own edits to it.
+- `briefs/` holds reading briefs of the two closest prior papers (Mukherjee, Banerjee
+  and Ritov; Wibisono et al.): the model, conditions, estimator and results in each
+  paper's wording, with line pointers into its text copy. Sessions read them at start
+  instead of the papers (author, 2026-12-20). They are for orientation: "Check against
+  the source before writing it down" below still applies to every claim about a paper.
+- `python tools/dashboard.py --brief` prints a short generated brief: the scope file's
+  dates, the log entries newer than the scope file, the open board items, recent commits
+  and the state of both repositories. Use it at start to choose which log entries and
+  board items to read in full.
 - Reproducible code and durable computational documentation live in this repository.
 - Paper text, bibliography, figures, and the tracked task board live in `../manuscript/`.
 - `../work/` and `../outputs/` are local scratch and review directories. Anything needed

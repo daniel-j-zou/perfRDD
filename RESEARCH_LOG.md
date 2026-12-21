@@ -9,6 +9,49 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-20 - A smaller session start: generated brief and reading briefs of the two prior papers (Claude)
+
+Author: "At initiation it uses 88% of my context. Can I feed it something smaller", about
+`/perfrdd-start full`; then "Yes, with paper briefs".
+
+**Where the 88% went** (character counts of what the 2026-12-19 start read, scaled to the
+observed 88% of a 400k window; estimates): fixed app overhead 85k; Mukherjee et al. main
+paper and supplement Sections 1 and 3, 65k; Wibisono et al. 56k; `differing_slopes.tex`
+39k; scope file 29k, of which the decision-history table 11k; research log 27k, of which
+22k was 19 side-project entries; task board 19k; the rest 35k.
+
+**Decision (author):** sessions read checked briefs of the two prior papers at start, not
+the papers. This replaces the earlier rule that a session reads both papers in full. Our
+own paper is still read in full.
+
+**What changed.**
+- `briefs/mukherjee_banerjee_ritov.md` and `briefs/wibisono_et_al.md` (new): model,
+  conditions and results in each paper's wording, estimator, proof roadmap, known slips,
+  with line pointers into the text copies in `../work/papers_txt/`. Each was checked by a
+  Sonnet agent that did not write it: every pointer, quotation, formula and number
+  against the text copy, and the reconstructed displays against the PDF. Neither check
+  found a wrong statement; the imprecise ones they flagged were corrected. One display was not checked
+  in the PDF and is marked so: equation (3.17) of the Mukherjee supplement.
+- `tools/dashboard.py --brief` (new option): prints about 14,000 characters from
+  `origin/main` and `origin/master` without fetching or writing. Scope dates and review
+  age; each log entry above the coverage entry with its line number and the author's
+  request; open board items with owner and age; commits since the coverage date, with
+  Overleaf commits counted by file and a frozen-file line; both repositories; `[Check]`
+  counts. Tests: `python -m unittest experiments.tests.test_dashboard_brief` (5 pass).
+- The `perfrdd-start` skill (workspace `.claude/skills/`, not tracked) now reads the
+  generated brief, the scope file without its decision history, in full only the log
+  entries on the main paper or on the task's side project, and for `full` the two briefs.
+  The paper itself is opened before any written claim about it, for a step-by-step
+  comparison, or when the author asks. The old procedure is kept beside the skill as
+  `SKILL.before-2026-12-20.md`.
+- `COLLABORATION.md` ("Shared sources of truth") and `README.md` name the briefs and the
+  option.
+
+**Not verified.** The new sizes are estimates: about 130k for `quick`, 180k for
+`standard` and 195k for `full`, the last about half the window instead of 88%. No real
+start has been run with the new skill; the skill asks the next session to compare with
+the context meter and correct its table.
+
 ## 2026-12-19 - Learning to defer: from a bad start the pooled epoch-greedy rule finds the optimum (Claude)
 
 Author, 2026-12-19: "Free replay first" (option 1 of my pricing: replay the 1.7B GSM8K pool from
