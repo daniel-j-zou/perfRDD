@@ -9,6 +9,24 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-21 - Proposition 1 on the trim window; the interval version becomes a note (Claude)
+
+Author: "why dont i just use l_0 and u_0 in the proposition? is there an issue with that for the
+proposition?", then "And maybe add a note that this can be weakened". Follow-up to "Weaker (A1)(ii): one
+matrix per arm" (2026-12-16). Manuscript ef5309c.
+
+- **Valid.** The trim window is the case e_low = l_0, e_high = u_0 of the interval version, so the proof
+  covers it. Since phi_0 - u_0 = q_eps and phi_0 - l_0 = q_(1-eps), M_1(u_0) is over the 1 - eps share of
+  units with the highest T and M_0(l_0) over the 1 - eps share with the lowest.
+- **What it costs.** The proposition's condition is slightly stronger than needed. (a) (A1)(ii) does not
+  imply it: J contains the window, so the implication runs from the proposition to the matrix part of
+  (A1)(ii). They differ only for discrete or mixed covariates, for example an indicator equal to one only for units
+  with T below q_eps. (b) It asks for a positive density of eta on the whole window, which fails if the
+  support of eta is narrower than the window. This was the first reviewer's objection of 2026-12-16 in (a);
+  the note after the proposition covers both, since under (A1)(ii) and (A3) the interval J qualifies.
+- **Not re-reviewed.** The statement is a special case of the reviewed one and the argument of the proof is
+  unchanged. Both PDFs build with no undefined references.
+
 ## 2026-12-20 - A smaller session start: generated brief and reading briefs of the two prior papers (Claude)
 
 Author: "At initiation it uses 88% of my context. Can I feed it something smaller", about
