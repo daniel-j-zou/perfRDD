@@ -49,11 +49,11 @@ python tools/dashboard.py start   # start the server if needed and rebuild the p
 python tools/dashboard.py stop
 ```
 
-`python tools/dashboard.py --brief` prints a plain-text Markdown session brief (about 14,000
+`python tools/dashboard.py --brief` prints a plain-text Markdown session brief (about 16,000
 characters) and exits. It does not start the server, fetch, compile LaTeX or write a file. It reads the
 scope file and research log from `origin/main` and the task board and paper from `origin/master`, and
 reports the scope review age (with a warning past 7 days), the log entries after the entry the scope
-file covers, the side-project status lines and open tasks with their age, the commits since the
+file covers with each `**Decision (author):**` line they hold (see `COLLABORATION.md`), the side-project status lines and open tasks with their age, the commits since the
 coverage date (and whether a frozen prelim file was touched), the state of both repositories, and the
 `[Check]` counts. A new session can read it in place of the raw scope file, log and board.
 

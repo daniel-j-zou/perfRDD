@@ -9,6 +9,49 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-21 - Log entries mark each author decision; the generated brief copies those lines (Claude)
+
+Author: "Any other recommendations?", after the smaller start of 2026-12-20, then "Add the
+decision line". Follow-up to "A smaller session start" (2026-12-20).
+
+**Decision (author):** a log entry that records an author decision carries a line starting
+`**Decision (author):**`, one per decision, and `tools/dashboard.py --brief` copies those
+lines out ("Add the decision line"). Rule: `COLLABORATION.md`, step 3 of "Starting and
+handing off work".
+
+**Why.** The smaller start reads most entries by heading only (19 of the 26 newer than the
+scope file, counted on 2026-12-20). For each entry the brief showed the first line that
+mentions the author, which is usually the request. A decision recorded only in an entry's
+body could be missed by the drift check.
+
+**What changed.**
+
+- `COLLABORATION.md`: the rule. A decision is a choice that later sessions must follow; a
+  go-ahead for the task at hand is not one. The label is not used for an agent's own
+  choice or an open question. An entry dated 2026-12-22 or later without the line is read
+  as holding no author decision. The date is 2026-12-22 because the entry below was
+  written on 2026-12-21 before the rule.
+- `tools/dashboard.py`: new `decision_lines()`. In the brief, an entry with decision lines
+  shows each one under its heading with its line number, cut at 320 characters. An entry
+  without one keeps the old form. A summary line counts the entries dated before
+  2026-12-22 that have none. Older labels are matched as well (`Decision.`, `Author
+  decisions (date):`, plain `Decision (author):`), so a copied line is not always the
+  author's; the label is printed with it.
+- `experiments/tests/test_dashboard_brief.py`: three new tests on made-up entries.
+- `README.md`: the paragraph on `--brief`.
+- Workspace skill `/perfrdd-start` (untracked): steps 2, 4 and 7 describe the two forms of
+  a brief line and compare every decision line with the scope file.
+
+**Checks.** `python -m unittest experiments.tests.test_dashboard_brief`: 8 tests pass. On
+the real log, 28 entries are newer than the scope file; the brief copies a decision line
+for 3 of them (2026-12-20 reading briefs; 2026-12-18 Proposition 3, labelled `Decision.`;
+2026-12-15 binary outcomes) and counts the other 25 as written before the rule. The brief
+is about 16,100 characters (14,300 on 2026-12-20, with 27 entries). Over the whole log the
+matcher finds 60 lines; 4 of them are labelled as pending or needed.
+
+**Not done.** Older entries were not rewritten to add the line. A bold label that wraps
+onto a second source line is not matched (one case, the 2026-11-04 "Decision on scope").
+
 ## 2026-12-21 - Proposition 1 on the trim window; the interval version becomes a note (Claude)
 
 Author: "why dont i just use l_0 and u_0 in the proposition? is there an issue with that for the

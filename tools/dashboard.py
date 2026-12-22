@@ -1112,8 +1112,54 @@ def coverage_of(text):
     return d[1], t[1].strip() if t else None
 
 
+DECISION_RULE_FROM = "2026-12-22"  # COLLABORATION.md: from this date an entry marks each author decision
+# A line that opens with a decision label: "**Decision (author):** ...", also as a list item.
+# Older forms are accepted too ("**Author decisions (date):**", "2. **Decision.**", plain "Decision (author):").
+DECISION = re.compile(
+    r"^\s*(?:(?:[-*]|\d+[.)])\s+)?"
+    r"(?:\*\*((?:Author\s+[Dd]|D)ecisions?\b[^*\n]{0,70})\*\*[:.]?"
+    r"|((?:Author\s+[Dd]|D)ecisions?\b[^*:.\n]{0,70}):)\s*")
+LIST_ITEM = re.compile(r"^\s*(?:[-*]|\d+[.)])\s+")
+
+
+def decision_lines(lines, start, end, limit=320):
+    """(line number, text) of each decision line in lines[start:end], one log entry's body.
+
+    A decision line runs to the end of its paragraph or list item. A label that stands alone
+    takes the paragraph or list that follows it.
+    """
+    found = []
+    j = start
+    while j < end:
+        m = DECISION.match(lines[j])
+        if not m:
+            j += 1
+            continue
+        at = j
+        label = (m[1] or m[2]).strip().rstrip(":.").strip()
+        parts = [lines[j][m.end():].strip()]
+        alone = not parts[0]
+        j += 1
+        while j < end and not DECISION.match(lines[j]) and not lines[j].startswith("#"):
+            if not lines[j].strip():
+                if any(parts):
+                    break
+            elif LIST_ITEM.match(lines[j]) and not alone:
+                break
+            else:
+                parts.append(lines[j].strip())
+            j += 1
+        text = " ".join(p for p in parts if p).replace("**", "")
+        found.append((at + 1, cut(f"{label}: {text}" if text else label, limit)))
+    return found
+
+
 def brief_log(log, covers_line_text, limit=200):
-    """Lines listing the log entries above the coverage entry (newest first in the file)."""
+    """Lines listing the log entries above the coverage entry (newest first in the file).
+
+    An entry with decision lines shows them under its heading. Any other entry shows the
+    first line that mentions the author.
+    """
     date, title = coverage_of(covers_line_text)
     lines = log.split("\n")
     heads = [(i, m) for i, l in enumerate(lines)
@@ -1134,14 +1180,27 @@ def brief_log(log, covers_line_text, limit=200):
     else:
         chosen = list(range(pos))
     out = note + [f"{len(chosen)} entries"]
+    rows, marked, unmarked_old = [], 0, 0
     for k in chosen:
         i, m = heads[k]
         end = heads[k + 1][0] if k + 1 < len(heads) else len(lines)
+        head = f"- L{i + 1} {cut(re.sub(r' [(](?:Claude|Codex)[^)]*[)]$', '', lines[i][3:].strip()), 95)}"
+        found = decision_lines(lines, i + 1, end)
+        if found:
+            marked += 1
+            rows.append(head)
+            rows += [f"    L{n} {text}" for n, text in found]
+            continue
+        unmarked_old += m[1] < DECISION_RULE_FROM
         body = [l.strip() for l in lines[i + 1:end] if l.strip()]
         pick = next((l for l in body if re.search(r"\bauthor\b", l, re.I)), None)
         snippet = cut(pick, limit) if pick else cut(" ".join(body), 160)
-        out.append(f"- L{i + 1} {cut(re.sub(r' [(](?:Claude|Codex)[^)]*[)]$', '', lines[i][3:].strip()), 95)} :: {snippet}")
-    return out
+        rows.append(f"{head} :: {snippet}")
+    summary = f"Decision lines: {marked} entries have one (copied under the heading, with its line number)."
+    if unmarked_old:
+        summary += (f" Entries dated before {DECISION_RULE_FROM} without one: {unmarked_old};"
+                    " an author decision may sit in the body.")
+    return out + [summary] + rows
 
 
 def brief_board(text, today):

@@ -23,6 +23,34 @@ Author: "old".
 ## 2026-12-01 - Oldest (Claude)
 text
 """
+DECISIONS_SCOPE = SCOPE.replace("2026-12-02", "2026-12-15").replace("Second entry", "Covered")
+DECISIONS_LOG = """# Log
+## 2026-12-22 - Paragraph form (Claude)
+Author: "should we keep the hard trim?"
+
+**Decision (author):** keep the hard trim, "yes,
+keep it", in all settings.
+
+## 2026-12-22 - Two bullets (Codex)
+- **Decision (author):** first choice.
+- For the plots we decided on blue.
+- **Decision (author):** second choice
+  over two lines.
+
+## 2026-12-20 - Before the rule (Claude)
+Author: "start the side track".
+
+## 2026-12-18 - Older forms (Claude)
+2. **Decision.** Proposition 3 states derivatives only.
+
+**Author decisions (2026-12-18):**
+
+- drop the level claim.
+- keep the remark.
+
+## 2026-12-15 - Covered (Claude)
+**Decision (author):** not listed, the scope file covers it.
+"""
 BOARD = """## Side projects: current status
 
 - **Alpha** _(status 2026-12-05)_ — First sentence. Second sentence.
@@ -49,11 +77,50 @@ class TestBrief(unittest.TestCase):
     def test_log_entries_above_coverage(self):
         out = dash.brief_log(LOG, SCOPE)
         self.assertEqual(out[0], "2 entries")
-        self.assertIn("L2 2026-12-04 - Newest", out[1])
-        self.assertIn("Author:", out[1])
-        self.assertIn("L4 2026-12-03 - Middle", out[2])
-        self.assertIn("No mention here", out[2])  # no "author": first 160 characters
+        self.assertTrue(out[1].startswith("Decision lines: 0 entries have one"))
+        self.assertIn(f"Entries dated before {dash.DECISION_RULE_FROM} without one: 2;", out[1])
+        self.assertIn("L2 2026-12-04 - Newest", out[2])
+        self.assertIn("Author:", out[2])
+        self.assertIn("L4 2026-12-03 - Middle", out[3])
+        self.assertIn("No mention here", out[3])  # no "author": first 160 characters
         self.assertFalse(any("Second entry" in l for l in out))
+
+    def test_log_decision_lines(self):
+        out = dash.brief_log(DECISIONS_LOG, DECISIONS_SCOPE)
+        self.assertEqual(out[0], "4 entries")
+        # three entries carry a decision line; the 12-20 entry without one predates the rule
+        self.assertEqual(out[1], "Decision lines: 3 entries have one (copied under the heading, with its"
+                                 f" line number). Entries dated before {dash.DECISION_RULE_FROM} without"
+                                 " one: 1; an author decision may sit in the body.")
+        rows = out[2:]
+        # paragraph form: wrapped lines are joined, the request line is not shown
+        self.assertEqual(rows[0], "- L2 2026-12-22 - Paragraph form")
+        self.assertEqual(rows[1], '    L5 Decision (author): keep the hard trim, "yes, keep it", in all settings.')
+        # two bullets in one entry give two lines, and the agent's own choice is not one
+        self.assertEqual(rows[2], "- L8 2026-12-22 - Two bullets")
+        self.assertEqual(rows[3], "    L9 Decision (author): first choice.")
+        self.assertEqual(rows[4], "    L11 Decision (author): second choice over two lines.")
+        self.assertFalse(any("we decided" in r for r in rows))
+        # an entry dated before the rule, without a decision line: first line naming the author
+        self.assertTrue(rows[5].startswith("- L14 2026-12-20 - Before the rule :: Author:"))
+        # older forms: a numbered "Decision." and a label that stands alone above its list
+        self.assertEqual(rows[6], "- L17 2026-12-18 - Older forms")
+        self.assertEqual(rows[7], "    L18 Decision: Proposition 3 states derivatives only.")
+        self.assertEqual(rows[8], "    L20 Author decisions (2026-12-18): - drop the level claim. - keep the remark.")
+        self.assertEqual(len(rows), 9)
+
+    def test_decision_line_is_cut(self):
+        lines = ["**Decision (author):** " + "word " * 100]
+        (n, text), = dash.decision_lines(lines, 0, 1)
+        self.assertEqual(n, 1)
+        self.assertEqual(len(text), 320)
+        self.assertTrue(text.endswith("..."))
+
+    def test_prose_is_not_a_decision_line(self):
+        lines = ["The decision of 2026-11-30 stands.", "decision: lower case at the line start",
+                 "- **What the pilot decides.** Do the settings move the score?",
+                 "Wording decided with a reviewer."]
+        self.assertEqual(dash.decision_lines(lines, 0, len(lines)), [])
 
     def test_log_fallback_by_date(self):
         out = dash.brief_log(LOG, SCOPE.replace("Second entry", "Missing"))

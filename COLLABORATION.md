@@ -24,9 +24,9 @@ instruction files should point here rather than maintain competing versions.
   instead of the papers (author, 2026-12-20). They are for orientation: "Check against
   the source before writing it down" below still applies to every claim about a paper.
 - `python tools/dashboard.py --brief` prints a short generated brief: the scope file's
-  dates, the log entries newer than the scope file, the open board items, recent commits
-  and the state of both repositories. Use it at start to choose which log entries and
-  board items to read in full.
+  dates, the log entries newer than the scope file with their `**Decision (author):**`
+  lines, the open board items, recent commits and the state of both repositories. Use it
+  at start to choose which log entries and board items to read in full.
 - Reproducible code and durable computational documentation live in this repository.
 - Paper text, bibliography, figures, and the tracked task board live in `../manuscript/`.
 - `../work/` and `../outputs/` are local scratch and review directories. Anything needed
@@ -41,6 +41,19 @@ instruction files should point here rather than maintain competing versions.
 3. Record meaningful verified findings and decisions at the top of `RESEARCH_LOG.md`,
    dated and signed `Claude` or `Codex`. Never edit or delete another agent's entry; add a
    follow-up entry if a result changes.
+
+   **Give each author decision its own line** (author, 2026-12-21). When an entry records
+   something the author decided, the entry has a line that starts `**Decision (author):**`
+   and states the decision in a sentence or two, under about 300 characters, with the
+   author's words in quotation marks when they are short. Write one such line per
+   decision; a bullet `- **Decision (author):** ...` is fine. Reasons and details go in
+   the rest of the entry. A decision here is a choice that later sessions must follow:
+   scope, model, method, data, wording, or how we work. A go-ahead for the task at hand
+   is not one. Do not use the label for an agent's own choice or for a question that is
+   still open. Why: sessions read most entries at start by heading only, and
+   `python tools/dashboard.py --brief` copies these lines out, so the drift check sees
+   every decision made since the scope file's last review. An entry dated 2026-12-22 or
+   later with no such line is read as holding no author decision.
 4. When adding, closing, or materially changing a task, update `../manuscript/TODO.md` and
    the research log together.
 5. Report reproducible commands, inputs, outputs, and commit identifiers when relevant.
