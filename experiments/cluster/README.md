@@ -117,7 +117,7 @@ September runs (Codex) used the older scripts in this folder; their results are 
 `ds_section5_coverage_array.sbatch` and `ds_section5_coverage_merge.sbatch`; see the header of
 the array script for the submit commands and the run log below for what was submitted.
 
-## Model cascade, learning to defer (pilot 2026-12-16, pool 2026-12-17 to 18)
+## Model cascade, learning to defer (pilot 2026-12-16, pools 2026-12-17 to 22)
 
 `online_settings.tex` §4.2: a small model answers, or the query goes to a large model. Scripts
 `experiments/scripts/cascade_{units,generate,grade,screen}.py`, tests
@@ -150,6 +150,8 @@ Pool (20,000 GSM8K units, 5,000 problems x 4 draws, no unrelated text): 3.3 GPU-
 32 pieces of 1,000 (32B), 2,500 (4B) and 5,000 (1.7B) units. Generation took 10 minutes (1.7B), 26
 (4B) and 118 (32B-AWQ), loading 1-1.5 minutes per piece. With about 8,000 jobs waiting on spgpu the
 pieces started between 2 and 32 hours after submission. Results: research log, 2026-12-18.
+MMLU-Pro pool (`--sets mmlu_pro`, same size, `MAX_TOKENS=2048`, `OUT=.../cascade_pool_mmlu`): 9.4 GPU-hours,
+about $1.02; answers average 385 (32B), 303 (4B) and 214 (1.7B) tokens. Results: research log, 2026-12-22.
 
 ## Spending
 
@@ -239,7 +241,7 @@ months is slower still.
 | 2026-12-16 | 1147746, 1147747 | cascade pilot, 32B-AWQ in 8 pieces (40 min limit) and 4B in 4 pieces (20 min limit), commit ef8d42d | all 12 COMPLETED, 16-18 and 7-8 minutes each, started 16:54 to 19:50; copied back (4,807,759-byte archive, 3 parts, sha256 matched); `~/xfer_ct/` left there |
 | 2026-12-16 | 1176188, 1176189, 1176200 | cascade pool, 20,000 GSM8K units (`STAGE=pool`, `MAX_TOKENS=1536`), commit 53c11f8: 32B-AWQ in 20 pieces (45 min limit), 4B in 8 and 1.7B in 4 (30 min limit, `KEEP=1`), submitted 22:27 (author: "Run the pool") | all 32 COMPLETED, started 2026-12-17 00:51 to 2026-12-18 06:59; 3.3 GPU-hours (2.47 / 0.58 / 0.26); copied back in two batches through the tab (11,571,499 and 11,639,393-byte archives, 6 parts each, sha256 matched) to local `experiments/runs/cascade_pool/`; `~/xfer_ct/p1`, `p2` left there |
 | 2026-12-17 | none | the logged-in session ended twice while the pool waited (10:43, and about 13:00 when the Mac slept and the VPN dropped); the author logged in again each time; since 2026-12-18 the login uses `-o ServerAliveInterval=60` | jobs are unaffected by a lost login |
-| 2026-12-21 | 1803939, 1803940, 1803941 | cascade pool on MMLU-Pro, 20,000 units (5,000 questions x 4 draws, none in the pilot, no unrelated text; `STAGE=pool`, `MAX_TOKENS=2048` for all three models, `OUT=$HOME/src/perfRDD/experiments/runs/cascade_pool_mmlu`), commit 53c11f8: 32B-AWQ in 20 pieces (60 min limit), 4B in 8 and 1.7B in 4 (40 min limit, `KEEP=1`) (author: "Run MMLU-Pro pool"); expected 6.9 GPU-hours, about $0.75 | submitted 21:07, 7,175 jobs waiting on spgpu |
+| 2026-12-21 | 1803939, 1803940, 1803941 | cascade pool on MMLU-Pro, 20,000 units (5,000 questions x 4 draws, none in the pilot, no unrelated text; `STAGE=pool`, `MAX_TOKENS=2048` for all three models, `OUT=$HOME/src/perfRDD/experiments/runs/cascade_pool_mmlu`), commit 53c11f8: 32B-AWQ in 20 pieces (60 min limit), 4B in 8 and 1.7B in 4 (40 min limit, `KEEP=1`) (author: "Run MMLU-Pro pool"); expected 6.9 GPU-hours, about $0.75 | submitted 21:07 with 7,175 jobs waiting on spgpu; all 32 finished, first start 22:45, last end 2026-12-22 11:37; 9.4 GPU-hours, about $1.02 (7.42 / 1.47 / 0.55); `sacct` still showed 6 pieces as running or pending after the queue was empty, so completion was checked from the logs (`GEN_DONE`) and unit counts; copied back through the tab (52,614,022-byte archive, 24 parts, 187 s, sha256 matched); `~/xfer_ct/mm` and `~/xfer_ct/mmlu_out.tgz` left there |
 
 Lesson (2026-11-15): seconds per replication at n = 64k ranged from 796 to 1637 across
 standard nodes, a factor of two, so a time limit of 1.7 times the median was too tight for

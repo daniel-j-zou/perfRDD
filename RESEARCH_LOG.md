@@ -9,6 +9,70 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-22 - Learning to defer: the MMLU-Pro pool (Claude)
+
+Author, 2026-12-21: "Run MMLU-Pro pool" (option 3 of my pricing). 20,000 units: 5,000 MMLU-Pro
+questions (none in the pilot or among the worked examples) x 4 draws of temperature, 0-4 worked
+examples and template, no unrelated text; Qwen3-4B and Qwen3-1.7B against the same Qwen3-32B-AWQ
+answers. All three models had a 2,048-token limit (a cut answer counts as wrong, so an unequal limit
+would favour one model). Jobs 1803939-41, 32 pieces, all complete (20,000 distinct answers per
+model, every log ends GEN_DONE, input checksums match, archive sha256 7d7a5895... matches). 9.4
+GPU-hours, about $1.02 (quoted $0.75 expected, $1.90 at most; the 32B ran at 333 tokens per second
+against 443 on GSM8K). Data (git-ignored): `experiments/runs/cascade_pool_mmlu/`, with
+`analyse_pool.py` (it reproduces the logged GSM8K numbers), `analysis_*.txt`, `report_pool_*.md`,
+`replay/`.
+
+| | 4B | 1.7B |
+| --- | --- | --- |
+| accuracy, small / 32B | 0.593 / 0.714 | 0.418 / 0.714 |
+| deferring helps / hurts | 18.5% / 6.4% | 34.1% / 4.6% |
+| first-stage R^2, log(Q + 0.05): all (within question), STEM, other | 0.139 (0.340), 0.142, 0.165 | 0.113 (0.193), 0.153, 0.111 |
+| first-stage R^2, log(Q + 0.001): all (within question), STEM, other | 0.115 (0.300), 0.127, 0.130 | 0.081 (0.121), 0.133, 0.073 |
+| E(W) by decile of Q | .049 .075 .120 .113 .120 .134 .117 .160 .167 .148 | .231 .252 .284 .339 .319 .324 .320 .287 .313 .286 |
+| both models wrong, lowest / highest decile | 8% / 37% | 17% / 35% |
+
+Held-out threshold minus the better of always and never deferring (60 splits by question):
+4B: c = .075 +.0024, .10 +.0068 (defers 79%), .125 +.0086 (36%), .15 +.0015 (sd .0015), none beyond.
+1.7B: always defer up to c = .20; .25 +.0024 (87%), .30 +.0071 (70%), none from .35.
+A band of scores never beats the threshold. Dropping the 2.4% of units with a cut answer raises U
+but keeps the same picture (4B at .125: best .0145 against .0003 for always).
+
+Replays (100 runs, first epoch 250, score log(Q + 0.001)), regret at N = 2k / 8k / 32k / 128k
+(quad-tr and sieve-sgd-poly to 32k):
+
+| model, cost, start | U start / U* | keep the start | EG, last epoch | EG, all epochs | quad-tr | sieve-sgd-poly |
+| --- | --- | --- | --- | --- | --- | --- |
+| 4B, .125, 50th | .0100 / .0109 | 2 / 6 / 26 / 102 | 15 / 80 / 318 / 1204 | 14 / 39 / 102 / 258 | 3 / 20 / 63 | 3 / 13 / 58 |
+| 4B, .125, 20th | .0079 / .0109 | 6 / 24 / 94 / 378 | 17 / 79 / 314 / 1186 | 15 / 40 / 100 / 245 | 9 / 29 / 107 | 10 / 42 / 153 |
+| 4B, .125, 90th | .0023 / .0109 | 17 / 68 / 274 / 1094 | 20 / 78 / 324 / 1184 | 17 / 45 / 106 / 278 | 16 / 49 / 157 | 14 / 53 / 248 |
+| 1.7B, .30, 50th | .0030 / .0088 | 12 / 46 / 184 / 736 | 18 / 82 / 336 / 1337 | 16 / 60 / 258 / 873 | 10 / 40 / 169 | 15 / 56 / 187 |
+
+Growing natural cubic spline, all epochs, start at the median, against the pooled quadratic; regret
+at 32k / 128k and last-epoch U at 128k:
+
+| | EG, all epochs (quadratic) | spline-ls | spline-ls-tr |
+| --- | --- | --- | --- |
+| 1.7B, c = .30 (U* .0088) | 258 / 873, U .0026 | 175 / 459, U .0061 | 145 / 438, U .0067 |
+| 4B, c = .125 (U* .0109) | 102 / 258, U .0098 | 140 / 341, U .0083 | 112 / 375, U .0078 |
+
+Findings:
+1. **A threshold is worth little on MMLU-Pro, and only in a narrow band of costs.** The score
+   predicts the small model's errors (AUC .655 for the 4B, .599 for the 1.7B), but the 32B fails on
+   the same questions, so E(W) rises little with Q; for the 1.7B it is flat above the fourth decile.
+   The largest gain is .0086 (4B) and .0071 (1.7B), against .0060 and .0219 on GSM8K.
+2. **The first stage is weaker than on GSM8K** with the pooled R^2 (.115 and .081 against .163 and
+   .133, shift 0.001); the 1.7B's is below the note's 0.1 to 0.9 range.
+3. **4B: the pooled epoch-greedy rule again does not depend on its start** (245-278 at 128k,
+   last-epoch U .0097-.0099). It beats keeping a bad start (378, 1,094), not the median (102).
+4. **1.7B: the pooled rule stalls below the start's utility.** This is the quadratic basis: fitted
+   with both outcomes of every unit it picks the 52nd percentile (U .0032; cubic: 34th, U .0070)
+   when the best is the 30th. A growing spline halves the regret and reaches U .006-.007, but it is
+   worse than the quadratic on the 4B. No fixed basis is best on both pools.
+5. **The note's rule (last epoch only) has the most regret at 32k and 128k in all four cases.** Same
+   on GSM8K.
+
+— Claude
+
 ## 2026-12-22 - (A4) becomes one continuous covariate (Claude)
 
 Author: "Is this a reasonable assumption?? Why do we need this". Manuscript 8385572.
