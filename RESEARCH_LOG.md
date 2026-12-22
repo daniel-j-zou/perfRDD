@@ -9,6 +9,42 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-22 - (A6) dropped, the candidate set contains the deployed threshold (Claude)
+
+Follow-up to "(A4) becomes one continuous covariate" below, which left this open. Manuscript d683afd.
+
+**Decision (author):** assume phi_0 in Phi in Section 2.2 and drop (A6) from Section 4.1 ("do that").
+
+**Why it works.** V_Phi = {phi - e : phi in Phi, e in [l_0,u_0]}. If phi_0 is in Phi, then q_{1-eps} = phi_0 - l_0 and
+q_eps = phi_0 - u_0 are both in V_Phi, and (A3) gives g > 0 there. With (A4), Lemma D8(b) then gives everything the old
+(A6) assumed.
+
+**What changed.**
+
+- The old (A6) is part (iii) of condition (A4') in Appendix 2. The fold partition, formerly (A7), is now (A6), and the
+  theorem assumes Assumption 1 and (A1)-(A6).
+- m_p is defined as E(X-tilde | T = q_p). A short argument in Appendix 2 shows that this is the gradient of the pth
+  quantile.
+- (C3) for the taxi result now says that the capped window replaces [l_0,u_0] in V_Phi in (A3) too. Before, it named only
+  (A1)(i). With the uncapped window, (A1)(i) and (A3) would fail in five of the designs with a cap.
+- Appendix 3 says that with opposing heterogeneity Phi must contain phi_0 and exclude the far critical points. If such a
+  point lies between phi_0 and the optimum, no Phi satisfies Assumption 1.
+
+**Checks.**
+
+- One independent reviewer: no blocking finding. The minor findings on this change were applied, except a convention
+  for q_p in Section 2.3 (text the author has signed off; the proof of Lemma D8 says that any choice works).
+- phi_0 is in Phi in every design of the paper and supplement, and for the taxi data ($15, with candidates from $6 to
+  $24).
+- Taxi: the estimates of q_eps and q_{1-eps} are 2.12 and 4.31, inside the V_Phi of the capped window, about
+  [1.67, 5.28].
+- E(X-tilde | T = q_p) agrees with a finite-difference gradient of the quantile to six decimals, with a logistic and a
+  binary covariate, at p = 0.1 and 0.9.
+- The paper, supplement, `bootstrap_validity.tex` and `binary_outcome_vlbw.tex` build with no undefined references.
+
+**Found, not changed.** Appendix 6 uses Phi = [-3,3] and T = [-3,3], so V_Phi = [-4.28, 4.28] is not inside T and (A1)(i)
+fails for that design. The appendix takes its large-sample limits from the pseudo-target proposition, which assumes (A1).
+
 ## 2026-12-22 - Learning to defer: the MMLU-Pro pool (Claude)
 
 Author, 2026-12-21: "Run MMLU-Pro pool" (option 3 of my pricing). 20,000 units: 5,000 MMLU-Pro

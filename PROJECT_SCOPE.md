@@ -63,7 +63,8 @@ decision history at the end. How to change this file is described in "Updating t
   Y = b(eta) + X' beta1 + D W + eps.
 - **Notation:** alpha, not a, is the treatment-effect function, in the paper and the
   notebook.
-- **Paper notation** (2026-10-21): the assumptions are (A1)-(A7), formerly (DS1)-(DS7);
+- **Paper notation** (2026-10-21): the assumptions are (A1)-(A6) since 2026-12-22 (before
+  that (A1)-(A7), formerly (DS1)-(DS7));
   the conditions of Proposition C1 (unique interior optimum, general form; Proposition 2
   until 2026-11-11) are (U1)-(U4); symbols carry
   no "DS" tag (R_Y, r_out, xi, F*_eps, sigma^2, ...); the negative utility derivative
@@ -103,12 +104,15 @@ decision history at the end. How to change this file is described in "Updating t
   (A1)(iii) is Assumption 1 (Single crossing, `ass:ds-crossing`) in Section 2.4 since
   2026-12-22 (manuscript f286b40), content unchanged. (A1) keeps (i) the fitting intervals
   and (ii) overlap and the two matrices on J. M_0(e) and M_1(e) are defined in Section 2.3,
-  and the main results assume Assumption 1 and (A1)-(A7).
+  and the main results assume Assumption 1 and (A1)-(A6).
   (A4) since 2026-12-22 (manuscript 8385572): one coordinate of X has a nonzero coefficient
   in T and, given the others, a bounded C^1 density with a bounded derivative; the other
   covariates can be discrete. The former smoothness condition is (A4') in Appendix 2, which
-  is all the proofs use. Lemma D8 derives it from (A4), and derives (A6) when g > 0 at the
-  trim quantiles. The taxi result assumes (A4'), since distance enters the score twice.
+  is all the proofs use. The taxi result assumes (A4'), since distance enters the score twice.
+  The quantile assumption, (A6) until 2026-12-22, is dropped (manuscript d683afd): the
+  candidate set Phi must contain the deployed threshold phi_0 (Section 2.2), so both trim
+  quantiles lie in V_Phi, where (A3) gives g > 0. It is now part (iii) of (A4'), and Lemma D8
+  derives it. (A6) is now the fold partition, formerly (A7).
 - **Target:** the hard-trimmed utility maximizer phi*_eps. The trim level eps is fixed and
   chosen by the user. Present phi*_eps as the optimal cutoff for the population the data
   supports. Add a remark relating it to phi*, and show sensitivity to eps in the
@@ -118,7 +122,7 @@ decision history at the end. How to change this file is described in "Updating t
   window capped at fixed residual quantiles (taxi: the central 99%), and the theory
   covers that cap (2026-11-04). Confirmed 2026-11-04 against two alternatives, a window
   fixed before the analysis and a window at fixed residual shares (a trimmed mean in
-  eta-hat, which would drop (A6) and Block D): the eps window stays because it assures
+  eta-hat, which would drop the trim-quantile condition and Block D): the eps window stays because it assures
   the propensity floor on the target's population by definition.
 - **Interior optimum:** state a proposition with simple sufficient conditions, as a
   single-crossing condition on alpha(eta) - c + beta2' E(X | T = phi - eta) over the trim
@@ -209,7 +213,7 @@ decision history at the end. How to change this file is described in "Updating t
   (2026-10-20).
 - **Section 4.3** (author, 2026-12-22): the paper keeps "We do not prove the validity of
   this bootstrap here" and gives no reason. The reason it gave (re-splitting departs from
-  the fixed folds of (A7)) contradicts the draft proof and is dropped.
+  the fixed folds of (A6), then (A7)) contradicts the draft proof and is dropped.
 - The analytic four-role variance is used only as a cross-check in simulations.
 
 ## Simulations
@@ -559,6 +563,7 @@ asks whether to update the file first.
 
 | Date | Decision | Source |
 | --- | --- | --- |
+| 2026-12-22 | The candidate set Phi contains the deployed threshold phi_0; the quantile assumption (A6) is dropped from Section 4.1 and the fold partition becomes (A6) | Author: "do that"; log "(A6) dropped, the candidate set contains the deployed threshold"; manuscript d683afd |
 | 2026-12-22 | (A4) replaced by a stronger, more interpretable assumption: one continuous covariate that affects the score, the others possibly discrete; the former condition is kept as (A4') in Appendix 2 for the proofs and the taxi result | Author: "im fine wiht something strong as long as it is reasonable (and its more interpretable)", "what about discrete covs?"; log "(A4) becomes one continuous covariate"; manuscript 8385572 |
 | 2026-12-22 | Weekly review: Section 4.3 drops the reason given for having no bootstrap proof; taxi rows at eps = 0.125 and 0.15 go into the supplement's robustness table with the share of rides and bootstrap intervals (run priced first); the Section 7 remark on the rate without independence waits for a rerun of the check; GLM note's worked example waits for more data (birth weight an illustration only); Chile same-year enrollment is the leading two-score candidate, not chosen; the online notes are left as they are, with the pooling and Saketos et al. findings open; goal, positioning, model, target, theory, estimator, inference, simulations, application, out of scope and how we work confirmed unchanged | Author: "(a)(c)(a)(a)" to the four round-1 questions; "Rerun first", "Candidate, keep looking", "Leave the note"; "Still right" for each section (2026-12-22); log "Weekly scope review" (2026-12-22) |
 | 2026-12-22 | Recorded from the week's log on the author's "(a)": Proposition 3 states derivatives only (2026-12-18, manuscript a803e9b); sessions read briefs of the two prior papers (2026-12-20); the data catalogue holds the author's verdicts, which take precedence (2026-12-16); a task added on the status page comes from the author (2026-12-16); learning to defer on GSM8K is a second online setting (2026-12-16); false lines are a check for binary settings (2026-12-16) | Author: "(a)" (2026-12-22); logs "Proposition 3 needs only the derivative", "A smaller session start", "Catalogue of every data source", "Follow-up: tasks can be added and removed on the status page", "Learning to defer: the 20,000-unit pool", "False lines"; log "Weekly scope review" (2026-12-22) |
