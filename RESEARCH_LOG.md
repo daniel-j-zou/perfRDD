@@ -9,6 +9,21 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-22 - Section 4.1 discussion of the assumptions shortened (Claude)
+
+Author: "Is the explain assumptions part too long? what are other similar papers like". Manuscript 2088ed4.
+
+**Decision (author):** shorten the discussion after the list of assumptions and move the detail to Appendix 4 ("yes,
+shorten 4.1 like that and push").
+
+- Words of discussion, math not counted: ours 600 before and 160 now; Mukherjee et al. (fixed dimension) about 150;
+  Wibisono et al. about 270. Only these two papers were compared.
+- One paragraph each remains on (A1)(ii), (A4) and the trim quantiles. The paragraph on (A2) is dropped as a repeat.
+- Appendix 4 now holds the reason for taking the matrices at the ends of J, the relation to Proposition 1, how to check
+  (A1)(ii) on data, and the case where every covariate is discrete.
+- No assumption, result or proof changed, so there was no new proof review. The paper, supplement and
+  `bootstrap_validity.tex` build with no undefined references. The main paper is 34 pages (35 before).
+
 ## 2026-12-22 - Online regret note: the pooled rule is now the main rule (Claude)
 
 Follow-up to "Online regret note: the pooled epoch-greedy rule drafted as the main rule" below. Manuscript d7988fc.
