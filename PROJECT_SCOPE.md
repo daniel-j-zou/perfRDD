@@ -104,6 +104,11 @@ decision history at the end. How to change this file is described in "Updating t
   2026-12-22 (manuscript f286b40), content unchanged. (A1) keeps (i) the fitting intervals
   and (ii) overlap and the two matrices on J. M_0(e) and M_1(e) are defined in Section 2.3,
   and the main results assume Assumption 1 and (A1)-(A7).
+  (A4) since 2026-12-22 (manuscript 8385572): one coordinate of X has a nonzero coefficient
+  in T and, given the others, a bounded C^1 density with a bounded derivative; the other
+  covariates can be discrete. The former smoothness condition is (A4') in Appendix 2, which
+  is all the proofs use. Lemma D8 derives it from (A4), and derives (A6) when g > 0 at the
+  trim quantiles. The taxi result assumes (A4'), since distance enters the score twice.
 - **Target:** the hard-trimmed utility maximizer phi*_eps. The trim level eps is fixed and
   chosen by the user. Present phi*_eps as the optimal cutoff for the population the data
   supports. Add a remark relating it to phi*, and show sensitivity to eps in the
@@ -169,7 +174,7 @@ decision history at the end. How to change this file is described in "Updating t
   U^T is defined in the proof, not in Section 3.3.
 - **Asymptotics:** pointwise, for a fixed data-generating process and a fixed eps.
 - **Proof route** (2026-10-20): the first-stage effects are found by conditioning on the
-  first-stage fold, under the index-family assumption (A4); X is centred without loss of
+  first-stage fold, under the index-family assumption (A4) ((A4') in Appendix 2 since 2026-12-22); X is centred without loss of
   generality (exact shift invariance); fourth moments of X~; spline sizes
   n^{1/7} << K << n^{1/4} and n^{1/8} << L << n^{1/4}. The old Taylor-expansion route is
   kept only in a draft-only note in the paper.
@@ -554,6 +559,7 @@ asks whether to update the file first.
 
 | Date | Decision | Source |
 | --- | --- | --- |
+| 2026-12-22 | (A4) replaced by a stronger, more interpretable assumption: one continuous covariate that affects the score, the others possibly discrete; the former condition is kept as (A4') in Appendix 2 for the proofs and the taxi result | Author: "im fine wiht something strong as long as it is reasonable (and its more interpretable)", "what about discrete covs?"; log "(A4) becomes one continuous covariate"; manuscript 8385572 |
 | 2026-12-22 | Weekly review: Section 4.3 drops the reason given for having no bootstrap proof; taxi rows at eps = 0.125 and 0.15 go into the supplement's robustness table with the share of rides and bootstrap intervals (run priced first); the Section 7 remark on the rate without independence waits for a rerun of the check; GLM note's worked example waits for more data (birth weight an illustration only); Chile same-year enrollment is the leading two-score candidate, not chosen; the online notes are left as they are, with the pooling and Saketos et al. findings open; goal, positioning, model, target, theory, estimator, inference, simulations, application, out of scope and how we work confirmed unchanged | Author: "(a)(c)(a)(a)" to the four round-1 questions; "Rerun first", "Candidate, keep looking", "Leave the note"; "Still right" for each section (2026-12-22); log "Weekly scope review" (2026-12-22) |
 | 2026-12-22 | Recorded from the week's log on the author's "(a)": Proposition 3 states derivatives only (2026-12-18, manuscript a803e9b); sessions read briefs of the two prior papers (2026-12-20); the data catalogue holds the author's verdicts, which take precedence (2026-12-16); a task added on the status page comes from the author (2026-12-16); learning to defer on GSM8K is a second online setting (2026-12-16); false lines are a check for binary settings (2026-12-16) | Author: "(a)" (2026-12-22); logs "Proposition 3 needs only the derivative", "A smaller session start", "Catalogue of every data source", "Follow-up: tasks can be added and removed on the status page", "Learning to defer: the 20,000-unit pool", "False lines"; log "Weekly scope review" (2026-12-22) |
 | 2026-12-22 | The 811 outline (`811.tex`) and the response to the referee (`response_to_referee.tex`) are removed from the manuscript repository, and the rule that pushes keep the outline in step is dropped | Author: "Remove 811 and the referee review stuff"; log "811 outline and referee letter removed; bootstrap note assumes the single crossing"; manuscript b215751 |

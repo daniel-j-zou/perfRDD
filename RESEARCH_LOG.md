@@ -9,6 +9,43 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-22 - (A4) becomes one continuous covariate (Claude)
+
+Author: "Is this a reasonable assumption?? Why do we need this". Manuscript 8385572.
+
+**Decision (author):** (A4) may be strong as long as it is reasonable and easier to interpret ("im fine wiht
+something strong as long as it is reasonable (and its more interpretable). You can follow mukherjee's if needed").
+
+**What changed.**
+
+- (A4): one coordinate R of X has a nonzero coefficient in T. Given the other coordinates, R has a bounded, continuously
+  differentiable density with a bounded derivative, uniformly in the other coordinates. The other covariates can be
+  discrete (the author asked about them). With only discrete covariates T has no density and the theory does not apply.
+- The former (A4), on how the weighted density h_a moves with a, is condition (A4') in Appendix 2. The proofs use only
+  this.
+- Lemma D8 (`lem:ds-a4`): E|X|^2 < infinity and (A4) give (A4'), and also (A6) when g > 0 at the two trim quantiles.
+- A paragraph after it covers a covariate in several terms. (C3) now assumes (A4') in place of (A4), because distance
+  enters the taxi score as distance and log distance. There (A4') holds if distance has a continuously differentiable
+  density in each cell of the discrete covariates.
+
+**Why not the condition of Mukherjee et al.** Their Assumption 2.5 asks for a bounded continuous joint density of all the
+covariates. That excludes every discrete covariate, and it does not give the derivative in a that the proof needs.
+
+**Checks.**
+
+- One independent reviewer checked Lemma D8, the paragraph after it and every use of (A4). No blocking finding. The
+  wording findings were applied.
+- Numerically, the remainder of the linear expansion divided by |delta| falls in proportion to |delta|: 0.0206 to 0.0002
+  for |delta| from 0.1 to 0.001 with a logistic covariate and a binary one, and 0.095 to 0.003 for |delta| from 0.03 to
+  0.001 with lognormal distance in two terms. With a uniform covariate the shift itself is of order |delta|^{1/2}.
+- The formula for h_a matches a Monte Carlo estimate with 8 million draws to within 1%.
+- The paper, supplement and the two notes that cite (A4') build with no undefined references.
+
+**Not done.** The smoothness of the distance density in each taxi cell is still unchecked, as the paper says.
+
+**Open.** If phi_0 lies in Phi, (A3) already gives g > 0 at both trim quantiles, so (A3) and (A4) would imply (A6). The
+paper does not state that phi_0 lies in Phi.
+
 ## 2026-12-22 - Weekly scope review (Claude)
 
 Started by the Monday reminder on 2026-12-21; the author answered on 2026-12-22. Since the review of
