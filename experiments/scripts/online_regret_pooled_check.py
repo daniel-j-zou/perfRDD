@@ -1,7 +1,7 @@
 """Pooled epoch-greedy threshold rule: simulation in a design that satisfies (F1)-(F5) of online_regret.tex.
 
-Checks the C/m rate for adaptively chosen thresholds in the draft revision of that note
-(work/online_pooled/online_regret_pooled.tex, 2026-12-22, author: "Draft pooled rule").
+Checks the C/m rate for adaptively chosen thresholds (Theorem 2 of the note as revised 2026-12-22, author:
+"Draft pooled rule", then "Replace the note"). Its Section 6 reports the results.
 
 Design: Q = X + eta, X and eta independent Beta(4,4) rescaled to [-1,1]; psi(s) = (1, s, s^2);
 Y = b(eta) + .5 X + D W + eps, W = alpha(eta) + .4 X + R_W; alpha = -.1 + .9 s + .5 s^2,

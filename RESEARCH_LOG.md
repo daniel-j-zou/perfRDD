@@ -9,6 +9,19 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-22 - Online regret note: the pooled rule is now the main rule (Claude)
+
+Follow-up to "Online regret note: the pooled epoch-greedy rule drafted as the main rule" below. Manuscript d7988fc.
+
+**Decision (author):** the pooled epoch-greedy rule (EG-pool) is the main rule of the online regret note ("Replace the
+note").
+
+- `online_regret.tex` is the reviewed draft without the blue markup; a word-by-word comparison of the two PDFs found only
+  the title block changed. The last-epoch rule keeps the name EG, and its bound is Theorem 1(b).
+- The three addenda and `online_settings.tex` now say which rule is meant. No result and no number changed. The third
+  addendum lists the constant of EG-pool with one ordered split as open.
+- All five files compile without undefined references. The copy in `../work/online_pooled/` is superseded.
+
 ## 2026-12-22 - Online regret note: the pooled epoch-greedy rule drafted as the main rule (Claude)
 
 Author: "Draft pooled rule". A draft for the author to check. `online_regret.tex` and its addenda are unchanged; the

@@ -10,7 +10,7 @@ Rules:
   EG-pool  the same, re-estimated from all epochs so far
   --split sets how both divide their sample: random halves (default); order, the first half in
   order of arrival for the regressions and the second for the pairs (the pooled rule of
-  work/online_pooled, 2026-12-22); 2fold, odd and even units, roles swapped and criteria averaged
+  online_regret.tex since 2026-12-22); 2fold, odd and even units, roles swapped and criteria averaged
   fixed    the starting threshold kept; treat-all
 Start: the median of Q (--start sets another percentile); first epoch 250 units, doubling;
 100 runs per horizon.
