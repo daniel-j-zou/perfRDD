@@ -122,8 +122,9 @@ decision history at the end. How to change this file is described in "Updating t
   In the main text again (2026-12-21, manuscript a164396): Proposition 2 is a short special
   case of Proposition C1 (g strictly and f_eta weakly log-concave; alpha and lambda
   nondecreasing, one strictly increasing; tau_eps negative at phi_L and positive at phi_U).
-  Remark 2 calls it one example, and Appendix 3 collects the weaker conditions. The theory
-  still assumes only (A1)(iii).
+  The text says the conditions are stronger than needed, and Appendix 3 collects the weaker
+  ones (the author replaced Remark 2 by that sentence, 2026-12-22, manuscript f41ed63). The
+  theory still assumes only (A1)(iii).
 
 ## Estimator
 

@@ -42,6 +42,10 @@ three zeros on [-3, 3], near -0.585, 0 and 0.585. All documents build with no un
 **Not done.** No independent review of the short proof or the new list. Log-concavity was not checked on the
 taxi data.
 
+**Follow-up (2026-12-22, manuscript f41ed63).** The author cleared the new text, removed Remark 2 and the
+paragraph on why monotone effects alone are not enough, and put one sentence before Proposition 2 instead: the
+conditions are stronger than needed and are weakened in Appendix 3. The Appendix 3 list stays.
+
 ## 2026-12-21 - Log entries mark each author decision; the generated brief copies those lines (Claude)
 
 Author: "Any other recommendations?", after the smaller start of 2026-12-20, then "Add the
