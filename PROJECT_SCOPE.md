@@ -64,7 +64,8 @@ decision history at the end. How to change this file is described in "Updating t
 - **Notation:** alpha, not a, is the treatment-effect function, in the paper and the
   notebook.
 - **Paper notation** (2026-10-21): the assumptions are (A1)-(A7), formerly (DS1)-(DS7);
-  the conditions of Proposition 2 (unique interior optimum) are (U1)-(U4); symbols carry
+  the conditions of Proposition C1 (unique interior optimum, general form; Proposition 2
+  until 2026-11-11) are (U1)-(U4); symbols carry
   no "DS" tag (R_Y, r_out, xi, F*_eps, sigma^2, ...); the negative utility derivative
   -U_eps'(phi) is Upsilon(phi), so that Z stays free for score covariates. eta is called the
   "latent ability", not "latent type", and "the residual" (not "latent residual")
@@ -88,9 +89,9 @@ decision history at the end. How to change this file is described in "Updating t
   manuscript eee4608), and §3.4 says in one sentence how the numbers are computed.
   Numbering and statements of 2026-11-19 (review-6 round 2, manuscript e862b51):
   identification is Proposition 1 (prop:ds-ident), so the threshold-derivative
-  representation is Proposition 2 and consistency Proposition 3; Proposition 2 needs only
-  E(|W| I_0) < infinity; (A1)(iii) keeps one interior zero of tau_eps with tau_eps' > 0
-  there (its regularity clauses, given by Lemma C2, are gone); Lemmas D3 and E3 no longer
+  representation is Proposition 2 (Lemma C1 since 2026-12-21, so Lemmas C1-C2 became C2-C3)
+  and consistency Proposition 3; the representation needs only E(|W| I_0) < infinity;
+  (A1)(iii) keeps one interior zero of tau_eps with tau_eps' > 0 there (its regularity clauses, given by Lemma C2, are gone); Lemmas D3 and E3 no longer
   assume a Lipschitz constant for \hat F. "Small-sample design" replaces "nonlinear
   design" for the second small-sample design of §5.4.
   (A1)(ii) since 2026-12-16 (manuscript ef799d6): overlap at every e in J, and only M_0 at
@@ -118,6 +119,11 @@ decision history at the end. How to change this file is described in "Updating t
   their index up; a local form of Efron 1965), with the three-term decomposition kept
   in Appendix 3 for the curvature. (U1) asks for log-concave f_eta only when lambda is
   not constant on V_Phi.
+  In the main text again (2026-12-21, manuscript a164396): Proposition 2 is a short special
+  case of Proposition C1 (g strictly and f_eta weakly log-concave; alpha and lambda
+  nondecreasing, one strictly increasing; tau_eps negative at phi_L and positive at phi_U).
+  Remark 2 calls it one example, and Appendix 3 collects the weaker conditions. The theory
+  still assumes only (A1)(iii).
 
 ## Estimator
 
@@ -436,7 +442,7 @@ only when the author asks; it does not change the sections above.
   Second pass (2026-11-11): "score regression" (not "first stage"; "score-regression
   fold" for I_gamma, "the error in gamma-hat"); "estimated residual / covariate" (not
   "generated residual / regressor"; "data generated under ..." stays); "units at the
-  threshold" (not "marginal units"; "marginal density" stays; Proposition 2 (Proposition 1 before 2026-11-19) is the
+  threshold" (not "marginal units"; "marginal density" stays; Lemma C1 (Proposition 2 from 2026-11-19 to 2026-12-21) is the
   "Threshold-derivative representation"); "set of candidate thresholds" for Phi (not
   "policy set") and "class of threshold rules" (not "policy class"). Section 1 cites
   the statistics literature on individualized treatment rules (Murphy 2003; Qian and
@@ -507,6 +513,7 @@ asks whether to update the file first.
 
 | Date | Decision | Source |
 | --- | --- | --- |
+| 2026-12-21 | Section 2.4 states reasonable conditions for a unique interior optimum: new Proposition 2, a short special case of Proposition C1, with Remark 2 (one example, can be weakened; weaker conditions in Appendix 3); the derivative formula becomes Lemma C1; partly reverses the 2026-11-11 move to Appendix 3; (A1)(iii) and the theorems unchanged | Author: "Does 2.4 really belong there? ... Wouldnt it be better to give some reasonable conditions where this is satisfied?", then "yes, rewrite 2.4 with the conditions and push" and "add a remark that this is an example, and that these assumptions can be greatly weakened"; log "Section 2.4 states conditions for a unique interior optimum"; manuscript a164396 |
 | 2026-12-21 | Proposition 1 stated on the trim window [l_0, u_0] instead of a general interval, with a note that the condition can be weakened to any interval; proof, (A1)(ii), estimator and theorems unchanged | Author: "why dont i just use l_0 and u_0 in the proposition?", then "And maybe add a note that this can be weakened"; log "Proposition 1 on the trim window" |
 | 2026-12-16 | (A1)(ii) weakened using X independent of eta: overlap on J plus one nonsingular matrix per arm, at the end of J where that arm's half-space is largest; Proposition 1 restated for an interval with a direct proof, moved to Appendix 3; estimator and theorems unchanged | Author: "can we think about how these invertibility constraints can be simplified if we assume X and eta are independent?", then "Implement" (2026-12-16); log "Weaker (A1)(ii): one matrix per arm"; manuscript 1106203, ef799d6 |
 | 2026-12-15 | Two scores: binary outcomes are allowed, fitted with a logit in each arm; this replaces "continuous outcomes only" (2026-10-28) for this side track | Author: "Note that we now have abilitiy to deal with binary Y", then "Yes, rerun Chile" (2026-12-15); log "Two-score estimator with a logit; the Chile samples again" |

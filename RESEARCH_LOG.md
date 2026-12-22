@@ -9,6 +9,39 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-21 - Section 2.4 states conditions for a unique interior optimum (Claude)
+
+Author: "Does 2.4 really belong there? Is this an actual interesting question? Wouldnt it be better to give
+some reasonable conditions where this is satisfied?" Manuscript a164396.
+
+**Decision (author):** Section 2.4 gives reasonable conditions for a unique interior optimum in place of the
+derivative formula ("yes, rewrite 2.4 with the conditions and push").
+
+**Decision (author):** a remark says the conditions are one example and can be greatly weakened, with the
+weaker conditions in Appendix 3 ("add a remark that this is an example, and that these assumptions can be
+greatly weakened").
+
+**What changed.**
+
+- Proposition 2 (`prop:ds-unique`): g strictly log-concave and f_eta log-concave; alpha and lambda
+  nondecreasing, one of them strictly increasing; tau_eps(phi_L) < 0 < tau_eps(phi_U). Then tau_eps' > 0 on
+  Phi and the maximizer is unique, interior and has U_eps'' < 0. It is a special case of Proposition C1; its
+  proof only checks (U1)-(U4).
+- The old Proposition 2 (U_eps' = -p_eps tau_eps) is Lemma C1 (`lem:ds-rep`), statement unchanged. The former
+  Lemmas C1 and C2 are now C2 and C3.
+- Remark 2 and a list in Appendix 3 collect the weaker conditions already proved there: no shape condition on
+  f_eta when lambda is constant, opposing effects (Proposition C2, Corollary C2), and no monotone tau_eps away
+  from its zero. The sign change cannot be dropped, since (A1)(iii) implies it.
+- (A1)(iii), the estimator and the theorems are unchanged. This partly reverses the move of 2026-11-11, which
+  took the four-part version out of Section 2.4 for length.
+
+**Checks.** 400-node Gauss-Legendre quadrature on the trim window. In the Section 5 design tau_eps is increasing on
+Phi = [-1.5, 1.5], from -1.00 to 0.50, with its zero at 0.469. In the bimodal f_eta example of Appendix 3 it has
+three zeros on [-3, 3], near -0.585, 0 and 0.585. All documents build with no undefined references.
+
+**Not done.** No independent review of the short proof or the new list. Log-concavity was not checked on the
+taxi data.
+
 ## 2026-12-21 - Log entries mark each author decision; the generated brief copies those lines (Claude)
 
 Author: "Any other recommendations?", after the smaller start of 2026-12-20, then "Add the
