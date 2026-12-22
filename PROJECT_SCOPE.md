@@ -412,9 +412,6 @@ only when the author asks; it does not change the sections above.
   cleared (unmarked) paragraph only when the author asks.
 - **No files in the paper's text** (2026-10-21): the paper names no files, scripts,
   run directories or commits. References kept for the agents go in LaTeX comments.
-- **811 outline** (2026-10-27): `../manuscript/811.tex` is the author's outline of the
-  paper for the 811 writing course. A manuscript push that changes the paper's sections,
-  contents or status also updates it.
 - **Computing** (author, 2026-11-13 to 2026-11-15; confirmed 2026-11-16): heavy
   simulations run on Great Lakes under `stats_dept1`, split into parallel array tasks
   sized from a short test job, asking for no more time or memory than needed; all raw
@@ -519,6 +516,7 @@ asks whether to update the file first.
 
 | Date | Decision | Source |
 | --- | --- | --- |
+| 2026-12-22 | The 811 outline (`811.tex`) and the response to the referee (`response_to_referee.tex`) are removed from the manuscript repository, and the rule that pushes keep the outline in step is dropped | Author: "Remove 811 and the referee review stuff"; log "811 outline and referee letter removed; bootstrap note assumes the single crossing"; manuscript b215751 |
 | 2026-12-22 | (A1) split: the single crossing (A1)(iii) becomes Assumption 1 in Section 2.4; M_0(e) and M_1(e) are defined in Section 2.3; (A1)(i)-(ii), on the fitting intervals and overlap, stay in Section 4.1; the conditions of the results are unchanged | Author: "Do we need A1 in section 4 or should we move that to section 2", then "yes, split A1 like that and push"; log "(A1) split: the single crossing moves to Section 2.4"; manuscript f286b40 |
 | 2026-12-21 | Section 2.4 states reasonable conditions for a unique interior optimum: new Proposition 2, a short special case of Proposition C1, with Remark 2 (one example, can be weakened; weaker conditions in Appendix 3); the derivative formula becomes Lemma C1; partly reverses the 2026-11-11 move to Appendix 3; (A1)(iii) and the theorems unchanged | Author: "Does 2.4 really belong there? ... Wouldnt it be better to give some reasonable conditions where this is satisfied?", then "yes, rewrite 2.4 with the conditions and push" and "add a remark that this is an example, and that these assumptions can be greatly weakened"; log "Section 2.4 states conditions for a unique interior optimum"; manuscript a164396 |
 | 2026-12-21 | Proposition 1 stated on the trim window [l_0, u_0] instead of a general interval, with a note that the condition can be weakened to any interval; proof, (A1)(ii), estimator and theorems unchanged | Author: "why dont i just use l_0 and u_0 in the proposition?", then "And maybe add a note that this can be weakened"; log "Proposition 1 on the trim window" |

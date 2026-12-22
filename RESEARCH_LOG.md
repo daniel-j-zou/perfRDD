@@ -9,6 +9,21 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-22 - 811 outline and referee letter removed; bootstrap note assumes the single crossing (Claude)
+
+Follow-up to "(A1) split: the single crossing moves to Section 2.4" (2026-12-22). Manuscript b215751.
+
+**Decision (author):** the outline for the writing course and the referee letter leave the manuscript repository
+("Remove 811 and the referee review stuff").
+
+- **Removed:** `811.tex` and `response_to_referee.tex`. Their last versions are in manuscript commit b0ecb81. The rule
+  that a push also updates the outline is gone from `COLLABORATION.md` and `PROJECT_SCOPE.md`. The agents' own review
+  records in `reviews/` are kept.
+- **Bootstrap note** (author: "yes, do that"): Theorem H1 of `bootstrap_validity.tex` and the opening of the note
+  assume Assumption 1 next to (A1)-(A7). The consistency and maximizer steps of its proof use the crossing. The lemmas
+  do not, so they keep their conditions.
+- **Checks:** the paper, supplement, bootstrap note and `this_week.tex` build with no undefined references.
+
 ## 2026-12-22 - (A1) split: the single crossing moves to Section 2.4 (Claude)
 
 Author: "Do we need A1 in section 4 or should we move that to section 2". Manuscript f286b40.

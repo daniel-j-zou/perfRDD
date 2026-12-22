@@ -13,11 +13,6 @@ instruction files should point here rather than maintain competing versions.
 - `../manuscript/CHANGELOG.md` is the human-readable edit trail of the paper: one entry
   per manuscript push describing what changed, where, and why, so the authors can follow
   updates without reading diffs.
-- `../manuscript/811.tex` is the author's outline of the paper for the 811
-  technical-writing course. It roughly tracks the current status of
-  `differing_slopes.tex` (author, 2026-10-27): when a manuscript push changes the paper's
-  sections, their contents or their status, update the matching part of the outline in
-  the same push. Keep the author's own edits to it.
 - `briefs/` holds reading briefs of the two closest prior papers (Mukherjee, Banerjee
   and Ritov; Wibisono et al.): the model, conditions, estimator and results in each
   paper's wording, with line pointers into its text copy. Sessions read them at start
