@@ -39,6 +39,10 @@ only for overlap and the fitting interval, so it is still correct.
 
 **Not done.** `this_week.tex`, `online_settings.tex` and `binary_outcome_vlbw.tex` still cite "(A1)(iii)".
 
+**Follow-up (2026-12-22, manuscript b0ecb81).** Those three notes now cite Assumption 1 (author: "update the label in
+the three working notes too"). Still open: the results of `bootstrap_validity.tex` assume "(A1)-(A7)", which no longer
+includes the single crossing, and `811.tex` lists the crossing among (A1) to (A7).
+
 ## 2026-12-21 - Section 2.4 states conditions for a unique interior optimum (Claude)
 
 Author: "Does 2.4 really belong there? Is this an actual interesting question? Wouldnt it be better to give
