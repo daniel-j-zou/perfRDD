@@ -4,8 +4,8 @@ The current agreed scope and methodology of the paper, in one place. Start every
 session by reading this file, then the newest entries in `RESEARCH_LOG.md` and
 `../manuscript/TODO.md`.
 
-- **Last reviewed with the author:** 2026-12-15, a full refresh pass (Claude)
-- **Covers decisions up to:** research log entry of 2026-12-15 ("Weekly scope review")
+- **Last reviewed with the author:** 2026-12-22, a full refresh pass (Claude)
+- **Covers decisions up to:** research log entry of 2026-12-22 ("Weekly scope review")
 
 This file holds author decisions only. Evidence and derivations stay in `RESEARCH_LOG.md`;
 tasks stay in `../manuscript/TODO.md`. Every item below can be traced through the
@@ -107,7 +107,9 @@ decision history at the end. How to change this file is described in "Updating t
 - **Target:** the hard-trimmed utility maximizer phi*_eps. The trim level eps is fixed and
   chosen by the user. Present phi*_eps as the optimal cutoff for the population the data
   supports. Add a remark relating it to phi*, and show sensitivity to eps in the
-  application. Where the eps endpoints fall outside the data, the window is the eps
+  application (taxi, author, 2026-12-22: the supplement's robustness table also gets
+  rows at eps = 0.125 and 0.15, with the share of rides in the window and bootstrap
+  intervals, the run priced first; 0.20, with 2% of rides, is not added). Where the eps endpoints fall outside the data, the window is the eps
   window capped at fixed residual quantiles (taxi: the central 99%), and the theory
   covers that cap (2026-11-04). Confirmed 2026-11-04 against two alternatives, a window
   fixed before the analysis and a window at fixed residual shares (a trimmed mean in
@@ -160,7 +162,11 @@ decision history at the end. How to change this file is described in "Updating t
 - **Rigor:** the theory must be complete. Assumption (A5), uniform consistency of U-hat and
   its first two derivatives, is derived from primitive assumptions, not assumed.
   Done (2026-10-19): Proposition 3 of the paper; in the paper (A5) now names the
-  sieve and rate condition.
+  sieve and rate condition. Since 2026-12-18 (manuscript a803e9b; confirmed 2026-12-22)
+  Proposition 3 states convergence of the first two derivatives only, not of the level:
+  U-hat targets U_eps minus a constant that does not depend on phi, and consistency of
+  the maximizer follows from the derivative on the interval Phi. The truncated utility
+  U^T is defined in the proof, not in Section 3.3.
 - **Asymptotics:** pointwise, for a fixed data-generating process and a fixed eps.
 - **Proof route** (2026-10-20): the first-stage effects are found by conditioning on the
   first-stage fold, under the index-family assumption (A4); X is centred without loss of
@@ -196,6 +202,9 @@ decision history at the end. How to change this file is described in "Updating t
   the check of the external theorem numbers wait in the note.
 - The paper reports percentile intervals, with 999 draws in the coverage simulations
   (2026-10-20).
+- **Section 4.3** (author, 2026-12-22): the paper keeps "We do not prove the validity of
+  this bootstrap here" and gives no reason. The reason it gave (re-splitting departs from
+  the fixed folds of (A7)) contradicts the draft proof and is dropped.
 - The analytic four-role variance is used only as a cross-check in simulations.
 
 ## Simulations
@@ -336,7 +345,9 @@ only when the author asks; it does not change the sections above.
 - **Two scores:** the two-score estimator and its datasets
   (`experiments/datasets/MULTI_RULE_DATASETS_20261027.md`). Binary outcomes are allowed
   (author, 2026-12-15), with a logit in each arm (`two_score.py`, `link="logit"`); this
-  replaces "continuous outcomes only" (2026-10-28).
+  replaces "continuous outcomes only" (2026-10-28). Chile same-year enrollment, fitted
+  on scores near the line (400-510), is the leading candidate for an example and is not
+  chosen; the search continues (author, 2026-12-22).
 - **Dose schedules:** the continuous-dose estimator on real data
   (`experiments/datasets/DOSE_SCHEDULE_DATASETS_20261028.md`). Candidate settings are
   ranked by interpretability: the dose a real lever, eta nameable, a natural X preferred
@@ -385,7 +396,11 @@ only when the author asks; it does not change the sections above.
   treatment that is meaningful (a threshold someone chooses, a documented effect, a
   plausible cost, an effect that can cross the cost inside the score range); candidate
   lists go in `experiments/datasets/BINARY_OUTCOME_DATASETS_<date>.md`, and the author
-  picks before anything is built.
+  picks before anything is built. **False lines** (author, 2026-12-22): where a data set
+  allows it, the estimator is also run at lines where no treatment changes, as a check
+  beside the estimate. **Worked example of the GLM note** (author, 2026-12-22: wait for
+  more data): birth weight stays for now as an illustration of the method only, as the
+  note's Caveats paragraph says; no switch to Chile yet.
 - **Online threshold learning** (this year's student project, since 2026-12-03): online
   thresholds stay out of this paper (see "Out of scope"). Notes in `../manuscript/`:
   `online_regret.tex`, `online_regret_stronger.tex`, `online_regret_upper.tex`,
@@ -397,6 +412,15 @@ only when the author asks; it does not change the sections above.
     relation type (one column in all), fitted on the pilot and frozen
     for the pool. A threshold on log(Q + 0.05) is a threshold on Q, so the policy class is
     unchanged. Relation-type dummies, adopted earlier the same day, were dropped.
+  - **Learning to defer** (`online_settings.tex` §4.2; recorded 2026-12-22): a model
+    cascade on GSM8K, Qwen3-4B and Qwen3-1.7B as the small models against the same
+    Qwen3-32B answers, a 20,000-unit pool (5,000 problems x 4 draws), score
+    log(Q + 0.001), no unrelated text among the randomized settings (author, 2026-12-16:
+    "Run the pool"). Two agent findings stay open for the student project and the notes
+    are not changed for them (author, 2026-12-22: "Leave the note"): the note's rule
+    that re-estimates from the last epoch only had the most regret in every replay, and
+    pooling the epochs fixes it; Saketos et al. (2026, arXiv:2610.15128) study the same
+    setting and show that a greedy rule can lock in.
 
 ## How we work
 
@@ -410,6 +434,15 @@ only when the author asks; it does not change the sections above.
   Overleaf paragraph by paragraph. `[Check]` at the start of a paragraph or caption
   marks one the author has not cleared. Agents never remove a marker, and edit a
   cleared (unmarked) paragraph only when the author asks.
+- **Session start** (author, 2026-12-20): a session reads the checked briefs of the two
+  prior papers (`briefs/`), not the papers; our own paper is still read in full.
+- **Data catalogue** (author, 2026-12-16): every data source has a record in
+  `experiments/datasets/catalog/`. The author's verdict (`catalog/author.json`) is kept
+  apart from the agents' and takes precedence; read it before dropping or reviving a
+  source.
+- **Tasks from the status page** (author, 2026-12-16): a task under "Tasks added on the
+  status page" in `../manuscript/TODO.md` comes from the author. Fetch before reading
+  the board.
 - **No files in the paper's text** (2026-10-21): the paper names no files, scripts,
   run directories or commits. References kept for the agents go in LaTeX comments.
 - **Computing** (author, 2026-11-13 to 2026-11-15; confirmed 2026-11-16): heavy
@@ -470,9 +503,14 @@ only when the author asks; it does not change the sections above.
 
 ## Open questions for the author
 
-None after the review of 2026-12-15. The author's note "[Need to read these papers
-again]" on the prior-work paragraph of Section 1 is a reading reminder; the positioning
-stands (author, 2026-12-15).
+- **Section 7: a remark on the rate without independence?** Pending a rerun (author,
+  2026-12-22: "Rerun first"). An unsaved check of 2026-12-15 suggested an error of order
+  n^(-1/3) when the spread of eta depends on X, and the root-n rate for a location-scale
+  version. Claude reruns it and keeps the scripts; the author then decides.
+- **GLM note: which worked example.** Waits for more data (author, 2026-12-22).
+
+The author's note "[Need to read these papers again]" on the prior-work paragraph of
+Section 1 is a reading reminder; the positioning stands (author, 2026-12-15).
 
 ## Updating this file
 
@@ -516,6 +554,8 @@ asks whether to update the file first.
 
 | Date | Decision | Source |
 | --- | --- | --- |
+| 2026-12-22 | Weekly review: Section 4.3 drops the reason given for having no bootstrap proof; taxi rows at eps = 0.125 and 0.15 go into the supplement's robustness table with the share of rides and bootstrap intervals (run priced first); the Section 7 remark on the rate without independence waits for a rerun of the check; GLM note's worked example waits for more data (birth weight an illustration only); Chile same-year enrollment is the leading two-score candidate, not chosen; the online notes are left as they are, with the pooling and Saketos et al. findings open; goal, positioning, model, target, theory, estimator, inference, simulations, application, out of scope and how we work confirmed unchanged | Author: "(a)(c)(a)(a)" to the four round-1 questions; "Rerun first", "Candidate, keep looking", "Leave the note"; "Still right" for each section (2026-12-22); log "Weekly scope review" (2026-12-22) |
+| 2026-12-22 | Recorded from the week's log on the author's "(a)": Proposition 3 states derivatives only (2026-12-18, manuscript a803e9b); sessions read briefs of the two prior papers (2026-12-20); the data catalogue holds the author's verdicts, which take precedence (2026-12-16); a task added on the status page comes from the author (2026-12-16); learning to defer on GSM8K is a second online setting (2026-12-16); false lines are a check for binary settings (2026-12-16) | Author: "(a)" (2026-12-22); logs "Proposition 3 needs only the derivative", "A smaller session start", "Catalogue of every data source", "Follow-up: tasks can be added and removed on the status page", "Learning to defer: the 20,000-unit pool", "False lines"; log "Weekly scope review" (2026-12-22) |
 | 2026-12-22 | The 811 outline (`811.tex`) and the response to the referee (`response_to_referee.tex`) are removed from the manuscript repository, and the rule that pushes keep the outline in step is dropped | Author: "Remove 811 and the referee review stuff"; log "811 outline and referee letter removed; bootstrap note assumes the single crossing"; manuscript b215751 |
 | 2026-12-22 | (A1) split: the single crossing (A1)(iii) becomes Assumption 1 in Section 2.4; M_0(e) and M_1(e) are defined in Section 2.3; (A1)(i)-(ii), on the fitting intervals and overlap, stay in Section 4.1; the conditions of the results are unchanged | Author: "Do we need A1 in section 4 or should we move that to section 2", then "yes, split A1 like that and push"; log "(A1) split: the single crossing moves to Section 2.4"; manuscript f286b40 |
 | 2026-12-21 | Section 2.4 states reasonable conditions for a unique interior optimum: new Proposition 2, a short special case of Proposition C1, with Remark 2 (one example, can be weakened; weaker conditions in Appendix 3); the derivative formula becomes Lemma C1; partly reverses the 2026-11-11 move to Appendix 3; (A1)(iii) and the theorems unchanged | Author: "Does 2.4 really belong there? ... Wouldnt it be better to give some reasonable conditions where this is satisfied?", then "yes, rewrite 2.4 with the conditions and push" and "add a remark that this is an example, and that these assumptions can be greatly weakened"; log "Section 2.4 states conditions for a unique interior optimum"; manuscript a164396 |

@@ -9,6 +9,44 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-22 - Weekly scope review (Claude)
+
+Started by the Monday reminder on 2026-12-21; the author answered on 2026-12-22. Since the review of
+2026-12-15: 32 log entries, about 40 agent commits and 44 Overleaf saves on the manuscript, `[Check]` marks in
+the main paper down from 60 to 41, 16 board tasks closed. Drift check: review 6 days old; the only flag was
+decisions in the log that the scope file did not hold (items 1 below).
+
+- **Decision (author):** record the week's decisions in the scope file as stated ("(a)"): Proposition 3 states
+  derivatives only (2026-12-18); sessions read briefs of the two prior papers (2026-12-20); the data catalogue
+  holds the author's verdicts, which take precedence (2026-12-16); a task added on the status page comes from
+  the author (2026-12-16); learning to defer on GSM8K is a second online setting (2026-12-16); false lines are
+  a check for binary settings (2026-12-16).
+- **Decision (author):** GLM note's worked example: wait for more data ("(c)"). Birth weight stays as an
+  illustration only; no switch to Chile yet.
+- **Decision (author):** taxi, add the eps = 0.125 and 0.15 rows to the supplement's robustness table with the
+  share of rides and bootstrap intervals, the run priced first ("(a)"). The 0.20 row is not added.
+- **Decision (author):** Section 4.3 drops the reason given for having no bootstrap proof and keeps "We do not
+  prove the validity of this bootstrap here" ("(a)"). Not yet applied to the paper.
+- **Decision (author):** Section 7 remark on the rate without independence: "Rerun first". Claude reruns the
+  check of 2026-12-15 and keeps the scripts; the author decides afterwards.
+- **Decision (author):** two scores: Chile same-year enrollment is the leading candidate, not chosen
+  ("Candidate, keep looking").
+- **Decision (author):** online notes: "Leave the note". The pooled rule and Saketos et al. (2026) stay open
+  findings for the student project.
+
+**Refresh pass:** "Still right" for goal and positioning; model, target and theory; estimator, inference and
+simulations; application, out of scope and how we work.
+
+**Open questions:** the Section 7 remark (after the rerun); the GLM note's worked example (after more data).
+
+**Priorities for the week** (the author ticked all four offered): finish the read-through; a draft to the
+advisors; the paper runs (taxi rows at eps 0.125 and 0.15, the rate check for Section 7); side-project data.
+
+**Files:** `PROJECT_SCOPE.md` (dates; Theory, Inference, Target, Side tracks, How we work, Open questions; two
+decision-history rows). Task board: the three paper tasks of 2026-12-16 and the GLM-note task updated.
+
+— Claude
+
 ## 2026-12-22 - 811 outline and referee letter removed; bootstrap note assumes the single crossing (Claude)
 
 Follow-up to "(A1) split: the single crossing moves to Section 2.4" (2026-12-22). Manuscript b215751.
