@@ -8,6 +8,9 @@ Rules:
   EG       epoch-greedy of online_regret.tex with its pairwise estimator, last epoch only,
            psi(eta) = (1, eta, eta^2); unsmoothed (indicator in place of Lambda)
   EG-pool  the same, re-estimated from all epochs so far
+  --split sets how both divide their sample: random halves (default); order, the first half in
+  order of arrival for the regressions and the second for the pairs (the pooled rule of
+  work/online_pooled, 2026-12-22); 2fold, odd and even units, roles swapped and criteria averaged
   fixed    the starting threshold kept; treat-all
 Start: the median of Q (--start sets another percentile); first epoch 250 units, doubling;
 100 runs per horizon.
@@ -18,7 +21,7 @@ the pilot comparison.
 
 Usage:
   python popqa_replay.py rows_pilot.jsonl cov_pilot.npz [--c 0.05] [--covariates text]
-                         [--scale log] [--sizes 2000 8000 32000 128000] [--reps 100]
+                         [--scale log] [--split random] [--sizes 2000 8000 32000 128000] [--reps 100]
 """
 import argparse
 import os
@@ -38,6 +41,7 @@ ap.add_argument("--scale", default="log", choices=("log", "raw"))
 ap.add_argument("--sizes", type=int, nargs="*", default=[2000, 8000, 32000, 128000])
 ap.add_argument("--reps", type=int, default=100)
 ap.add_argument("--start", type=float, default=50, help="start at this percentile of Q (default 50, the median)")
+ap.add_argument("--split", default="random", choices=("random", "order", "2fold"))
 args = ap.parse_args()
 c = args.c
 R = read_jsonl(args.rows)
@@ -57,7 +61,16 @@ psi = lambda s: np.column_stack([np.ones_like(s), s, s ** 2])
 
 def estimate(idx, D, Y, rng):
     m = len(idx)
-    perm = rng.permutation(m); I1, I2 = perm[: m // 2], perm[m // 2:]
+    if args.split == "2fold":
+        odd, even = np.arange(0, m, 2), np.arange(1, m, 2)
+        return int(np.argmax(criterion(idx, D, Y, odd, even) + criterion(idx, D, Y, even, odd)))
+    perm = np.arange(m) if args.split == "order" else rng.permutation(m)
+    return int(np.argmax(criterion(idx, D, Y, perm[: m // 2], perm[m // 2:])))
+
+
+def criterion(idx, D, Y, I1, I2):
+    """Pairwise estimate of U on the grid: regressions on I1, pairs on I2."""
+    m = len(idx)
     Xt = np.column_stack([np.ones(m), X[idx]])
     g = np.linalg.lstsq(Xt[I1], Q[idx][I1], rcond=None)[0]
     eh = Q[idx] - Xt @ g
@@ -72,15 +85,14 @@ def estimate(idx, D, Y, rng):
     sufF = np.arange(len(Ts), 0, -1)        # number of j with T_j >= Ts[k]
     sufG = np.cumsum(bx[o][::-1])[::-1]
     m2 = len(I2)
-    best, kb = -np.inf, 0
+    q = np.argsort(eh[I2]); es, a = eh[I2][q], a[q]      # sorted, so that the searches run in order
+    vals = np.empty(len(grid))
     for k, phi in enumerate(grid):
-        pos = np.searchsorted(Ts, phi - eh[I2], side="right")
+        pos = np.searchsorted(Ts, phi - es, side="right")
         F = np.where(pos < m2, sufF[np.minimum(pos, m2 - 1)], 0)
         G = np.where(pos < m2, sufG[np.minimum(pos, m2 - 1)], 0.0)
-        val = np.sum(a * F + G)
-        if val > best:
-            best, kb = val, k
-    return kb
+        vals[k] = np.sum(a * F + G)
+    return vals / m2 ** 2
 
 
 def run_eg(N, n1, k1, pooled, rng):

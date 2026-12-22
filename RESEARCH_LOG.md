@@ -9,6 +9,61 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-22 - Online regret note: the pooled epoch-greedy rule drafted as the main rule (Claude)
+
+Author: "Draft pooled rule". A draft for the author to check. `online_regret.tex` and its addenda are unchanged; the
+draft is a full revised copy of the note, new text in blue, in `../work/online_pooled/online_regret_pooled.tex` and
+`.pdf` (local, not in a repository). Whether it replaces the note is the author's decision, still open.
+
+**The rule (EG-pool).** Same epochs as before, but the threshold is re-estimated from all units so far with the
+estimator of Section 4.2, whose two halves are now the earlier and the later units in order of arrival. The last-epoch
+rule keeps the name EG and its theorem, because the addenda cite it.
+
+**What is proved** (under (F1)-(F5), the conditions of the note, nothing added).
+
+- Theorem 2 holds for the first m units of any rule whose thresholds depend on past data: E(phi-hat - phi*)^2 <= C/m,
+  with C the same for all rules. Only Lemma 2 needed a new proof (martingale differences in place of independent
+  terms). Lemma 3 holds as before because the later half enters only through (X,Q), which is independent of
+  everything earlier.
+- Theorem 1(a): regret at most n_1 Delta_1 + (M C/2){log2(1 + N/n_1) + 1.61}, half the leading term of the last-epoch
+  bound for the same C. Epochs may also be shorter; with updates after every unit the sum is ln N.
+- Theorem 7 of the third addendum already covered a pooled rule with two folds, and gives its constant, but with fourth
+  moments, a smoother kernel and a longer proof.
+
+**Review.** One independent reviewer: no gap in the proofs. It found two wrong sentences in the remarks (fixed) and
+listed the companion lines to reword if the draft is adopted; the list is in the header of the draft.
+
+**Simulation** (`experiments/scripts/online_regret_pooled_check.py`; a design that satisfies (F1)-(F5), first epoch 250,
+N = 255,750, 400 runs; the fast pair sums agree with a direct double sum to 4e-8). Mean regret (s.e.), and N_k times
+the mean squared error after epochs 8, 9, 10:
+
+| Start | EG, last epoch | EG-pool, ordered split | Two folds |
+|---|---|---|---|
+| -.6 | 869 (68); 205, 46, 32 | 118 (4); 16, 17, 18 | 81 (2); 8.9, 9.3, 9.7 |
+| .6 | 747 (54); 90, 36, 33 | 120 (4); 17, 16, 16 | 83 (2); 6.8, 7.3, 8.3 |
+
+- The formulas of the third addendum give V_split = 16.8 and V_cf = 8.4 here.
+- The last-epoch rule loses mostly in the early epochs. After a bad estimate it runs near an end of Phi, where few
+  units fall on one side, and then estimates from those units alone: in epochs 4-8 it was more than .5 from phi* in 155
+  of 600 epochs, EG-pool in 2 of 600.
+
+**Replays with the drafted split** (`popqa_replay.py --split order|2fold`, new option, default unchanged; 100 runs, mean
+regret (s.e.) at 32,000 / 128,000 units):
+
+| Pool, cost, start | EG-pool, random halves (logged) | Ordered halves | Two folds |
+|---|---|---|---|
+| GSM8K 1.7B, .20, 20th | 104 / 222 | 145 (15) / 256 (25) | 84 (6) / 205 (25) |
+| GSM8K 1.7B, .20, 90th | 111 / 213 | 106 (8) / 222 (16) | 79 (5) / 171 (10) |
+| MMLU-Pro 4B, .125, 50th | 102 / 258 | 118 (9) / 245 (21) | 84 (7) / 193 (16) |
+| MMLU-Pro 1.7B, .30, 50th | 258 / 873 | 248 (8) / 904 (33) | 236 (9) / 848 (33) |
+
+- Ordered and random halves are close; the one larger gap is 145 against 104 at 32,000 units from the 20th percentile.
+- Two folds have the lowest mean in all eight comparisons, though several gaps are within the noise.
+- Pooling does not repair a wrong basis: on MMLU-Pro 1.7B every version does worse than keeping the start (184 / 736).
+
+**Open.** The constant of EG-pool with one ordered split (expected V_split, not proved), and the estimator with no
+split at all.
+
 ## 2026-12-22 - (A6) dropped, the candidate set contains the deployed threshold (Claude)
 
 Follow-up to "(A4) becomes one continuous covariate" below, which left this open. Manuscript d683afd.
