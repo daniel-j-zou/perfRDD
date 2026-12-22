@@ -9,6 +9,36 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-22 - (A1) split: the single crossing moves to Section 2.4 (Claude)
+
+Author: "Do we need A1 in section 4 or should we move that to section 2". Manuscript f286b40.
+
+**Decision (author):** the single crossing (A1)(iii) and the definitions of the matrices M_0(e) and M_1(e) move to
+Section 2, and the conditions on the fitting intervals stay in Section 4 ("yes, split A1 like that and push").
+
+**Why.** The single crossing is a condition on the target, and tau_eps is defined in Section 2.4. That section gave
+only sufficient conditions (Proposition 2) and never said what the theory assumes. Proposition 1 used M_0 and M_1
+before they were defined. The intervals J and T first appear in Section 3 and matter only for the estimator.
+
+**What changed.**
+
+- (A1)(iii) is Assumption 1, "Single crossing" (`ass:ds-crossing`), placed before Proposition 2. Its content is
+  unchanged.
+- (A1) is titled "Fitting intervals and overlap" and keeps parts (i) and (ii). That Phi is fixed before the analysis
+  moved to Section 2.2.
+- Proposition 3, Theorem 1, the restricted-block version and condition (C3) for the capped window assume Assumption 1
+  and (A1)-(A7), which are the same conditions as before.
+- Lemmas that assumed all of (A1) now assume one condition less. Those are parts (c), (e) and (f) of the
+  remainder-bounds lemma, whose proofs do not use the crossing.
+
+**Kept.** (A1)(ii) still asks for nonsingular matrices at the ends of J, not at the trim endpoints of Proposition 1.
+The trim-endpoint version would assume slightly more, and the taxi check in Appendix 5 was done at the ends of J.
+
+**Checks.** The main paper, supplement and referee letter build with no undefined references. The letter cites (A1)
+only for overlap and the fitting interval, so it is still correct.
+
+**Not done.** `this_week.tex`, `online_settings.tex` and `binary_outcome_vlbw.tex` still cite "(A1)(iii)".
+
 ## 2026-12-21 - Section 2.4 states conditions for a unique interior optimum (Claude)
 
 Author: "Does 2.4 really belong there? Is this an actual interesting question? Wouldnt it be better to give

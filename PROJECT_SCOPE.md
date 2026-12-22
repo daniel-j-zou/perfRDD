@@ -100,6 +100,10 @@ decision history at the end. How to change this file is described in "Updating t
   eta has a positive density on [l_0, u_0], and M_0(l_0) and M_1(u_0) are nonsingular. A
   note after it says any interval meeting these two conditions can replace the window;
   Appendix 3 proves that version.
+  (A1)(iii) is Assumption 1 (Single crossing, `ass:ds-crossing`) in Section 2.4 since
+  2026-12-22 (manuscript f286b40), content unchanged. (A1) keeps (i) the fitting intervals
+  and (ii) overlap and the two matrices on J. M_0(e) and M_1(e) are defined in Section 2.3,
+  and the main results assume Assumption 1 and (A1)-(A7).
 - **Target:** the hard-trimmed utility maximizer phi*_eps. The trim level eps is fixed and
   chosen by the user. Present phi*_eps as the optimal cutoff for the population the data
   supports. Add a remark relating it to phi*, and show sensitivity to eps in the
@@ -124,7 +128,8 @@ decision history at the end. How to change this file is described in "Updating t
   nondecreasing, one strictly increasing; tau_eps negative at phi_L and positive at phi_U).
   The text says the conditions are stronger than needed, and Appendix 3 collects the weaker
   ones (the author replaced Remark 2 by that sentence, 2026-12-22, manuscript f41ed63). The
-  theory still assumes only (A1)(iii).
+  theory still assumes only the single crossing, now Assumption 1 in Section 2.4, before
+  Proposition 2 (2026-12-22, formerly (A1)(iii)).
 
 ## Estimator
 
@@ -514,6 +519,7 @@ asks whether to update the file first.
 
 | Date | Decision | Source |
 | --- | --- | --- |
+| 2026-12-22 | (A1) split: the single crossing (A1)(iii) becomes Assumption 1 in Section 2.4; M_0(e) and M_1(e) are defined in Section 2.3; (A1)(i)-(ii), on the fitting intervals and overlap, stay in Section 4.1; the conditions of the results are unchanged | Author: "Do we need A1 in section 4 or should we move that to section 2", then "yes, split A1 like that and push"; log "(A1) split: the single crossing moves to Section 2.4"; manuscript f286b40 |
 | 2026-12-21 | Section 2.4 states reasonable conditions for a unique interior optimum: new Proposition 2, a short special case of Proposition C1, with Remark 2 (one example, can be weakened; weaker conditions in Appendix 3); the derivative formula becomes Lemma C1; partly reverses the 2026-11-11 move to Appendix 3; (A1)(iii) and the theorems unchanged | Author: "Does 2.4 really belong there? ... Wouldnt it be better to give some reasonable conditions where this is satisfied?", then "yes, rewrite 2.4 with the conditions and push" and "add a remark that this is an example, and that these assumptions can be greatly weakened"; log "Section 2.4 states conditions for a unique interior optimum"; manuscript a164396 |
 | 2026-12-21 | Proposition 1 stated on the trim window [l_0, u_0] instead of a general interval, with a note that the condition can be weakened to any interval; proof, (A1)(ii), estimator and theorems unchanged | Author: "why dont i just use l_0 and u_0 in the proposition?", then "And maybe add a note that this can be weakened"; log "Proposition 1 on the trim window" |
 | 2026-12-16 | (A1)(ii) weakened using X independent of eta: overlap on J plus one nonsingular matrix per arm, at the end of J where that arm's half-space is largest; Proposition 1 restated for an interval with a direct proof, moved to Appendix 3; estimator and theorems unchanged | Author: "can we think about how these invertibility constraints can be simplified if we assume X and eta are independent?", then "Implement" (2026-12-16); log "Weaker (A1)(ii): one matrix per arm"; manuscript 1106203, ef799d6 |
