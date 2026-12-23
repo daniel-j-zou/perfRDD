@@ -9,6 +9,16 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-22 - Section 4.3: the reason for having no bootstrap proof is deleted (Claude)
+
+Applies the Section 4.3 decision recorded in "Weekly scope review" below; the author confirmed the edit in chat ("yes").
+Manuscript ad4b204.
+
+- Deleted: "One reason is that re-splitting in each draw departs from the fixed folds of (A6)." The paper still says that
+  it does not prove the validity of the bootstrap and checks coverage by simulation.
+- `PROJECT_SCOPE.md` already said this. The task is closed on the board. The paper and supplement build with no undefined
+  references.
+
 ## 2026-12-22 - Section 4.1 discussion of the assumptions shortened (Claude)
 
 Author: "Is the explain assumptions part too long? what are other similar papers like". Manuscript 2088ed4.
