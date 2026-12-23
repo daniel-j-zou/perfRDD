@@ -374,7 +374,7 @@ def halfspace_constant(J_half: float) -> float:
 
 
 def identification_constants(J_half: float) -> dict:
-    """Constants of Lemma D1 under (A1)(ii) as stated since 2026-12-16.
+    """Constants of Lemma D1 under Assumption 2(ii), formerly (A1)(ii), as stated since 2026-12-16.
 
     Same design as ``halfspace_constant``, with eta ~ N(0, 1).  Given eta = e the
     treated units are {T > -e}; X1 = T is truncated there and X2 is unaffected, so

@@ -9,6 +9,30 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-23 - The assumptions are numbered 1 to 7 (Claude)
+
+Manuscript f528b6b. Replaces the mix of "Assumption 1" and (A1)-(A6).
+
+**Decision (author):** one numbering for all assumptions ("That numbering system is terrible. Please renumber everything.").
+The choice of 1 to 7 in order of appearance is Claude's.
+
+| Now | Before |
+|---|---|
+| Assumption 1, single crossing | Assumption 1 |
+| Assumption 2, fitting intervals and overlap | (A1) |
+| Assumption 3, moments and residuals | (A2) |
+| Assumption 4, smoothness and density bounds | (A3) |
+| Assumption 5, a continuous covariate | (A4) |
+| Assumption 5', linear-predictor family (Appendix 2) | (A4') |
+| Assumption 6, spline bases | (A5) |
+| Assumption 7, four-role partition | (A6) |
+
+- No assumption, result or proof changed, so there was no proof review. Check: with the old labels mapped to the new
+  numbers, a token comparison of the five changed notes shows only the new headings and a few rewordings.
+- The numbers are cross-references in the paper, supplement and bootstrap note. All five files compile without undefined references.
+- Earlier log entries, reviews and dated reports keep the labels of their date; so does `this_week.tex`. Conditions local to
+  one result, such as (C1)-(C3) and (S1)-(S3) in the supplement, keep their names.
+
 ## 2026-12-22 - Section 4.3: the reason for having no bootstrap proof is deleted (Claude)
 
 Applies the Section 4.3 decision recorded in "Weekly scope review" below; the author confirmed the edit in chat ("yes").

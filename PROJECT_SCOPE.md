@@ -63,8 +63,11 @@ decision history at the end. How to change this file is described in "Updating t
   Y = b(eta) + X' beta1 + D W + eps.
 - **Notation:** alpha, not a, is the treatment-effect function, in the paper and the
   notebook.
-- **Paper notation** (2026-10-21): the assumptions are (A1)-(A6) since 2026-12-22 (before
-  that (A1)-(A7), formerly (DS1)-(DS7));
+- **Paper notation** (2026-10-21): the assumptions are Assumptions 1-7 since 2026-12-23
+  (author: "That numbering system is terrible. Please renumber everything."): 1 single crossing (Section 2.4),
+  2 fitting intervals and overlap, 3 moments, 4 smoothness, 5 a continuous covariate, 6 spline
+  bases, 7 fold partition. Assumption 1 kept its number; 2-7 were (A1)-(A6), and 5' in Appendix 2 was (A4').
+  Older entries use the labels of their date ((A1)-(A7) before 2026-12-22, (DS1)-(DS7) before that);
   the conditions of Proposition C1 (unique interior optimum, general form; Proposition 2
   until 2026-11-11) are (U1)-(U4); symbols carry
   no "DS" tag (R_Y, r_out, xi, F*_eps, sigma^2, ...); the negative utility derivative
@@ -92,27 +95,27 @@ decision history at the end. How to change this file is described in "Updating t
   identification is Proposition 1 (prop:ds-ident), so the threshold-derivative
   representation is Proposition 2 (Lemma C1 since 2026-12-21, so Lemmas C1-C2 became C2-C3)
   and consistency Proposition 3; the representation needs only E(|W| I_0) < infinity;
-  (A1)(iii) keeps one interior zero of tau_eps with tau_eps' > 0 there (its regularity clauses, given by Lemma C2, are gone); Lemmas D3 and E3 no longer
+  Assumption 1 (then (A1)(iii)) keeps one interior zero of tau_eps with tau_eps' > 0 there (its regularity clauses, given by Lemma C2, are gone); Lemmas D3 and E3 no longer
   assume a Lipschitz constant for \hat F. "Small-sample design" replaces "nonlinear
   design" for the second small-sample design of §5.4.
-  (A1)(ii) since 2026-12-16 (manuscript ef799d6): overlap at every e in J, and only M_0 at
+  Assumption 2(ii) since 2026-12-16 (manuscript ef799d6): overlap at every e in J, and only M_0 at
   the lower end and M_1 at the upper end of J nonsingular (was: both matrices at every e
   in J). Proposition 1 is stated on the trim window since 2026-12-21 (manuscript ef5309c):
   eta has a positive density on [l_0, u_0], and M_0(l_0) and M_1(u_0) are nonsingular. A
   note after it says any interval meeting these two conditions can replace the window;
   Appendix 3 proves that version.
-  (A1)(iii) is Assumption 1 (Single crossing, `ass:ds-crossing`) in Section 2.4 since
-  2026-12-22 (manuscript f286b40), content unchanged. (A1) keeps (i) the fitting intervals
+  Assumption 1 (Single crossing, `ass:ds-crossing`) is in Section 2.4 since
+  2026-12-22 (manuscript f286b40), content unchanged. Assumption 2 keeps (i) the fitting intervals
   and (ii) overlap and the two matrices on J. M_0(e) and M_1(e) are defined in Section 2.3,
-  and the main results assume Assumption 1 and (A1)-(A6).
-  (A4) since 2026-12-22 (manuscript 8385572): one coordinate of X has a nonzero coefficient
+  and the main results assume Assumptions 1-7.
+  Assumption 5 since 2026-12-22 (manuscript 8385572): one coordinate of X has a nonzero coefficient
   in T and, given the others, a bounded C^1 density with a bounded derivative; the other
-  covariates can be discrete. The former smoothness condition is (A4') in Appendix 2, which
-  is all the proofs use. The taxi result assumes (A4'), since distance enters the score twice.
-  The quantile assumption, (A6) until 2026-12-22, is dropped (manuscript d683afd): the
+  covariates can be discrete. The former smoothness condition is Assumption 5' in Appendix 2, which
+  is all the proofs use. The taxi result assumes Assumption 5', since distance enters the score twice.
+  The quantile assumption, called (A6) until 2026-12-22, is dropped (manuscript d683afd): the
   candidate set Phi must contain the deployed threshold phi_0 (Section 2.2), so both trim
-  quantiles lie in V_Phi, where (A3) gives g > 0. It is now part (iii) of (A4'), and Lemma D8
-  derives it. (A6) is now the fold partition, formerly (A7).
+  quantiles lie in V_Phi, where Assumption 4 gives g > 0. It is now part (iii) of Assumption 5', and Lemma D8
+  derives it.
 - **Target:** the hard-trimmed utility maximizer phi*_eps. The trim level eps is fixed and
   chosen by the user. Present phi*_eps as the optimal cutoff for the population the data
   supports. Add a remark relating it to phi*, and show sensitivity to eps in the
@@ -127,8 +130,8 @@ decision history at the end. How to change this file is described in "Updating t
 - **Interior optimum:** state a proposition with simple sufficient conditions, as a
   single-crossing condition on alpha(eta) - c + beta2' E(X | T = phi - eta) over the trim
   window. It extends "Uniqueness of the maximizer" in `../manuscript/goodstuff.tex`.
-  Done (2026-10-19): Proposition 2 of the paper, with (A1)(iii) as the
-  single-crossing condition.
+  Done (2026-10-19): Proposition 2 of the paper, with the single crossing, now
+  Assumption 1, as the condition.
   Rewritten (2026-11-04): uniqueness is argued by "the margin moves up" (log-concave g
   moves the marginal units' latent ability up, log-concave f_eta on the window moves
   their index up; a local form of Efron 1965), with the three-term decomposition kept
@@ -155,7 +158,7 @@ decision history at the end. How to change this file is described in "Updating t
     the pairwise empirical-tail route is not used);
   - a stacked spline outcome regression (equivalently, one partially linear fit per arm);
   - an ordinary-least-squares first stage.
-- **Spline sizes** (2026-10-20): a fixed deterministic rule inside the (A5) range (the
+- **Spline sizes** (2026-10-20): a fixed deterministic rule inside the range of Assumption 6 (the
   n^{11/60} rule of the simulations). Cross-validation over a grid inside that range is a
   robustness check only.
 - **Full-sample reuse:** a §5.2 paragraph and simulations (within 0.03 of the rotated
@@ -168,9 +171,9 @@ decision history at the end. How to change this file is described in "Updating t
 
 ## Theory
 
-- **Rigor:** the theory must be complete. Assumption (A5), uniform consistency of U-hat and
-  its first two derivatives, is derived from primitive assumptions, not assumed.
-  Done (2026-10-19): Proposition 3 of the paper; in the paper (A5) now names the
+- **Rigor:** the theory must be complete. Uniform consistency of U-hat and
+  its first two derivatives, once assumed, is derived from primitive assumptions, not assumed.
+  Done (2026-10-19): Proposition 3 of the paper; in the paper Assumption 6 names the
   sieve and rate condition. Since 2026-12-18 (manuscript a803e9b; confirmed 2026-12-22)
   Proposition 3 states convergence of the first two derivatives only, not of the level:
   U-hat targets U_eps minus a constant that does not depend on phi, and consistency of
@@ -178,7 +181,7 @@ decision history at the end. How to change this file is described in "Updating t
   U^T is defined in the proof, not in Section 3.3.
 - **Asymptotics:** pointwise, for a fixed data-generating process and a fixed eps.
 - **Proof route** (2026-10-20): the first-stage effects are found by conditioning on the
-  first-stage fold, under the index-family assumption (A4) ((A4') in Appendix 2 since 2026-12-22); X is centred without loss of
+  first-stage fold, under the index-family condition (Assumption 5' in Appendix 2); X is centred without loss of
   generality (exact shift invariance); fourth moments of X~; spline sizes
   n^{1/7} << K << n^{1/4} and n^{1/8} << L << n^{1/4}. The old Taylor-expansion route is
   kept only in a draft-only note in the paper.
@@ -213,7 +216,7 @@ decision history at the end. How to change this file is described in "Updating t
   (2026-10-20).
 - **Section 4.3** (author, 2026-12-22): the paper keeps "We do not prove the validity of
   this bootstrap here" and gives no reason. The reason it gave (re-splitting departs from
-  the fixed folds of (A6), then (A7)) contradicts the draft proof and is dropped.
+  the fixed folds of Assumption 7) contradicts the draft proof and is dropped.
 - The analytic four-role variance is used only as a cross-check in simulations.
 
 ## Simulations
@@ -563,6 +566,7 @@ asks whether to update the file first.
 
 | Date | Decision | Source |
 | --- | --- | --- |
+| 2026-12-23 | The assumptions are numbered 1-7 in one sequence: the single crossing is Assumption 1, (A1)-(A6) become Assumptions 2-7 and (A4') becomes Assumption 5'; content unchanged | Author: "That numbering system is terrible. Please renumber everything."; log "The assumptions are numbered 1 to 7"; manuscript f528b6b |
 | 2026-12-22 | The candidate set Phi contains the deployed threshold phi_0; the quantile assumption (A6) is dropped from Section 4.1 and the fold partition becomes (A6) | Author: "do that"; log "(A6) dropped, the candidate set contains the deployed threshold"; manuscript d683afd |
 | 2026-12-22 | (A4) replaced by a stronger, more interpretable assumption: one continuous covariate that affects the score, the others possibly discrete; the former condition is kept as (A4') in Appendix 2 for the proofs and the taxi result | Author: "im fine wiht something strong as long as it is reasonable (and its more interpretable)", "what about discrete covs?"; log "(A4) becomes one continuous covariate"; manuscript 8385572 |
 | 2026-12-22 | Weekly review: Section 4.3 drops the reason given for having no bootstrap proof; taxi rows at eps = 0.125 and 0.15 go into the supplement's robustness table with the share of rides and bootstrap intervals (run priced first); the Section 7 remark on the rate without independence waits for a rerun of the check; GLM note's worked example waits for more data (birth weight an illustration only); Chile same-year enrollment is the leading two-score candidate, not chosen; the online notes are left as they are, with the pooling and Saketos et al. findings open; goal, positioning, model, target, theory, estimator, inference, simulations, application, out of scope and how we work confirmed unchanged | Author: "(a)(c)(a)(a)" to the four round-1 questions; "Rerun first", "Candidate, keep looking", "Leave the note"; "Still right" for each section (2026-12-22); log "Weekly scope review" (2026-12-22) |
