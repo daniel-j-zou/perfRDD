@@ -9,6 +9,20 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-23 - The assumptions are labelled (A1) to (A7) (Claude)
+
+Follow-up to "The assumptions are numbered 1 to 7" below, which it replaces. Manuscript 7bdc1fb.
+
+**Decision (author):** the assumptions go back to the short (A...) labels ("I still like the (Ax) simplification, can we
+revert to that?"). Claude read this as one sequence with the single crossing as (A1), not as a return to "Assumption 1 and
+(A1)-(A6)", which the author had objected to.
+
+- (A1) single crossing, (A2) fitting intervals and overlap, (A3) moments, (A4) smoothness, (A5) a continuous covariate, (A5')
+  its weaker form in Appendix 2, (A6) spline bases, (A7) fold partition. The numbers are those of the entry below.
+- Caution when reading entries of 2026-12-22 and earlier: (A1)-(A6) there are (A2)-(A7) now.
+- Only labels changed. Undoing the mapping reproduces the text before the renumbering for the paper, supplement and bootstrap
+  note. All five files compile without undefined references.
+
 ## 2026-12-23 - The assumptions are numbered 1 to 7 (Claude)
 
 Manuscript f528b6b. Replaces the mix of "Assumption 1" and (A1)-(A6).
