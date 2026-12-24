@@ -9,6 +9,24 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-23 - Section 2.2: why the set of thresholds is compact (Claude)
+
+Manuscript 89d752a.
+
+**Decision (author):** Section 2.2 gives the real reason for the compact Phi ("yes, change the reason in 2.2 and push").
+
+- It said "so that a maximizer exists". It now says that with eta trimmed as well, the estimator needs the density of T only on a
+  bounded interval, which is the reason recorded on 2026-09-15. No assumption, result or proof changed.
+- Checked while answering the author's questions, with scratch scripts that are not in the repository. Phi itself is unchanged.
+  - Searched over the whole line, the current estimator targets the utility of the supported units with T in the density interval,
+    E[(W - c) I_0 1{T in T-interval} 1{Q > phi}]. On the main simulation design it gave the same threshold as the search over
+    Phi = [-1.5, 1.5] in all 200 data sets at each of n = 4,000, 16,000 and 64,000.
+  - In the opposing example of Appendix 3 (0.0822 at the optimum against 0.0800 for treating everyone), one split of the wide
+    search left [-1.5, 1.5] in 47%, 36% and 26% of data sets at those n; the search over Phi ended on its edge in 43%, 31% and 21%.
+  - Empirical tails or a kernel in place of the splines for g and rho_X need no density interval. Main design, 300 data sets,
+    n x variance of the rotated estimator for splines, empirical tails and kernel: 31.4, 31.7, 32.1 at n = 4,000 and 25.6, 25.5,
+    25.5 at n = 16,000 (theory 26.7, simulation error about 8%). No limit is proved for either alternative.
+
 ## 2026-12-23 - The assumptions are labelled (A1) to (A7) (Claude)
 
 Follow-up to "The assumptions are numbered 1 to 7" below, which it replaces. Manuscript 7bdc1fb.
