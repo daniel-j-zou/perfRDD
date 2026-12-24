@@ -9,6 +9,31 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-24 - Independent review of the main paper's theory (Claude)
+
+Manuscript d5f67e1. The author asked for a check of "all the theory in the main paper". A reviewer that had not written the text
+read version 89d752a.
+
+**Decision (author):** apply the corrections that Claude listed as worth fixing, with `[Check]` on every changed paragraph ("yes,
+make all the worth fixing changes and push").
+
+- **No wrong result.** Every proposition, the theorem and both corollaries are correct as stated, and the supplement proofs the
+  reviewer read support them under (A1)-(A7). The reviewer's own simulation of the main design gave n x variance of the rotated
+  average 29.0 at n = 16,000 and at n = 64,000, against 26.7 predicted (simulation error about 6%).
+- **Linearity in X carries the identification.** Overlap in eta alone does not identify the utility. Add 0.2 to the untreated
+  outcome and subtract 0.2 from W for units with Q > phi_0: the distribution of the data is unchanged and the target moves from
+  0.469 to 0.859 (reproduced by Claude). Section 2.3 now says that the proposition relies on linearity.
+- **Bounded T limits Phi:** phi_U - phi_0 < t_max - q_{1-eps} and phi_0 - phi_L < q_eps - t_min. Now in Section 3.3.
+- **Undersmoothing** is needed for K only. The range for L contains n^{1/7}, the order that minimizes the mean squared error.
+- **Section 5.3:** the bias of the rotated average reaches 0.25 standard deviations at n = 16,000 (eps = 0.25). The paper's 0.12
+  held only at n = 64,000.
+- **Appendix 5** still described the simulations replaced on 2026-11-19. The current fit has the limit 0.467; a fit linear in eta
+  over all units has 0.408. Both were recomputed with the two scripts named in the source.
+- The changed passages were checked by a second reviewer, whose corrections were applied before the push.
+- **Not checked:** the external theorems we cite, the second-order bias remark and the taxi numbers.
+- **Still open:** Appendix 6 uses Phi = [-3,3] and T = [-3,3], so (A2)(i) fails there. The paper now says that the pseudo-target
+  proposition does not formally cover those simulations; the design is unchanged.
+
 ## 2026-12-23 - Section 2.2: why the set of thresholds is compact (Claude)
 
 Manuscript 89d752a.
