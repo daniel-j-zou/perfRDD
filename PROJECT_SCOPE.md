@@ -215,7 +215,7 @@ decision history at the end. How to change this file is described in "Updating t
   the check of the external theorem numbers wait in the note.
 - The paper reports percentile intervals, with 999 draws in the coverage simulations
   (2026-10-20).
-- **Section 4.3** (author, 2026-12-22): the paper keeps "We do not prove the validity of
+- **Section 4.2** (4.3 before 2026-12-25; author, 2026-12-22): the paper keeps "We do not prove the validity of
   this bootstrap here" and gives no reason. The reason it gave (re-splitting departs from
   the fixed folds of (A7)) contradicts the draft proof and is dropped.
 - The analytic four-role variance is used only as a cross-check in simulations.

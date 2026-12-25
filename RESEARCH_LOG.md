@@ -9,6 +9,15 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-25 - Sections 4.2 and 4.3 combined (Claude)
+
+Manuscript d474391.
+
+**Decision (author):** Sections 4.2 (Consistency) and 4.3 (Limit distribution and inference) become one Section 4.2, "Consistency
+and limit distribution" ("Maybe combine 4.2 and 4.3?", then "yes" to Claude's proposal).
+
+- Only the headings changed. Entries before this date that cite Section 4.3 mean the second part of today's Section 4.2.
+
 ## 2026-12-24 - Independent review of the main paper's theory (Claude)
 
 Manuscript d5f67e1. The author asked for a check of "all the theory in the main paper". A reviewer that had not written the text
