@@ -45,7 +45,7 @@ decision history at the end. How to change this file is described in "Updating t
   "Scope follows my abstract"): the threshold rule, the question whether the threshold
   in use is the best one, the score residual to "tackle endogeneity" (kept, 2026-11-30),
   the conditional treatment effect and the threshold, root-n, and the taxi. It no
-  longer states the novelty claim; that stays in §1. (Before: the 2026-11-04 abstract
+  longer states the novelty claim, and neither does §1 since 2026-12-21. (Before: the 2026-11-04 abstract
   folded the novelty claim into its root-n sentence.)
 
 ## Model and target
@@ -325,7 +325,8 @@ decision history at the end. How to change this file is described in "Updating t
   - Carneiro, Heckman & Vytlacil (2010): the first-order condition is a
     marginal-effect-equals-cost condition in their sense.
   - Crippa: not cited.
-  - Novelty claim: no existing method point-identifies the utility-maximizing cutoff from
+  - Novelty claim (out of the paper's text since 2026-12-21; author, 2026-12-25: "Keep it
+    out"; kept here as background): no existing method point-identifies the utility-maximizing cutoff from
     one deterministic cutoff and gives a root-n limit for it.
 
   Reading brief: https://claude.ai/code/artifact/ba824b8e-f3cc-4d05-8c5b-0112bc3e5706.
@@ -337,9 +338,10 @@ decision history at the end. How to change this file is described in "Updating t
   - says Wibisono et al. have a nonparametric effect at the deployed threshold, without
     X ⊥ eta;
   - adds Rokkanen (2015), Yata (2021) and Bertanha (2020);
-  - words the novelty claim "under a score model".
+  - worded the novelty claim "under a score model" (the author removed the sentence on
+    2026-12-21, manuscript f8f9828; it stays out).
 
-  §1 order (revised 2026-11-18, review-6 m4; author: "x, but also make the edit"):
+  §1 order before the author's rewrite of 2026-12-21 (revised 2026-11-18, review-6 m4; author: "x, but also make the edit"):
   target and question; difficulty (no overlap, regression discontinuity is local); score
   models, which do not choose a threshold; prior work grouped by what it gives up, then
   work that extrapolates without optimizing; one paragraph with the gap sentence, the
@@ -570,6 +572,7 @@ asks whether to update the file first.
 
 | Date | Decision | Source |
 | --- | --- | --- |
+| 2026-12-25 | The novelty claim ("no existing method under a score model ...") stays out of Section 1, and so out of the paper; the author had removed the sentence on 2026-12-21 | Author: "Keep it out"; log "The novelty claim stays out of Section 1"; manuscript f8f9828 |
 | 2026-12-23 | The assumptions are labelled (A1)-(A7) in one sequence, the single crossing first as (A1); replaces the "Assumption 1-7" style of the row below, same numbers, content unchanged | Author: "I still like the (Ax) simplification, can we revert to that?"; log "The assumptions are labelled (A1) to (A7)"; manuscript 7bdc1fb |
 | 2026-12-23 | The assumptions are numbered 1-7 in one sequence: the single crossing is Assumption 1, (A1)-(A6) become Assumptions 2-7 and (A4') becomes Assumption 5'; content unchanged | Author: "That numbering system is terrible. Please renumber everything."; log "The assumptions are numbered 1 to 7"; manuscript f528b6b |
 | 2026-12-22 | Online side track: the pooled epoch-greedy rule (EG-pool) is the main rule of the online regret note; the last-epoch rule stays as EG. Replaces "the online notes are left as they are" of the weekly review for the pooling finding (recorded here 2026-12-25) | Author: "Replace the note"; log "Online regret note: the pooled rule is now the main rule"; manuscript d7988fc |

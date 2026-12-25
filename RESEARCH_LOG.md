@@ -9,6 +9,15 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-25 - The novelty claim stays out of Section 1 (Claude)
+
+**Decision (author):** the novelty claim stays out of Section 1 ("Keep it out", to Claude's question).
+
+- The sentence was "To our knowledge, no existing method under a score model identifies the utility-maximizing threshold and
+  gives a root-n limit distribution for its estimate." The author removed it on Overleaf on 2026-12-21 (manuscript f8f9828),
+  and the abstract had already dropped it. The scope file still placed it in Section 1; it is corrected.
+- The manuscript is unchanged. Agents should not add the sentence back.
+
 ## 2026-12-25 - Section 4.2 rewritten around the Taylor expansion (Claude)
 
 Manuscript 33fb1ca.
