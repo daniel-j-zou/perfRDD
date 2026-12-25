@@ -9,6 +9,24 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-25 - Section 4.2 rewritten around the Taylor expansion (Claude)
+
+Manuscript 33fb1ca.
+
+**Decision (author):** the part of Section 4.2 after Proposition 3 gives the intuition for how we get to the objects in the limit
+theorem, starting with the Taylor expansion for the central limit theorem and then how the derivative terms are estimated.
+
+- New order: Taylor expansion of the first-order condition; the two derivatives of the fitted criterion; four sources of error
+  (evaluation, outcome fit, density fit and trim endpoints, score regression); influence functions; Theorem 1; corollaries.
+- No result or proof changed. The definitions of A_U, A_out, A_T and m_p are now only in Appendix 2.
+- An independent reviewer compared the text with Appendix 2: all formulas and signs agree. Its own computation for the Section 5
+  design gave a zero intercept coordinate of A-bar and sigma^2/H^2 = 26.68, as in the paper. Its corrections to loose
+  explanations were applied. Two are worth remembering:
+  - The spline bias averages out in neither fit. Only the outcome fit is undersmoothed because its bias bound is K^{-7/2}, against
+    L^{-4} for the density fit.
+  - psi_gamma is uncorrelated with psi_U because it is linear in the products X eta, which needs both the zero intercept
+    coordinate of A-bar and E X = 0.
+
 ## 2026-12-25 - Sections 4.2 and 4.3 combined (Claude)
 
 Manuscript d474391.
