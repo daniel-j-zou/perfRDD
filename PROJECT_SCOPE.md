@@ -429,11 +429,14 @@ only when the author asks; it does not change the sections above.
     cascade on GSM8K, Qwen3-4B and Qwen3-1.7B as the small models against the same
     Qwen3-32B answers, a 20,000-unit pool (5,000 problems x 4 draws), score
     log(Q + 0.001), no unrelated text among the randomized settings (author, 2026-12-16:
-    "Run the pool"). Two agent findings stay open for the student project and the notes
-    are not changed for them (author, 2026-12-22: "Leave the note"): the note's rule
-    that re-estimates from the last epoch only had the most regret in every replay, and
-    pooling the epochs fixes it; Saketos et al. (2026, arXiv:2610.15128) study the same
-    setting and show that a greedy rule can lock in.
+    "Run the pool"). One agent finding stays open for the student project: Saketos et
+    al. (2026, arXiv:2610.15128) study the same setting and show that a greedy rule can
+    lock in.
+  - **Main rule of the regret note** (author, 2026-12-22: "Replace the note"; replaces
+    "Leave the note" of the same day): the pooled epoch-greedy rule (EG-pool), which
+    re-estimates the threshold from all units so far. The rule that re-estimates from
+    the last epoch only had the most regret in every replay; it stays in
+    `online_regret.tex` under the name EG, because the addenda cite its bound.
 
 ## How we work
 
@@ -569,6 +572,7 @@ asks whether to update the file first.
 | --- | --- | --- |
 | 2026-12-23 | The assumptions are labelled (A1)-(A7) in one sequence, the single crossing first as (A1); replaces the "Assumption 1-7" style of the row below, same numbers, content unchanged | Author: "I still like the (Ax) simplification, can we revert to that?"; log "The assumptions are labelled (A1) to (A7)"; manuscript 7bdc1fb |
 | 2026-12-23 | The assumptions are numbered 1-7 in one sequence: the single crossing is Assumption 1, (A1)-(A6) become Assumptions 2-7 and (A4') becomes Assumption 5'; content unchanged | Author: "That numbering system is terrible. Please renumber everything."; log "The assumptions are numbered 1 to 7"; manuscript f528b6b |
+| 2026-12-22 | Online side track: the pooled epoch-greedy rule (EG-pool) is the main rule of the online regret note; the last-epoch rule stays as EG. Replaces "the online notes are left as they are" of the weekly review for the pooling finding (recorded here 2026-12-25) | Author: "Replace the note"; log "Online regret note: the pooled rule is now the main rule"; manuscript d7988fc |
 | 2026-12-22 | The candidate set Phi contains the deployed threshold phi_0; the quantile assumption (A6) is dropped from Section 4.1 and the fold partition becomes (A6) | Author: "do that"; log "(A6) dropped, the candidate set contains the deployed threshold"; manuscript d683afd |
 | 2026-12-22 | (A4) replaced by a stronger, more interpretable assumption: one continuous covariate that affects the score, the others possibly discrete; the former condition is kept as (A4') in Appendix 2 for the proofs and the taxi result | Author: "im fine wiht something strong as long as it is reasonable (and its more interpretable)", "what about discrete covs?"; log "(A4) becomes one continuous covariate"; manuscript 8385572 |
 | 2026-12-22 | Weekly review: Section 4.3 drops the reason given for having no bootstrap proof; taxi rows at eps = 0.125 and 0.15 go into the supplement's robustness table with the share of rides and bootstrap intervals (run priced first); the Section 7 remark on the rate without independence waits for a rerun of the check; GLM note's worked example waits for more data (birth weight an illustration only); Chile same-year enrollment is the leading two-score candidate, not chosen; the online notes are left as they are, with the pooling and Saketos et al. findings open; goal, positioning, model, target, theory, estimator, inference, simulations, application, out of scope and how we work confirmed unchanged | Author: "(a)(c)(a)(a)" to the four round-1 questions; "Rerun first", "Candidate, keep looking", "Leave the note"; "Still right" for each section (2026-12-22); log "Weekly scope review" (2026-12-22) |
