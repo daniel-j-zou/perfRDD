@@ -515,7 +515,7 @@ def lengths_table(name, note, rows, leave_out=None):
                         *([share(pages, rest) if n != leave_out else "–"] if leave_out else []))
                    for n, title, pages in rows)
     foot = line("row", "Main text", f"{total:.1f}", "", *([""] if leave_out else []))
-    return (f'<div><h3>{esc(name)}</h3><p class="sub">{esc(note)}</p><table class="lengths"><thead><tr><th scope="col">Section</th>'
+    return (f'<div{" class=wide" if leave_out else ""}><h3>{esc(name)}</h3><p class="sub">{esc(note)}</p><table class="lengths"><thead><tr><th scope="col">Section</th>'
             + "".join(f'<th scope="col">{esc(h)}</th>' for h in head)
             + f"</tr></thead><tbody>{body}</tbody><tfoot>{foot}</tfoot></table></div>")
 
@@ -530,7 +530,7 @@ def lengths_html(paper, pages):
                                  section_lengths(p["sections"], p["end"], p["top"], p["bottom"]), p.get("leave_out"))
     except (ValueError, KeyError, TypeError):
         out += missing(f"The two prior papers could not be read from {LENGTHS}.")
-    return f'<div class="three">{out}</div>'
+    return f'<div class="papers">{out}</div>'
 
 
 def status_row(state, label, text):
@@ -755,11 +755,12 @@ section { background:var(--surface); border:1px solid var(--ring); border-radius
 .hero { margin:4px 0 8px; } .figure { font-size:44px; line-height:1.1; font-weight:600; margin-right:4px; }
 .facts th { width:92px; font-weight:600; padding:3px 10px 3px 0; vertical-align:top; } .facts td { padding:3px 0; }
 h3 .meta { font-weight:400; }
-.lower { margin-top:14px; display:grid; grid-template-columns:minmax(0,1fr); gap:14px; }
-.three { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px 32px; align-items:start; }
-@media (max-width:860px) { .three { grid-template-columns:minmax(0,1fr); } }
-.lengths td, .lengths thead th + th { text-align:right; padding:4px 0 4px 10px; font-variant-numeric:tabular-nums; white-space:nowrap; }
-.lengths th { padding:4px 0; vertical-align:top; } .lengths thead th { color:var(--ink2); font-size:13px; }
+.lower { margin-top:14px; }
+.papers { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px 26px; align-items:start; }
+.papers h3 { margin-top:0; } .papers .sub { margin-bottom:4px; } .papers .wide { grid-column:1/-1; }
+@media (max-width:520px) { .papers { grid-template-columns:minmax(0,1fr); } }
+.lengths { font-size:13px; } .lengths td, .lengths thead th + th { text-align:right; padding:3px 0 3px 10px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.lengths th { padding:3px 0; vertical-align:top; } .lengths thead th { color:var(--ink2); }
 .lengths tbody tr > *, .lengths tfoot tr > * { border-top:1px solid var(--grid); } .lengths tfoot { font-weight:600; } .lengths tfoot th { font-weight:600; }
 .project { border-top:1px solid var(--grid); padding:12px 0; } .project:first-of-type { border-top:0; padding-top:4px; }
 .project h3 { margin-top:0; } .project p { margin:2px 0 6px; } .newer { font-size:14px; }
@@ -799,6 +800,8 @@ table { border-collapse:collapse; width:100%; font-size:14px; } th { text-align:
 <section><h2>Main paper</h2>@@HERO@@<h3>Left to check, by day and by section</h3><p class="sub">Paragraphs marked [Check]. New or rewritten paragraphs add marks.</p>@@REVIEW@@</section>
 <section><h2>Project health</h2>@@HEALTH@@</section>
 </div><div>
+<section><h2>Section lengths</h2>
+<p class="sub">Share of the main text (numbered sections only). Page formats differ, so compare shares, not pages.</p>@@LENGTHS@@</section>
 <section><h2>Remaining tasks</h2>
 <p class="sub hint">Click a task for its details, to mark it done or to remove it.</p>
 <details class="add"><summary>Add a task</summary><form id="add">
@@ -809,9 +812,7 @@ table { border-collapse:collapse; width:100%; font-size:14px; } th { text-align:
 @@TASKS@@</section>
 <section><h2>Side projects</h2>@@PROJECTS@@</section>
 </div></div>
-<div class="lower"><section><h2>Section lengths</h2>
-<p class="sub">Share is the percentage of the main text: the numbered sections, without title page, references and appendices. The page formats differ, so compare shares, not pages.</p>@@LENGTHS@@</section>
-<section><h2>Last 7 days</h2>@@ACTIVITY@@</section></div></main>
+<div class="lower"><section><h2>Last 7 days</h2>@@ACTIVITY@@</section></div></main>
 <script>
 (() => {
   const button = document.getElementById("refresh"), message = document.getElementById("message");

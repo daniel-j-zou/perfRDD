@@ -9,10 +9,25 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-25 - Section 1 says what the score model buys and what it costs (Claude)
+
+Manuscript 9a92797.
+
+**Decision (author):** add a paragraph after the prior work with the contrast and its price, and trim the regression
+discontinuity and prior-work paragraphs ("yes, add the paragraph, trim those two, fix the typos and push").
+
+- The paragraph: a threshold needs the effect away from phi_0; the score model identifies the best threshold instead of bounding
+  the value of a new rule; the root-n rate comes from averaging over eta; the price is X independent of eta, a mean outcome linear
+  in X in each treatment state, and an outcome model that does not change with the threshold. It does not claim to be first.
+- The first limitation of regression discontinuity is now that it covers only the deployed threshold; the slower rate is second.
+- Not done, told to the author: "supported population" is still used in the first contribution without explanation, and Section 1
+  does not mention the trimming with an estimated score. The papers by Zhang et al. and Ben-Michael et al. were not reread; the
+  claims about them rest on the check of 2026-11-12.
+
 ## 2026-12-25 - Status page: section lengths of our paper and the two prior papers (Claude)
 
-The author asked for a table of pages and percentages per section on the status page. It is the "Section lengths" panel, above
-"Last 7 days".
+The author asked for a table of pages and percentages per section on the status page. It is the "Section lengths" panel, at
+the top right (moved there the same day at the author's request; first above "Last 7 days").
 
 - Lengths run from one heading to the next, in fractions of a full page, so they are good to about 0.1 page. Percentages are of
   the numbered sections only. Our row is measured from the compiled paper at each rebuild; the prior papers' heading positions
