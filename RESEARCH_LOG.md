@@ -9,6 +9,24 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-25 - nu is the outcome error, the effect vector is alpha-tilde (Claude)
+
+Manuscript b2eca43 and 616bc13.
+
+**Decision (author):** nu is the outcome error as the author defined it in Section 2.1 (Y = X'beta_1 + D W + nu, b(eta) =
+E(nu | eta), nu = b(eta) + varepsilon), and the effect vector gets another symbol ("I want this \nu to be as I defined it and I
+want you to redefine \nu(e)").
+
+**Decision (author):** "empirical utility function" replaces "fitted criterion", with more statistical language in general.
+
+- The effect vector (alpha(e) - c, beta_2^T)^T is now alpha-tilde(e) in the paper, supplement and bootstrap note. Claude chose the
+  symbol to match X-tilde = (1, X^T)^T: E(W - c | X, eta) = alpha-tilde(eta)^T X-tilde. `this_week.tex` keeps its own nu.
+- The outcome error is \varepsilon and the trim level \epsilon throughout (manuscript 7997d61). The Introduction uses nu for the
+  error that is related to eta.
+- Section 4.2 was reworded in statistical terms. No formula, result or proof changed.
+- The spline bias of the outcome functional is of order K^{-7/2}, against K^{-3} for alpha-hat at a point, so averaging over eta
+  does reduce the bias, but not enough without undersmoothing.
+
 ## 2026-12-25 - The novelty claim stays out of Section 1 (Claude)
 
 **Decision (author):** the novelty claim stays out of Section 1 ("Keep it out", to Claude's question).

@@ -514,6 +514,10 @@ only when the author asks; it does not change the sections above.
   "first-stage residuals"); one name per estimator, "rotated average" and "pooled
   maximizer". "Score" now means only Q and the score regression (the likelihood scores
   of the pathwise remark excepted).
+  Sixth pass (2026-12-25): U-hat_epsilon is the "empirical utility function" (not "criterion"
+  or "fitted criterion") and U_epsilon the "population utility function" where the two need
+  telling apart. nu is the outcome error of Section 2.1, with b(eta) = E(nu | eta); the
+  effect vector (alpha(e) - c, beta_2^T)^T is alpha-tilde(e), formerly nu(e).
   Kept: "representer", "latent ability", "Error in variables" and "Policy learning"
   (keywords), and literature names such as "single-index model", "policy learning",
   "marginal policy change". LaTeX labels keep their old keys. Propose any further
