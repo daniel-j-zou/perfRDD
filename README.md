@@ -60,7 +60,8 @@ coverage date (and whether a frozen prelim file was touched), the state of both 
 Claude's session-start hook runs `start`; Codex can run it by hand. The page finds its
 content by these formats, so keep them when editing the files:
 
-- `[Check]` at the start of a paragraph of the paper that the author has not cleared;
+- `[Check]` at the start of a paragraph of the paper that the author has not cleared, and
+  `[Check: Consider Delete]` at text the author may cut for length (both are counted);
 - `- [ ]` items in `../manuscript/TODO.md`, with `_(owner: author)_` or a title starting
   with "Author" for the author's own tasks;
 - `- **Name** _(status YYYY-MM-DD)_ — text` lines under "Side projects: current status" in

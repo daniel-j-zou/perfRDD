@@ -206,21 +206,24 @@ def uncommented(tex):
     return "\n".join(re.sub(r"(?<!\\)%.*", "", line) for line in tex.splitlines())
 
 
+CHECK = re.compile(r"\[Check(?::[^\]]*)?\]")  # [Check], and [Check: Consider Delete] with any words after the colon
+
+
 def count_checks(tex):
-    return uncommented(tex).count("[Check]")
+    return len(CHECK.findall(uncommented(tex)))
 
 
 def checks_by_section(tex):
     """[(title, number of [Check] marks)] in the paper's order."""
     parts = re.split(r"^\\section(\*?)\{(.+)\}", uncommented(tex), flags=re.M)
-    rows, number = [("Abstract and front matter", parts[0].count("[Check]"))], 0
+    rows, number = [("Abstract and front matter", len(CHECK.findall(parts[0])))], 0
     for star, title, body in zip(parts[1::3], parts[2::3], parts[3::3]):
         if star:
             label = plain(title)
         else:
             number += 1
             label = f"{number}. {plain(title)}"
-        rows.append((label, body.count("[Check]")))
+        rows.append((label, len(CHECK.findall(body))))
     return rows
 
 
@@ -797,7 +800,7 @@ table { border-collapse:collapse; width:100%; font-size:14px; } th { text-align:
 <a class="hint" href="/data">Data sources</a> <button id="refresh" type="button">Refresh</button></header>
 <p class="alert" id="message" role="status" hidden></p>@@ALERT@@
 <div class="columns"><div>
-<section><h2>Main paper</h2>@@HERO@@<h3>Left to check, by day and by section</h3><p class="sub">Paragraphs marked [Check]. New or rewritten paragraphs add marks.</p>@@REVIEW@@</section>
+<section><h2>Main paper</h2>@@HERO@@<h3>Left to check, by day and by section</h3><p class="sub">Paragraphs marked [Check] or [Check: Consider Delete]. New or rewritten paragraphs add marks.</p>@@REVIEW@@</section>
 <section><h2>Project health</h2>@@HEALTH@@</section>
 </div><div>
 <section><h2>Section lengths</h2>
