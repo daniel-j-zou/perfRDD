@@ -69,7 +69,10 @@ content by these formats, so keep them when editing the files:
 - `## YYYY-MM-DD - title (Claude)` headings in `RESEARCH_LOG.md` and the changelog, and in
   the "Weekly scope review" entry the line `**Priorities for the week** ...: a; b; c.`;
 - "Last reviewed with the author", "Covers decisions up to" and "Open questions for the
-  author" in `PROJECT_SCOPE.md`.
+  author" in `PROJECT_SCOPE.md`;
+- for "Section lengths", the numbered `\section{...}` headings of the paper and the starred section
+  that follows the last one, found in the compiled PDF with `pdftotext`. The two prior papers do not
+  change, so their heading positions are stored in `briefs/section_lengths.json`.
 
 ## Reading briefs of the prior papers
 

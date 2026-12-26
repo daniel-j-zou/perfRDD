@@ -69,6 +69,7 @@ TEX_INPUTS = [PAPER, SUPPLEMENT, "ds_preamble.tex", "ds_macros.tex",
 # The paper and the supplement read each other's .aux file. The repository's latexmkrc handles
 # that by having latexmk call itself; here -norc and a fixed order do, so it cannot loop.
 COMPILE_ORDER = [PAPER, SUPPLEMENT, PAPER]
+LENGTHS = "briefs/section_lengths.json"  # where the sections of the two prior papers start
 PAGE_LIMIT = 30      # JRSS-B asks for under 30 pages (PROJECT_SCOPE.md, "Goal")
 REVIEW_DAYS = 7      # drift check: the scope review is stale after 7 days
 ACTIVITY_DAYS = 7
@@ -387,6 +388,47 @@ def compile_paper(cache):
     return docs
 
 
+def section_lengths(sections, end, top, bottom):
+    """[(number, title, pages)]. A section starts at (page, y) and runs to the next one."""
+    at = [page + min(max((y - top) / (bottom - top), 0), 1) for *_, page, y in sections]
+    at.append(end[0] + min(max((end[1] - top) / (bottom - top), 0), 1))
+    return [(s[0], s[1], after - before) for s, before, after in zip(sections, at, at[1:])]
+
+
+def our_section_lengths(paper):
+    """The same for the numbered sections of the compiled paper, or None if they cannot be found."""
+    pdf = TEX / PAPER.replace(".tex", ".pdf")
+    try:
+        aux = pdf.with_suffix(".aux").read_text(errors="replace")
+    except OSError:
+        return None
+    toc = re.findall(r"\\contentsline \{section\}\{\\numberline \{(\d+)\}(.+?)\}\{(\d+)\}\{section", aux)
+    ok, boxes = run(["pdftotext", "-bbox-layout", str(pdf), "-"])
+    closing = re.search(r"^\\section\*\{(.+)\}", re.split(r"^\\section\{", uncommented(paper), flags=re.M)[-1], re.M)
+    if not (toc and ok and closing):
+        return None
+    pages = []  # for each page, its lines as (top, bottom, text), without the page number
+    for page in boxes.split("<page ")[1:]:
+        lines = [(float(a), float(b), html.unescape(" ".join(re.findall(r">([^<]*)</word>", words)))) for a, b, words in
+                 re.findall(r'<line xMin="[\d.]+" yMin="([\d.]+)" xMax="[\d.]+" yMax="([\d.]+)">(.*?)</line>', page, re.S)]
+        pages.append([line for line in lines if not re.fullmatch(r"\d+", line[2])])
+
+    def heading(title, first, last):
+        """(page, y) of a heading: of the lines that start its title, the one in the largest type."""
+        found = [(b - a, -p, a) for p in range(first, min(last, len(pages)) + 1) for a, b, text in pages[p - 1]
+                 for text in [re.sub(r"^\d+\s+", "", text)]
+                 if text == title or len(text) > 12 and title.startswith(text)]
+        return (-max(found)[1], max(found)[2]) if found else None
+    starts = [heading(plain(title), int(page), int(page)) for _, title, page in toc]
+    end = heading(plain(closing[1]), int(toc[-1][2]), len(pages))
+    full = [lines for lines in pages if lines]
+    if not end or None in starts:
+        return None
+    top = min(line[0] for lines in full for line in lines)
+    bottom = sorted(max(line[1] for line in lines) for lines in full)[len(full) // 2]
+    return section_lengths([(n, plain(title), *at) for (n, title, _), at in zip(toc, starts)], end, top, bottom)
+
+
 # ---------------------------------------------------------------- page pieces
 
 def missing(what):
@@ -456,6 +498,39 @@ def bars(rows):
                    f'style="width:{100 * v / top:.1f}%"></span></td><td class="num">{v}</td></tr>'
                    for label, v in rows)
     return f'<table class="bars">{body}</table>'
+
+
+def lengths_table(name, note, rows, leave_out=None):
+    """Pages and shares of the numbered sections; `leave_out` adds shares without that section."""
+    total = sum(pages for *_, pages in rows)
+    rest = sum(pages for n, _, pages in rows if n != leave_out)
+
+    def line(tag, label, *cells):
+        return f'<tr><th scope="{tag}">{esc(label)}</th>' + "".join(f"<td>{esc(c)}</td>" for c in cells) + "</tr>"
+
+    def share(pages, of):
+        return f"{100 * pages / of:.0f}%"
+    head = ["Pages", "Share"] + ([f"Without §{leave_out}"] if leave_out else [])
+    body = "".join(line("row", f"{n}. {title}", f"{pages:.1f}", share(pages, total),
+                        *([share(pages, rest) if n != leave_out else "–"] if leave_out else []))
+                   for n, title, pages in rows)
+    foot = line("row", "Main text", f"{total:.1f}", "", *([""] if leave_out else []))
+    return (f'<div><h3>{esc(name)}</h3><p class="sub">{esc(note)}</p><table class="lengths"><thead><tr><th scope="col">Section</th>'
+            + "".join(f'<th scope="col">{esc(h)}</th>' for h in head)
+            + f"</tr></thead><tbody>{body}</tbody><tfoot>{foot}</tfoot></table></div>")
+
+
+def lengths_html(paper, pages):
+    ours = our_section_lengths(paper) if paper else None
+    out = lengths_table("Our paper", f"{plural(pages, 'page')}, double-spaced. Proofs are in the supplement.", ours) if ours and pages else (
+        "<div><h3>Our paper</h3>" + missing("The section headings could not be found in the compiled paper.") + "</div>")
+    try:
+        for p in json.loads(code_file(LENGTHS))["papers"]:
+            out += lengths_table(p["name"], f"{plural(p['pages'], 'page')}. {p['note']}",
+                                 section_lengths(p["sections"], p["end"], p["top"], p["bottom"]), p.get("leave_out"))
+    except (ValueError, KeyError, TypeError):
+        out += missing(f"The two prior papers could not be read from {LENGTHS}.")
+    return f'<div class="three">{out}</div>'
 
 
 def status_row(state, label, text):
@@ -642,7 +717,7 @@ def render(failed):
         "COMMAND": esc(f"{sys.executable} {SCRIPT} start"), "OVERLEAF": overleaf, "ALERT": alert,
         "HERO": hero_html, "REVIEW": review_html, "TASKS": task_html,
         "CHOICES": "".join(f"<option>{esc(n)}</option>" for n in [THIS_PAPER] + [n for n, _ in PROJECTS]), "PROJECTS": project_html,
-        "ACTIVITY": activity_html, "HEALTH": f'<table class="health">{"".join(sorted(health, key=lambda r: "icon warning" not in r))}</table>'}
+        "LENGTHS": lengths_html(paper, main_pages), "ACTIVITY": activity_html, "HEALTH": f'<table class="health">{"".join(sorted(health, key=lambda r: "icon warning" not in r))}</table>'}
     return re.sub(r"@@([A-Z]+)@@", lambda m: fill[m[1]], TEMPLATE)
 
 
@@ -680,7 +755,12 @@ section { background:var(--surface); border:1px solid var(--ring); border-radius
 .hero { margin:4px 0 8px; } .figure { font-size:44px; line-height:1.1; font-weight:600; margin-right:4px; }
 .facts th { width:92px; font-weight:600; padding:3px 10px 3px 0; vertical-align:top; } .facts td { padding:3px 0; }
 h3 .meta { font-weight:400; }
-.lower { margin-top:14px; }
+.lower { margin-top:14px; display:grid; grid-template-columns:minmax(0,1fr); gap:14px; }
+.three { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px 32px; align-items:start; }
+@media (max-width:860px) { .three { grid-template-columns:minmax(0,1fr); } }
+.lengths td, .lengths thead th + th { text-align:right; padding:4px 0 4px 10px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.lengths th { padding:4px 0; vertical-align:top; } .lengths thead th { color:var(--ink2); font-size:13px; }
+.lengths tbody tr > *, .lengths tfoot tr > * { border-top:1px solid var(--grid); } .lengths tfoot { font-weight:600; } .lengths tfoot th { font-weight:600; }
 .project { border-top:1px solid var(--grid); padding:12px 0; } .project:first-of-type { border-top:0; padding-top:4px; }
 .project h3 { margin-top:0; } .project p { margin:2px 0 6px; } .newer { font-size:14px; }
 .sub, .meta, .missing { color:var(--ink2); font-size:13px; } .sub { margin:0 0 10px; }
@@ -729,7 +809,9 @@ table { border-collapse:collapse; width:100%; font-size:14px; } th { text-align:
 @@TASKS@@</section>
 <section><h2>Side projects</h2>@@PROJECTS@@</section>
 </div></div>
-<div class="lower"><section><h2>Last 7 days</h2>@@ACTIVITY@@</section></div></main>
+<div class="lower"><section><h2>Section lengths</h2>
+<p class="sub">Share is the percentage of the main text: the numbered sections, without title page, references and appendices. The page formats differ, so compare shares, not pages.</p>@@LENGTHS@@</section>
+<section><h2>Last 7 days</h2>@@ACTIVITY@@</section></div></main>
 <script>
 (() => {
   const button = document.getElementById("refresh"), message = document.getElementById("message");

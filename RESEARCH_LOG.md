@@ -9,6 +9,20 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-25 - Status page: section lengths of our paper and the two prior papers (Claude)
+
+The author asked for a table of pages and percentages per section on the status page. It is the "Section lengths" panel, above
+"Last 7 days".
+
+- Lengths run from one heading to the next, in fractions of a full page, so they are good to about 0.1 page. Percentages are of
+  the numbered sections only. Our row is measured from the compiled paper at each rebuild; the prior papers' heading positions
+  are in `briefs/section_lengths.json`.
+- Main text today: ours 30.1 pages, Mukherjee et al. 22.7, Wibisono et al. 23.5, of which 6.1 are a proof roadmap (Section 7).
+- The Introduction is 12% of our main text, 20% in Mukherjee et al. and 19% in Wibisono et al. (26% without the roadmap). Page
+  formats differ, so compare the percentages.
+- Checked: the panel says so when the PDF, `pdftotext`, a heading or the JSON file is missing; light, dark and phone width;
+  Refresh; the 8 brief tests pass.
+
 ## 2026-12-25 - nu is the outcome error, the effect vector is alpha-tilde (Claude)
 
 Manuscript b2eca43 and 616bc13.

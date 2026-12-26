@@ -1,0 +1,39 @@
+{
+  "about": "Where each numbered section starts in the two closest prior papers, read by tools/dashboard.py for the table of section lengths. Each section is [number, title, page, y], with y in points from the top of the page, and `end` is where the last one stops. `top` and `bottom` are the edges of the text on a full page. Measured on 2026-12-25 with `pdftotext -bbox-layout` from the PDFs in ../manuscript/Papers/. Section titles are shortened.",
+  "papers": [
+    {
+      "name": "Mukherjee et al.",
+      "pages": 25,
+      "note": "Bernoulli format. Proofs are in a separate 77-page supplement.",
+      "top": 100,
+      "bottom": 676,
+      "sections": [
+        ["1", "Introduction and background", 1, 392],
+        ["2", "Estimation in fixed dimension", 6, 102],
+        ["3", "Estimation in high dimension", 12, 148],
+        ["4", "Simulation studies", 17, 269],
+        ["5", "Real data analysis", 19, 556],
+        ["6", "Conclusion and extensions", 22, 485]
+      ],
+      "end": [24, 205]
+    },
+    {
+      "name": "Wibisono et al.",
+      "pages": 44,
+      "note": "arXiv version. Proofs are in appendices, 16.8 pages.",
+      "top": 73,
+      "bottom": 721,
+      "sections": [
+        ["1", "Introduction", 2, 73],
+        ["2", "Methodology", 6, 393],
+        ["3", "Theoretical results", 10, 169],
+        ["4", "Simulation studies", 13, 230],
+        ["5", "Real data analysis", 17, 520],
+        ["6", "Conclusion", 19, 75],
+        ["7", "Roadmap of theoretical proofs", 19, 301]
+      ],
+      "end": [25, 377],
+      "leave_out": "7"
+    }
+  ]
+}
