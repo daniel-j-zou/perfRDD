@@ -348,7 +348,8 @@ decision history at the end. How to change this file is described in "Updating t
   idea, the Eckles et al. comparison, the price and the supported population;
   contributions (no pointers, author 2026-11-18); taxi. The "purpose" sentence is gone.
   Since 2026-12-25 (manuscript 9a92797) a paragraph after the prior work gives the contrast
-  (the best threshold identified, not bounded) and its price (the three assumptions above).
+  (the best threshold identified, not bounded) and its price (the three assumptions above),
+  and a paragraph before the contributions explains the supported population (b079a6a).
 
 ## Out of scope (future work)
 

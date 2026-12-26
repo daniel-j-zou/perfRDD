@@ -9,6 +9,17 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-25 - Follow-up: Section 1 explains the supported population (Claude)
+
+Manuscript b079a6a.
+
+**Decision (author):** Section 1 explains the supported population and mentions the trimming ("yes, add that sentence and push. Fix
+the introduction, or just remove the supported part from the intro"). Claude kept the term and added the explanation.
+
+- A short paragraph before the contributions: overlap fails at extreme latent abilities, so the utility is maximized over the units
+  whose latent ability gives both treatment states a minimum probability under the deployed threshold; the boundaries are
+  estimated from the score model, and the limit theory accounts for that. This closes the first "Not done" item below.
+
 ## 2026-12-25 - Section 1 says what the score model buys and what it costs (Claude)
 
 Manuscript 9a92797.
