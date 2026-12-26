@@ -9,6 +9,21 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-25 - Candidates for cutting are marked in the paper, the author decides (Claude)
+
+Manuscript 73f938b, status page abcfb2a.
+
+**Decision (author):** text that could be cut for length gets `[Check: Consider Delete]`, the author decides on each, and these
+marks count with the `[Check]` marks ("For each of these paragraphs or sections, just add a [Check: Consider Delete] to it. And
+then I can make the decision. Still count these for the checks").
+
+- The main paper is 36 pages with references, tables and figures, against the JRSS-B guidance of under 30. Claude's estimate: the
+  first group saves about 4 pages, and moving Proposition 2, Figure 2 and Figure 3 out about 1.5 more.
+- 20 marks, and no other change to the text (compared without marks and comments). Source comments say how far each suggestion goes.
+- Agents do not delete marked text or remove a mark unless the author asks. After a deletion, check the references to it: the
+  supplement cites Corollary 1 15 times, and Proposition 2 defines the set V_Phi used in Sections 3.3 and 4.1.
+- Main paper: 65 marks, 45 `[Check]` and 20 `[Check: Consider Delete]`.
+
 ## 2026-12-25 - Follow-up: Section 1 explains the supported population (Claude)
 
 Manuscript b079a6a.
