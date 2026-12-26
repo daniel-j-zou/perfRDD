@@ -9,6 +9,23 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-26 - Follow-up: the marks in the paper say what to cut, in Section 4.2 and throughout (Claude)
+
+Manuscript 92b888d, 58a195e.
+
+**Decision (author):** recommendations go inside the mark, as `[Check: what to change]`, for Section 4.2 and for further cuts
+throughout the paper ("use [Check: XXXXXX] where you write a description of what you recommend changing in XXXX for 4.2", "and
+additional cuts throughout the paper").
+
+**Decision (author):** Section 5 is called "Simulation studies" and Section 6 "Real data analysis".
+
+- The author asked whether the theory is discussed in too much detail. Claude's answer: in one place. About 2.8 pages of derivation
+  stand between Proposition 3 and Theorem 1, and Appendix 2 has the same steps. Mukherjee et al. keep their sketch in the supplement,
+  and Wibisono et al. put theirs in a section after the conclusion.
+- The paper's wording is unchanged. Main paper: 71 marks, 32 `[Check]`, 19 with a recommendation, 20 `[Check: Consider Delete. ...]`.
+- In a trial copy the 19 recommendations save about 2.1 pages, 0.9 of them in Section 4.2. Without the notes the paper is 36 pages.
+- Not done: nothing is cut. The author decides on each.
+
 ## 2026-12-25 - Candidates for cutting are marked in the paper, the author decides (Claude)
 
 Manuscript 73f938b, status page abcfb2a.

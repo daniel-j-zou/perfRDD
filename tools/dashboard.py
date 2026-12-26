@@ -206,11 +206,16 @@ def uncommented(tex):
     return "\n".join(re.sub(r"(?<!\\)%.*", "", line) for line in tex.splitlines())
 
 
-CHECK = re.compile(r"\[Check(?::[^\]]*)?\]")  # [Check], and [Check: Consider Delete] with any words after the colon
+CHECK = re.compile(r"\[Check(?::[^\]]*)?\]")  # [Check], or [Check: a note], such as [Check: Consider Delete. ...]
 
 
 def count_checks(tex):
     return len(CHECK.findall(uncommented(tex)))
+
+
+def has_notes(tex):
+    """Whether any mark carries a note, which is printed in the PDF and adds to its length."""
+    return any(mark != "[Check]" for mark in CHECK.findall(uncommented(tex)))
 
 
 def checks_by_section(tex):
@@ -525,7 +530,8 @@ def lengths_table(name, note, rows, leave_out=None):
 
 def lengths_html(paper, pages):
     ours = our_section_lengths(paper) if paper else None
-    out = lengths_table("Our paper", f"{plural(pages, 'page')}, double-spaced. Proofs are in the supplement.", ours) if ours and pages else (
+    noted = " The notes inside the marks count in these lengths." if paper and has_notes(paper) else ""
+    out = lengths_table("Our paper", f"{plural(pages, 'page')}, double-spaced. Proofs are in the supplement.{noted}", ours) if ours and pages else (
         "<div><h3>Our paper</h3>" + missing("The section headings could not be found in the compiled paper.") + "</div>")
     try:
         for p in json.loads(code_file(LENGTHS))["papers"]:
@@ -703,7 +709,7 @@ def render(failed):
     hero_html = (
         f'<p class="hero"><span class="figure">{left if paper else "?"}</span> paragraphs left to check'
         f'<span class="meta">{trend(history)}</span></p>'
-        f'<table class="facts"><tr><th scope="row">Length</th><td>{pdf_link(PAPER, main_pages)}; JRSS-B asks for under {PAGE_LIMIT}</td></tr>'
+        f'<table class="facts"><tr><th scope="row">Length</th><td>{pdf_link(PAPER, main_pages)}{" with the notes in the marks" if paper and has_notes(paper) else ""}; JRSS-B asks for under {PAGE_LIMIT}</td></tr>'
         f'<tr><th scope="row">Supplement</th><td>{left_sup if supplement else "?"} left to check, {trend(history_sup)}; '
         f'{pdf_link(SUPPLEMENT, sup_pages)}</td></tr></table>')
     remote = git(MANUSCRIPT, "remote", "get-url", "origin")[1]
@@ -800,7 +806,7 @@ table { border-collapse:collapse; width:100%; font-size:14px; } th { text-align:
 <a class="hint" href="/data">Data sources</a> <button id="refresh" type="button">Refresh</button></header>
 <p class="alert" id="message" role="status" hidden></p>@@ALERT@@
 <div class="columns"><div>
-<section><h2>Main paper</h2>@@HERO@@<h3>Left to check, by day and by section</h3><p class="sub">Paragraphs marked [Check] or [Check: Consider Delete]. New or rewritten paragraphs add marks.</p>@@REVIEW@@</section>
+<section><h2>Main paper</h2>@@HERO@@<h3>Left to check, by day and by section</h3><p class="sub">Paragraphs marked [Check], some with a note on what to cut. New or rewritten paragraphs add marks.</p>@@REVIEW@@</section>
 <section><h2>Project health</h2>@@HEALTH@@</section>
 </div><div>
 <section><h2>Section lengths</h2>
