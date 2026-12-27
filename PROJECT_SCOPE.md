@@ -456,8 +456,9 @@ only when the author asks; it does not change the sections above.
   marks one the author has not cleared. Agents never remove a marker, and edit a
   cleared (unmarked) paragraph only when the author asks. `[Check: Consider Delete]`
   (2026-12-25) marks text that could be cut for length, and `[Check: ...]` (2026-12-26)
-  says inside the brackets what the agent recommends changing. The author decides, and
-  both count as a `[Check]`.
+  says inside the brackets what the agent recommends changing. Both print in red
+  (`\textcolor{red}{[Check: ...]}`, 2026-12-27). The author decides, and both count as
+  a `[Check]`.
 - **Session start** (author, 2026-12-20): a session reads the checked briefs of the two
   prior papers (`briefs/`), not the papers; our own paper is still read in full.
 - **Data catalogue** (author, 2026-12-16): every data source has a record in

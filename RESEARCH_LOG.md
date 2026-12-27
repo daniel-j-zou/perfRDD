@@ -9,6 +9,15 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-27 - Follow-up: the notes inside the marks print in red (Claude)
+
+Manuscript 12a99d2.
+
+**Decision (author):** the notes inside the marks have to be easy to see ("make it so i can see these suggestions in a [Check:]").
+
+- They printed in black within the paragraph. All 39 are now wrapped as `\textcolor{red}{[Check: ...]}`; plain `[Check]` marks stay
+  black. New notes should use the same form. The count is unchanged at 71.
+
 ## 2026-12-26 - Follow-up: the marks in the paper say what to cut, in Section 4.2 and throughout (Claude)
 
 Manuscript 92b888d, 58a195e.

@@ -62,7 +62,8 @@ content by these formats, so keep them when editing the files:
 
 - `[Check]` at the start of a paragraph of the paper that the author has not cleared, and
   `[Check: a note]` where the note recommends a change, or starts with "Consider Delete" for text the
-  author may cut for length (all are counted; a note is one line and contains no `]`);
+  author may cut for length (all are counted; a note is one line, contains no `]`, and is
+  wrapped in `\textcolor{red}{...}` so that it shows in the PDF);
 - `- [ ]` items in `../manuscript/TODO.md`, with `_(owner: author)_` or a title starting
   with "Author" for the author's own tasks;
 - `- **Name** _(status YYYY-MM-DD)_ — text` lines under "Side projects: current status" in
