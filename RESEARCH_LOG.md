@@ -9,6 +9,16 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-27 - Follow-up: Section 4.1 restates (A1) (Claude)
+
+Manuscript 33fb678.
+
+**Decision (author):** the list of assumptions in Section 4.1 restates (A1), single crossing, for completeness ("yes, restate A1 in
+4.1 like that and push").
+
+- The wording is that of Section 2.4, and the label `ass:ds-crossing` stays there. A change to one has to be made in the other.
+- No condition of a result changes. Main paper: 73 marks, 36 pages without them and 38 with them.
+
 ## 2026-12-27 - Follow-up: the notes inside the marks print in red (Claude)
 
 Manuscript 12a99d2.

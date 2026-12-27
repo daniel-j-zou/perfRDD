@@ -64,7 +64,7 @@ decision history at the end. How to change this file is described in "Updating t
 - **Notation:** alpha, not a, is the treatment-effect function, in the paper and the
   notebook.
 - **Paper notation** (2026-10-21): the assumptions are (A1)-(A7) since 2026-12-23
-  (author: "I still like the (Ax) simplification, can we revert to that?"): (A1) single crossing (Section 2.4),
+  (author: "I still like the (Ax) simplification, can we revert to that?"): (A1) single crossing (Section 2.4, restated in 4.1 since 2026-12-27; keep the wordings the same),
   (A2) fitting intervals and overlap, (A3) moments, (A4) smoothness, (A5) a continuous covariate, (A6) spline
   bases, (A7) fold partition; (A5') in Appendix 2 is the weaker form of (A5). On 2026-12-22 the single crossing was
   "Assumption 1" and the others (A1)-(A6); for part of 2026-12-23 all were "Assumption 1-7", with the numbers of today.
