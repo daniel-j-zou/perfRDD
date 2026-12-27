@@ -9,6 +9,14 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-27 - Follow-up: `[TODO: ...]` in the paper is an instruction to the agents (Claude)
+
+**Decision (author):** agents carry out the `[TODO: ...]` marks in the paper when the author says to check the TODOs ("If you see
+[TODO: ] then you should do them, when I tell you to check the todos").
+
+- Until then agents leave them alone. The status page already lists them with the author's other notes.
+- `[Check: ...]` stays a recommendation from an agent, which the author decides on. There is no `[TODO: ...]` in the paper today.
+
 ## 2026-12-27 - Follow-up: Section 4.1 restates (A1) (Claude)
 
 Manuscript 33fb678.

@@ -458,7 +458,9 @@ only when the author asks; it does not change the sections above.
   (2026-12-25) marks text that could be cut for length, and `[Check: ...]` (2026-12-26)
   says inside the brackets what the agent recommends changing. Both print in red
   (`\textcolor{red}{[Check: ...]}`, 2026-12-27). The author decides, and both count as
-  a `[Check]`.
+  a `[Check]`. `[TODO: ...]` (2026-12-27) is the other way round: an instruction from the
+  author to the agents. Do them when the author says to check the TODOs, not before;
+  remove each one when it is done, and put `[Check]` on the paragraphs that change.
 - **Session start** (author, 2026-12-20): a session reads the checked briefs of the two
   prior papers (`briefs/`), not the papers; our own paper is still read in full.
 - **Data catalogue** (author, 2026-12-16): every data source has a record in
