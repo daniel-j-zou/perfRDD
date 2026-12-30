@@ -48,6 +48,11 @@ ROWS=(
   "Jwin0.005-0.01|250|--tail 0.005 --window-tail 0.01"
   "restricted|250|--sample restricted"
 )
+# ROWS_OVERRIDE (2026-12-29) replaces the list, rows separated by ";", for rows added later:
+#   export ROWS_OVERRIDE='eps0.125|250|--eps 0.125;eps0.15|250|--eps 0.15'
+#   sbatch --array=0-7 --export=ALL,OUT=$OUT ... (the same variable for the merge job)
+# Timing for these two rows, measured locally: about the main row's 27 s per draw.
+if [[ -n "${ROWS_OVERRIDE:-}" ]]; then IFS=';' read -r -a ROWS <<< "${ROWS_OVERRIDE}"; fi
 BOOT=999
 TASKS=()                            # one entry per shard: row index and first draw
 for ((r = 0; r < ${#ROWS[@]}; r++)); do

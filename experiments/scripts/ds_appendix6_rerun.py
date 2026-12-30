@@ -25,9 +25,16 @@ with the estimator the paper now uses everywhere else:
 Point estimates only (no bootstrap): bias, standard deviation and RMSE of each fit, n =
 1,000 to 64,000, 500 data sets with common random numbers across fits and designs.
 
+``--policy LO HI`` (2026-12-29) changes the set of candidate thresholds. With T = [-3, 3]
+and the window [-1.28, 1.28], (A2)(i) of the paper needs Phi inside [-1.72, 1.72]; the
+default [-3, 3] does not satisfy it (theory review, 2026-12-24). ``--check-crossing``
+prints the zeros of the true derivative of the utility on Phi.
+
 Run (from code/):
     python -m experiments.scripts.ds_appendix6_rerun --workers 8
     python -m experiments.scripts.ds_appendix6_rerun --limits
+    python -m experiments.scripts.ds_appendix6_rerun --policy -1.5 1.5 --workers 8 \
+        --out experiments/runs/ds_appendix6_rerun_phi15
 """
 from __future__ import annotations
 
@@ -145,6 +152,24 @@ def estimate(s: Sample, kind: str, blocks) -> dict:
     return {"avg": avg, "pooled": pooled, "rotations": rot}
 
 
+def _set_policy(policy) -> None:
+    """Set the candidate set in this process (worker processes do not share globals)."""
+    global POLICY
+    POLICY = (float(policy[0]), float(policy[1]))
+
+
+def crossings(q2: float, m: int = 6001) -> list:
+    """Zeros of dU/dphi of the true utility on Phi, with the sign change at each."""
+    grid = np.linspace(POLICY[0], POLICY[1], m)
+    h = 1e-5
+    d = np.array([(true_utility(x + h, q2) - true_utility(x - h, q2)) / (2 * h) for x in grid])
+    out = []
+    for i in np.nonzero(np.sign(d[1:]) != np.sign(d[:-1]))[0]:
+        x = grid[i] - d[i] * (grid[i + 1] - grid[i]) / (d[i + 1] - d[i])
+        out.append({"phi": float(x), "dU": "+ to -" if d[i] > 0 else "- to +"})
+    return out
+
+
 def replicate(task) -> dict:
     design, n, rep, seed = task
     t0 = time.perf_counter()
@@ -256,7 +281,19 @@ def main(argv=None) -> None:
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
     ap.add_argument("--limits", action="store_true")
+    ap.add_argument("--policy", type=float, nargs=2, default=list(POLICY), metavar=("LO", "HI"))
+    ap.add_argument("--check-crossing", action="store_true")
     args = ap.parse_args(argv)
+    _set_policy(args.policy)
+    z = float(norm.ppf(1.0 - EPS))
+    print(f"Phi = [{POLICY[0]}, {POLICY[1]}]; V_Phi = [{POLICY[0] - z:.3f}, {POLICY[1] + z:.3f}]; "
+          f"T = {list(T_SUPPORT)}; (A2)(i) "
+          f"{'holds' if POLICY[0] - z >= T_SUPPORT[0] and POLICY[1] + z <= T_SUPPORT[1] else 'fails'}",
+          flush=True)
+    if args.check_crossing:
+        for d, q2 in DESIGNS.items():
+            print(d, json.dumps(crossings(q2)))
+        return
     args.out.mkdir(parents=True, exist_ok=True)
     if args.limits:
         res = limits()
@@ -270,7 +307,8 @@ def main(argv=None) -> None:
              for r in range(args.reps) if (d, n, r) not in done]
     if tasks:
         t0 = time.perf_counter()
-        with ProcessPoolExecutor(args.workers) as pool, path.open("a") as fh:
+        with ProcessPoolExecutor(args.workers, initializer=_set_policy,
+                                 initargs=(POLICY,)) as pool, path.open("a") as fh:
             futures = [pool.submit(replicate, t) for t in tasks]
             for i, fut in enumerate(as_completed(futures), 1):
                 row = fut.result()
@@ -279,7 +317,8 @@ def main(argv=None) -> None:
                 rows.append(row)
                 if i % 100 == 0 or i == len(tasks):
                     print(f"  {i}/{len(tasks)}, {time.perf_counter() - t0:.0f}s", flush=True)
-    summary = {"settings": {"reps": args.reps, "seed": args.seed, "n": args.n},
+    summary = {"settings": {"reps": args.reps, "seed": args.seed, "n": args.n,
+                            "policy": list(POLICY)},
                "targets": TARGETS, "cells": {}}
     for d in DESIGNS:
         for n in args.n:
