@@ -9,6 +9,19 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-29 - Every `[Check]` mark prints in red (Claude)
+
+Author: "make it so all checks are red, across everything".
+
+**Decision (author):** every `[Check]` mark prints in red, not only the ones with a note.
+
+- All 68 marks of the paper and all 328 of the supplement are now `\textcolor{red}{[Check]}` or
+  `\textcolor{red}{[Check: ...]}`. No other file has marks. The text is otherwise unchanged
+  (checked by script), and the counts are the same.
+- New marks are written the same way. The `{}` in front of a mark after `\item` or
+  `\begin{proof}` is no longer needed. `PROJECT_SCOPE.md` and `README.md` say so.
+- The paper, supplement, RSS version and bootstrap note build with no undefined references.
+
 ## 2026-12-29 - Sections 2 to 4: the author's five "Do this" notes carried out (Claude)
 
 Manuscript 342f535. The author had changed five of the agent's `[Check: ...]` notes into `[Do this: ...]` and asked for them

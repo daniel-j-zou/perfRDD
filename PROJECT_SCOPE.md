@@ -470,6 +470,9 @@ only when the author asks; it does not change the sections above.
   remove each one when it is done, and put `[Check]` on the paragraphs that change.
   The author also writes these as `[Todo: ...]` and, on an agent's note, `[Do this: ...]`
   or `[Do this, then leave check: ...]` (2026-12-29); all are instructions of the same kind.
+  Since 2026-12-29 every mark prints in red, the plain one too: write
+  `\textcolor{red}{[Check]}` (this also works after `\item` and `\begin{proof}`, so `{}[Check]`
+  is no longer needed).
 - **Session start** (author, 2026-12-20): a session reads the checked briefs of the two
   prior papers (`briefs/`), not the papers; our own paper is still read in full.
 - **Data catalogue** (author, 2026-12-16): every data source has a record in
