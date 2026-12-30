@@ -9,6 +9,21 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-29 - Tables show the numbers, the text does not repeat them (Claude)
+
+**Decision (author):** in the paper the tables show the results and the text does not recite them ("I prefer for the tables to
+show, rather than 'tell' in the text. Can we rewrite Sections 5 and 6 like that").
+
+- Applied to Sections 5 and 6 (manuscript `5f157c3`). The text states the question, points to the table and gives the conclusion;
+  a number stays in the text only when no displayed table has it. No number or claim changed.
+- The trim-level table moved from Appendix 7 into Section 5.3. The taxi robustness table stays in Appendix 5: in the main text it
+  takes a full page. The page count of the paper is unchanged.
+- This goes against the two notes that said to move Table 1 and the departures table to Appendix 7; they are now plain `[Check]`.
+- Found on the way, not fixed: the author's Overleaf edit `307c5e8` removed Remark `rem:ds-untrimmed`, and Appendix 1 of the
+  supplement still cites it twice (source lines 138 and 189).
+- Build note: with both `.tex` files changed, `latexmk` on this pair starts itself again without end (each document rebuilds the
+  other). Run `pdflatex` on the paper, the supplement and the paper again instead.
+
 ## 2026-12-27 - Follow-up: `[TODO: ...]` in the paper is an instruction to the agents (Claude)
 
 **Decision (author):** agents carry out the `[TODO: ...]` marks in the paper when the author says to check the TODOs ("If you see
