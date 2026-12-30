@@ -145,6 +145,13 @@ decision history at the end. How to change this file is described in "Updating t
   ones (the author replaced Remark 2 by that sentence, 2026-12-22, manuscript f41ed63). The
   theory still assumes only the single crossing, now (A1) in Section 2.4, before
   Proposition 2 (2026-12-22, formerly (A1)(iii)).
+  In Appendix 3 again (2026-12-29, manuscript 342f535, author's "Do this" note): the special
+  case is Proposition C2 there, word for word, after the general form C1; Section 2.4 keeps the
+  definition of V_Phi and one paragraph on the three conditions. Numbers since then: consistency
+  is Proposition 2 (was 3), opposing heterogeneity C3 (was C2), trimmed against untrimmed C4
+  (was C3). The two corollaries of Section 4.2 are one, Corollary 1 (role rotation,
+  `cor:ds-rotation`): (i) uncorrelated role influence functions, (ii) the rotated average and
+  the pooled maximizer. Label `cor:ds-uncorrelated` no longer exists.
 
 ## Estimator
 
@@ -461,6 +468,8 @@ only when the author asks; it does not change the sections above.
   a `[Check]`. `[TODO: ...]` (2026-12-27) is the other way round: an instruction from the
   author to the agents. Do them when the author says to check the TODOs, not before;
   remove each one when it is done, and put `[Check]` on the paragraphs that change.
+  The author also writes these as `[Todo: ...]` and, on an agent's note, `[Do this: ...]`
+  or `[Do this, then leave check: ...]` (2026-12-29); all are instructions of the same kind.
 - **Session start** (author, 2026-12-20): a session reads the checked briefs of the two
   prior papers (`briefs/`), not the papers; our own paper is still read in full.
 - **Data catalogue** (author, 2026-12-16): every data source has a record in
@@ -585,6 +594,7 @@ asks whether to update the file first.
 
 | Date | Decision | Source |
 | --- | --- | --- |
+| 2026-12-29 | The proposition on a unique interior optimum leaves the main text for Appendix 3 (Proposition C2), with a short summary in Section 2.4; the two corollaries of Section 4.2 are merged into Corollary 1 with parts (i) and (ii); Section 3.2 and two passages of Section 4.2 are shortened. Partly reverses the 2026-12-21 row on Section 2.4 | Author's `[Do this: ...]` notes in the paper (Overleaf 307c5e8, 7eab650) and "I want you to work on sections 1-4. I gave you a few Todos"; log "Sections 2 to 4: the author's five Do-this notes"; manuscript 342f535 |
 | 2026-12-25 | The novelty claim ("no existing method under a score model ...") stays out of Section 1, and so out of the paper; the author had removed the sentence on 2026-12-21 | Author: "Keep it out"; log "The novelty claim stays out of Section 1"; manuscript f8f9828 |
 | 2026-12-23 | The assumptions are labelled (A1)-(A7) in one sequence, the single crossing first as (A1); replaces the "Assumption 1-7" style of the row below, same numbers, content unchanged | Author: "I still like the (Ax) simplification, can we revert to that?"; log "The assumptions are labelled (A1) to (A7)"; manuscript 7bdc1fb |
 | 2026-12-23 | The assumptions are numbered 1-7 in one sequence: the single crossing is Assumption 1, (A1)-(A6) become Assumptions 2-7 and (A4') becomes Assumption 5'; content unchanged | Author: "That numbering system is terrible. Please renumber everything."; log "The assumptions are numbered 1 to 7"; manuscript f528b6b |

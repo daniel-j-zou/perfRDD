@@ -9,6 +9,31 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2026-12-29 - Sections 2 to 4: the author's five "Do this" notes carried out (Claude)
+
+Manuscript 342f535. The author had changed five of the agent's `[Check: ...]` notes into `[Do this: ...]` and asked for them
+("I want you to work on sections 1-4. I gave you a few Todos. Remember to leave check on paragraphs youve changed").
+
+**Decision (author):** the proposition on a unique interior optimum moves to Appendix 3, with a short summary in Section 2.4.
+
+**Decision (author):** the corollary on uncorrelated influence functions is merged into the role-rotation corollary.
+
+**Decision (author):** Section 3.2 (when J is restricted) and Section 4.2 (second-derivative formula; density estimation and trim
+endpoints) are shortened as the notes said.
+
+- The moved statement is word for word the old one without the sentence that defines V_Phi, which stays in Section 2.4 (compared by
+  script). It is Proposition C2, after the general form C1. No statement, condition or proof step changed anywhere.
+- Numbers that change: consistency is Proposition 2 (was 3); role rotation is Corollary 1, with (i) the uncorrelated influence
+  functions and (ii) the rotated average; opposing heterogeneity is C3 and trimmed against untrimmed C4. Citations use labels, and
+  `cor:ds-uncorrelated` is gone: the supplement and `bootstrap_validity.tex` cite Corollary 1(i) instead.
+- The two broken citations of the deleted Remark 2 in Appendix 1 (noted in the entry below) are fixed.
+- The note "Put the definitions ... here" at the four influence functions is now a plain `[Check]`: the definitions of r_T, B_l, B_u
+  and zeta_p are there. The notes on the partially linear regression, the score regression and Theorem 1 are still the author's.
+- Checks: paper, supplement, journal version and bootstrap note build with no undefined reference; changed pages viewed. The main
+  paper is 36.2 pages with the notes, 37.0 before (about 0.8 page saved). Main paper: 67 marks; supplement: 328.
+- Not done: the `[Todo: ...]` at the start of Section 5 ("What are the main takeaways for this section?"), which is outside
+  Sections 1 to 4. The author's notes in the paper are spelled `[Todo: ...]` and `[Do this: ...]`; the scope file now says so.
+
 ## 2026-12-29 - Tables show the numbers, the text does not repeat them (Claude)
 
 **Decision (author):** in the paper the tables show the results and the text does not recite them ("I prefer for the tables to
