@@ -185,9 +185,15 @@ def page(sources, considered, author, today):
     for r in considered:
         data.append(dict(r, disk="never downloaded" if r.get("read_only") else "looked at, not kept as a folder",
                          has_data=False, kind="considered"))
-    blob = json.dumps({"records": data, "author": author, "statuses": STATUSES, "choices": AUTHOR_CHOICES},
+    tests = load("tests.json", {})
+    for setup in (s for source in tests.values() for s in source["setups"]):
+        for group in setup["covariates"]:
+            group.pop("columns")                       # the page needs only the names
+            group.pop("effect_columns", None)
+    blob = json.dumps({"records": data, "author": author, "statuses": STATUSES, "choices": AUTHOR_CHOICES, "tests": tests},
                       ensure_ascii=False).replace("</", "<\\/")
     template = pathlib.Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
+    template = template.replace("@@TESTS@@", pathlib.Path(__file__).with_name("data_tests.js").read_text(encoding="utf-8"))
     return (template.replace("@@DATE@@", html.escape(today)).replace("@@SOURCES@@", str(len(sources)))
             .replace("@@CONSIDERED@@", str(len(considered))).replace("@@DATA@@", blob))
 

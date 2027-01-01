@@ -32,6 +32,33 @@ source, test one, or change what is concluded about one, edit its record in `sou
 the record too, not only the ones against it. Only the author's words go in `author.json`. Read
 the author's verdict there before you drop, revive or describe a source.
 
+### Testing a source, and everything tried on it
+
+Each source on the page has three views.
+
+- **Everything tried** lists by date what was written down or saved about the source: results, author
+  decisions, log entries, notes, scripts, saved runs and tests from the page, including what failed or was
+  replaced. It is read from the files each time. `catalog/history.json` holds the words and file patterns
+  that place a log entry or a run with its source; `python tools/data_tests.py unmatched` lists saved
+  runs that no pattern places.
+- **Test it** runs the estimator on the source with the covariates, range and trim the author picks. It shows
+  the local checks at the current threshold, the effect by score, and the best threshold at 25 costs; the cost
+  is not used in the fit, so one run covers them all. Intervals are a separate button. The page reports
+  numbers and gives no verdict. One test runs at a time, and nothing runs unless the author presses a button.
+- **Summary** is the catalogue record.
+
+A test is saved in `experiments/runs/page_tests/<source>/` (not in Git) with its settings and code version.
+The estimates come from `experiments/scripts/page_test.py`, which calls the same code as the recorded runs
+(`two_score_apply.py`, `binary_outcome_routes.py`, `taxi_section6.py`, `dose_schedule_apply.py`) with the same defaults.
+To connect a source, add it to `tests()` in `experiments/scripts/page_test_setups.py`, then run:
+
+```sh
+python -m experiments.scripts.page_test describe SOURCE   # loads the data, estimates nothing; updates catalog/tests.json
+python tools/data_catalog.py build
+```
+
+If the source has a stored run, check that the new test reproduces it.
+
 ## Status page
 
 `tools/dashboard.py` builds a local status page from the tracked files and serves it at

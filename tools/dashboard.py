@@ -45,6 +45,7 @@ import textwrap
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -54,6 +55,7 @@ CODE = ROOT / "code"
 MANUSCRIPT = ROOT / "manuscript"
 PAGE = ROOT / "dashboard.html"
 CATALOG = ROOT / "data_sources.html"  # written by tools/data_catalog.py
+TESTS = CODE / "tools" / "data_tests.py"  # history and tests of the data page
 BUILD = ROOT / "_build" / "dashboard"
 TEX = BUILD / "tex"
 HOST, PORT = "127.0.0.1", 8780
@@ -1095,6 +1097,19 @@ def save_verdicts(raw):
 
 # ---------------------------------------------------------------- server
 
+# Pages of the data catalogue's tests: the command of data_tests.py and the field of the address it takes.
+TEST_PAGES = {"/data/history": ("history", "id"), "/data/tests": ("tests", "id"), "/data/test": ("state", "run"), "/data/file": ("file", "path")}
+
+
+def data_tests(command, *args, given=None):
+    """Hand a request of the data page to tools/data_tests.py, which checks it, and return its answer."""
+    done = subprocess.run([sys.executable, "-I", str(TESTS), command, *args], input=given, capture_output=True, timeout=60)
+    try:
+        return json.loads(done.stdout)
+    except ValueError:
+        return {"ok": False, "error": (done.stderr.decode(errors="replace").strip().splitlines() or ["no answer"])[-1]}
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = APP
     files = {"/": (PAGE, "text/html; charset=utf-8"), "/dashboard.html": (PAGE, "text/html; charset=utf-8"),
@@ -1128,6 +1143,13 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/stamp":
             found = re.search(r'data-stamp="(\d+)"', PAGE.read_text(encoding="utf-8")) if PAGE.exists() else None
             return self.reply(200, {"stamp": found[1] if found else None})
+        if path in TEST_PAGES:
+            command, field = TEST_PAGES[path]
+            value = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get(field, [""])[0]
+            out = data_tests(command, value)
+            if command != "file" or not out.get("ok"):
+                return self.reply(200 if out.get("ok") else 404, out)
+            return self.reply(200, pathlib.Path(out["file"]).read_bytes(), out["kind"])
         if path not in self.files:
             return self.reply(404, {"ok": False, "error": "not found"})
         file, kind = self.files[path]
@@ -1141,7 +1163,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self.allowed():
             return
         # The custom header makes a browser block this request from any other site.
-        if self.path not in ("/refresh", "/task", "/verdicts") or self.headers.get("X-Dashboard") != self.path[1:]:
+        if self.path not in ("/refresh", "/task", "/verdicts", "/test", "/test-stop") or self.headers.get("X-Dashboard") != self.path[1:]:
             return self.reply(403, {"ok": False, "error": "not allowed"})
         try:
             if self.path == "/refresh":
@@ -1149,7 +1171,11 @@ class Handler(BaseHTTPRequestHandler):
             size = int(self.headers.get("Content-Length") or 0)
             if self.path == "/verdicts":
                 return self.reply(200, save_verdicts(self.rfile.read(size) if 0 < size <= 500000 else b"{}"))
+            if self.path == "/test":
+                return self.reply(200, data_tests("start", given=self.rfile.read(size) if 0 < size <= 100000 else b"{}"))
             data = json.loads(self.rfile.read(size)) if 0 < size <= 20000 else None
+            if self.path == "/test-stop" and isinstance(data, dict):
+                return self.reply(200, data_tests("stop", str(data.get("run", ""))))
             if not isinstance(data, dict) or data.get("action") not in ("add", "done", "remove", "undo"):
                 return self.reply(400, {"ok": False, "error": "The page sent something this server does not understand."})
             what, undo = change_board(data), LAST.get("id")

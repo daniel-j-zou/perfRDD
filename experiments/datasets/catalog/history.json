@@ -1,0 +1,838 @@
+{
+ "about": "How tools/data_tests.py finds the history of a source. 'words' are searched in the research log and the notes (the id always is); 'runs' ties each saved run under experiments/runs (runs/) and ../outputs (outputs/) to its sources, first match counts; 'other' lists the runs that belong to no source.",
+ "words": {
+  "aca_subsidy": [
+   "\\bACA (marketplace|premium|subsid|tax credit)",
+   "aca_dose",
+   "marketplace (premium|insurance|coverage)"
+  ],
+  "adams": [
+   "Adams Scholarship",
+   "Cohodes"
+  ],
+  "azt1d": [
+   "AZT1D",
+   "insulin pump"
+  ],
+  "brazil_vlbw": [
+   "Brazil"
+  ],
+  "ca_dashboard": [
+   "California (School )?Dashboard"
+  ],
+  "ca_lcff": [
+   "\\bLCFF\\b"
+  ],
+  "calenviroscreen": [
+   "CalEnviroScreen",
+   "SB ?535"
+  ],
+  "ccb": [
+   "Canada Child Benefit",
+   "\\bCCB\\b"
+  ],
+  "cejst_tracts": [
+   "\\bCEJST\\b"
+  ],
+  "cep_meals": [
+   "Community Eligibility",
+   "\\bCEP\\b"
+  ],
+  "chile_admission": [
+   "chile_admission",
+   "university-application eligibility",
+   "PAES (average )?(>= ?)?458"
+  ],
+  "chile_cae": [
+   "\\bCAE\\b",
+   "485 (loan )?line"
+  ],
+  "chile_retention": [
+   "grade retention",
+   "Chile retention"
+  ],
+  "chile_sep": [
+   "\\bSEP (subsidy|school)",
+   "Ley 20\\.248"
+  ],
+  "chile_teacher_scholarship": [
+   "Vocaci[oó]n de Profesor",
+   "teacher(-education)? scholarship"
+  ],
+  "chile_top10": [
+   "top[- ]10(%| ?percent)"
+  ],
+  "chile_two_score": [
+   "two_score_chile",
+   "Chile,? (same|next)-year",
+   "Chile's (same|next)-year"
+  ],
+  "chip_premiums": [
+   "\\bCHIP\\b"
+  ],
+  "cms_esrd_qip": [
+   "ESRD QIP",
+   "dialysis payment"
+  ],
+  "cms_hacrp": [
+   "\\bHACRP\\b",
+   "HAC Reduction"
+  ],
+  "cms_hrrp": [
+   "\\bHRRP\\b"
+  ],
+  "cps_medicaid": [
+   "\\bCPS\\b.{0,40}Medicaid",
+   "Medicaid.{0,40}\\bCPS\\b"
+  ],
+  "epa_pm25": [
+   "PM2\\.5",
+   "nonattainment"
+  ],
+  "erate": [
+   "\\bE-?Rate\\b"
+  ],
+  "esrd_qip": [
+   "ESRD QIP"
+  ],
+  "fannie_mae": [
+   "Fannie Mae"
+  ],
+  "fdic_capital": [
+   "\\bFDIC\\b",
+   "well[- ]capitalized"
+  ],
+  "fjc_bankruptcy": [
+   "bankruptcy",
+   "means test"
+  ],
+  "fl_grades_2002": [
+   "Florida F\\b",
+   "Florida.{0,30}2002"
+  ],
+  "fl_school_grades": [
+   "Florida (school )?grades"
+  ],
+  "freddie_mac": [
+   "Freddie"
+  ],
+  "gainful_employment": [
+   "gainful[- ]employment"
+  ],
+  "gpa": [
+   "\\bGPA (data|example|redesign|sample|application)",
+   "Lindo",
+   "gpa_four_role",
+   "academic probation"
+  ],
+  "gsm8k_defer": [
+   "GSM8K",
+   "cascade_(replay|pool|pilot|units)"
+  ],
+  "hmda": [
+   "\\bHMDA\\b"
+  ],
+  "hospital_340b": [
+   "\\b340B\\b"
+  ],
+  "hrsa_hpsa": [
+   "\\bHPSA\\b",
+   "\\bNHSC\\b"
+  ],
+  "il_school_designations": [
+   "Illinois.{0,40}(school|designation|Comprehensive)"
+  ],
+  "in_school_grades": [
+   "Indiana"
+  ],
+  "kenya_tracking": [
+   "Kenya",
+   "Duflo"
+  ],
+  "la_school_grades": [
+   "Louisiana"
+  ],
+  "lending_club": [
+   "Lending ?Club"
+  ],
+  "lending_default": [
+   "Lending ?Club.{0,80}(default|charged off|charge-off)"
+  ],
+  "lending_roi": [
+   "Lending ?Club.{0,80}return"
+  ],
+  "ma_chapter70": [
+   "Chapter 70"
+  ],
+  "medicare_dsh": [
+   "\\bDSH\\b"
+  ],
+  "medicare_ime": [
+   "\\bIME\\b",
+   "indirect medical education"
+  ],
+  "medicare_ma_benchmarks": [
+   "Medicare Advantage",
+   "MA benchmark"
+  ],
+  "medicare_wage_index": [
+   "wage index"
+  ],
+  "mi_proposal_a": [
+   "Proposal A"
+  ],
+  "mimic": [
+   "\\bMIMIC\\b"
+  ],
+  "mimic_titration": [
+   "\\bMIMIC\\b.{0,80}(titration|heparin|insulin|potassium)",
+   "titration"
+  ],
+  "mips_qpp": [
+   "\\bMIPS\\b"
+  ],
+  "mmlu_pro_defer": [
+   "MMLU-?Pro"
+  ],
+  "nc_ayp": [
+   "\\bAYP\\b"
+  ],
+  "nc_school_grades": [
+   "North Carolina (school )?grades",
+   "NC low[- ]performing"
+  ],
+  "nc_sentencing": [
+   "sentencing"
+  ],
+  "nhanes": [
+   "\\bNHANES\\b(?!.{0,20}lunch)"
+  ],
+  "nhanes_lunch": [
+   "school[- ]lunch"
+  ],
+  "nlsy": [
+   "\\bNLSY\\b",
+   "\\bAFQT\\b"
+  ],
+  "nursing_homes": [
+   "nursing home"
+  ],
+  "nyc_progress_reports": [
+   "(NYC|New York) (school )?Progress Report"
+  ],
+  "nyc_restaurants": [
+   "restaurant"
+  ],
+  "oulad": [
+   "\\bOULAD\\b",
+   "Open University"
+  ],
+  "pop_eleches": [
+   "Pop-Eleches",
+   "Romania"
+  ],
+  "popqa_retrieval": [
+   "PopQA",
+   "adaptive[- ]retrieval"
+  ],
+  "sba_7a": [
+   "\\bSBA\\b"
+  ],
+  "seer_oncotype": [
+   "Oncotype",
+   "\\bSEER\\b"
+  ],
+  "sfpark": [
+   "SFpark"
+  ],
+  "snap_foodaps": [
+   "FoodAPS",
+   "\\bSNAP\\b"
+  ],
+  "snf_vbp": [
+   "SNF VBP"
+  ],
+  "taxi": [
+   "\\btaxi\\b",
+   "Haggag"
+  ],
+  "title1": [
+   "Title I Targeted",
+   "Title I formula",
+   "\\bTitle I\\b.{0,40}dose"
+  ],
+  "tx_index_2013": [
+   "Improvement Required",
+   "Texas IR\\b"
+  ],
+  "tx_school_ratings": [
+   "Texas (A-F|campus rating|school rating)"
+  ],
+  "ui_cwbh": [
+   "\\bCWBH\\b"
+  ],
+  "ui_upjohn": [
+   "Upjohn"
+  ],
+  "us_tracts_ciia": [
+   "\\bCIIA\\b",
+   "Investment Area"
+  ],
+  "us_tracts_lic": [
+   "\\bNMTC\\b",
+   "low-income communit",
+   "Opportunity Zone"
+  ],
+  "us_tracts_qct": [
+   "\\bQCT\\b",
+   "housing tax credit",
+   "poverty line of 25"
+  ],
+  "vlbw": [
+   "\\bVLBW\\b(?!.{0,20}Brazil)",
+   "birth weight",
+   "1500 g"
+  ],
+  "wc_injury": [
+   "workers'? comp"
+  ],
+  "wi_report_cards": [
+   "Wisconsin"
+  ],
+  "wiki_ores": [
+   "Wikipedia",
+   "\\bORES\\b"
+  ],
+  "yelp": [
+   "\\bYelp\\b"
+  ]
+ },
+ "runs": [
+  {
+   "match": "^runs/(hard_trim_existing|smooth_trim_existing)/summary",
+   "sources": [
+    "gpa",
+    "lending_club",
+    "nhanes",
+    "oulad",
+    "taxi"
+   ]
+  },
+  {
+   "match": "^runs/(hard_trim_existing|smooth_trim_existing|screen_candidate)/gpa/",
+   "sources": [
+    "gpa"
+   ]
+  },
+  {
+   "match": "^runs/(hard_trim_existing|smooth_trim_existing|screen_candidate)/(lending_club)/",
+   "sources": [
+    "lending_club"
+   ]
+  },
+  {
+   "match": "^runs/screen_candidate/lending_default/",
+   "sources": [
+    "lending_default"
+   ]
+  },
+  {
+   "match": "^runs/screen_candidate/lending_roi/",
+   "sources": [
+    "lending_roi"
+   ]
+  },
+  {
+   "match": "^runs/(hard_trim_existing|smooth_trim_existing|screen_candidate)/nhanes/",
+   "sources": [
+    "nhanes"
+   ]
+  },
+  {
+   "match": "^runs/(hard_trim_existing|smooth_trim_existing|screen_candidate)/oulad/",
+   "sources": [
+    "oulad"
+   ]
+  },
+  {
+   "match": "^runs/screen_candidate/romania_school/",
+   "sources": [
+    "pop_eleches"
+   ]
+  },
+  {
+   "match": "^runs/(hard_trim_existing|smooth_trim_existing|screen_candidate)/taxi",
+   "sources": [
+    "taxi"
+   ]
+  },
+  {
+   "match": "^runs/hard_trim_lending/",
+   "sources": [
+    "lending_club"
+   ]
+  },
+  {
+   "match": "^runs/score_redesign_explore/gpa",
+   "sources": [
+    "gpa"
+   ]
+  },
+  {
+   "match": "^runs/score_redesign_explore/taxi",
+   "sources": [
+    "taxi"
+   ]
+  },
+  {
+   "match": "^runs/score_redesign_explore/",
+   "sources": [
+    "gpa",
+    "taxi"
+   ]
+  },
+  {
+   "match": "^runs/taxi_",
+   "sources": [
+    "taxi"
+   ]
+  },
+  {
+   "match": "^runs/gpa_",
+   "sources": [
+    "gpa"
+   ]
+  },
+  {
+   "match": "^runs/binary_outcome_routes/",
+   "sources": [
+    "gpa",
+    "chile_admission"
+   ]
+  },
+  {
+   "match": "^runs/binary_outcome_routes_run\\.log",
+   "sources": [
+    "gpa",
+    "chile_admission"
+   ]
+  },
+  {
+   "match": "^runs/binary_outcome_routes_cae",
+   "sources": [
+    "chile_cae"
+   ]
+  },
+  {
+   "match": "^runs/binary_outcome_routes_cps",
+   "sources": [
+    "cps_medicaid"
+   ]
+  },
+  {
+   "match": "^runs/binary_outcome_routes_nyc",
+   "sources": [
+    "nyc_restaurants"
+   ]
+  },
+  {
+   "match": "^runs/binary_outcome_routes_retention",
+   "sources": [
+    "chile_retention"
+   ]
+  },
+  {
+   "match": "^runs/binary_outcome_routes_sba",
+   "sources": [
+    "sba_7a"
+   ]
+  },
+  {
+   "match": "^runs/binary_outcome_routes_(vlbw|macro)",
+   "sources": [
+    "vlbw"
+   ]
+  },
+  {
+   "match": "^runs/(binary_vlbw|binary_outcome_vlbw|vlbw)",
+   "sources": [
+    "vlbw"
+   ]
+  },
+  {
+   "match": "^runs/binary_freddie",
+   "sources": [
+    "freddie_mac"
+   ]
+  },
+  {
+   "match": "^runs/false_line_test/chile",
+   "sources": [
+    "chile_two_score"
+   ]
+  },
+  {
+   "match": "^runs/false_line_test/(vlbw|birth)",
+   "sources": [
+    "vlbw"
+   ]
+  },
+  {
+   "match": "^runs/false_line_test/",
+   "sources": [
+    "chile_two_score",
+    "vlbw"
+   ]
+  },
+  {
+   "match": "^runs/(two_score_chile_logit)",
+   "sources": [
+    "chile_two_score"
+   ]
+  },
+  {
+   "match": "^runs/multi_rule_readiness/",
+   "sources": [
+    "chile_two_score",
+    "us_tracts_lic",
+    "chile_teacher_scholarship",
+    "fl_school_grades"
+   ]
+  },
+  {
+   "match": "^runs/two_score_apply/chile_top10",
+   "sources": [
+    "chile_top10"
+   ]
+  },
+  {
+   "match": "^runs/two_score_apply/chile_",
+   "sources": [
+    "chile_two_score"
+   ]
+  },
+  {
+   "match": "^runs/two_score_apply/nc_low_performing",
+   "sources": [
+    "nc_school_grades"
+   ]
+  },
+  {
+   "match": "^runs/two_score_apply/([a-z0-9_]+?)(_ela|_math|_ab|_fail|_df|_bc|_all)?_c[0-9.]+_eps",
+   "sources": [
+    "$1"
+   ]
+  },
+  {
+   "match": "^runs/qct_poverty_line",
+   "sources": [
+    "us_tracts_qct"
+   ]
+  },
+  {
+   "match": "^runs/wiki_",
+   "sources": [
+    "wiki_ores"
+   ]
+  },
+  {
+   "match": "^runs/popqa_",
+   "sources": [
+    "popqa_retrieval"
+   ]
+  },
+  {
+   "match": "^runs/cascade_data/mmlu_pro/",
+   "sources": [
+    "mmlu_pro_defer"
+   ]
+  },
+  {
+   "match": "^runs/cascade_data/gsm8k/",
+   "sources": [
+    "gsm8k_defer"
+   ]
+  },
+  {
+   "match": "^runs/cascade_pool_mmlu/",
+   "sources": [
+    "mmlu_pro_defer"
+   ]
+  },
+  {
+   "match": "^runs/cascade_(pilot|pool)/",
+   "sources": [
+    "gsm8k_defer"
+   ]
+  },
+  {
+   "match": "^runs/dose_schedule/(log_)?aca_",
+   "sources": [
+    "aca_subsidy"
+   ]
+  },
+  {
+   "match": "^runs/dose_schedule/(log_)?cep_meals",
+   "sources": [
+    "cep_meals"
+   ]
+  },
+  {
+   "match": "^runs/dose_schedule/(log_)?chip_",
+   "sources": [
+    "chip_premiums"
+   ]
+  },
+  {
+   "match": "^runs/dose_schedule/(figures_|redesign_)?cwbh",
+   "sources": [
+    "ui_cwbh"
+   ]
+  },
+  {
+   "match": "^runs/dose_schedule/(log_|redesign_)?dsh",
+   "sources": [
+    "medicare_dsh"
+   ]
+  },
+  {
+   "match": "^runs/dose_schedule/(log_)?erate",
+   "sources": [
+    "erate"
+   ]
+  },
+  {
+   "match": "^runs/dose_schedule/(log_)?esrd",
+   "sources": [
+    "cms_esrd_qip"
+   ]
+  },
+  {
+   "match": "^runs/dose_schedule/freddie",
+   "sources": [
+    "freddie_mac"
+   ]
+  },
+  {
+   "match": "^runs/dose_schedule/(log_)?lcff",
+   "sources": [
+    "ca_lcff"
+   ]
+  },
+  {
+   "match": "^runs/dose_schedule/(log_)?lending",
+   "sources": [
+    "lending_club"
+   ]
+  },
+  {
+   "match": "^runs/dose_schedule/log_settings_figures_aca",
+   "sources": [
+    "aca_subsidy"
+   ]
+  },
+  {
+   "match": "^runs/dose_schedule/log_settings_figures_ccb",
+   "sources": [
+    "ccb"
+   ]
+  },
+  {
+   "match": "^runs/dose_schedule/log_settings_figures_dsh",
+   "sources": [
+    "medicare_dsh"
+   ]
+  },
+  {
+   "match": "^runs/dose_schedule/log_settings_figures_earnings",
+   "sources": [
+    "ui_upjohn",
+    "ui_cwbh"
+   ]
+  },
+  {
+   "match": "^runs/dose_schedule/log_settings_figures_lcff",
+   "sources": [
+    "ca_lcff"
+   ]
+  },
+  {
+   "match": "^runs/dose_schedule/log_settings_figures_snf_ccb",
+   "sources": [
+    "snf_vbp",
+    "ccb"
+   ]
+  },
+  {
+   "match": "^runs/dose_schedule/log_settings_figures_taxi",
+   "sources": [
+    "taxi"
+   ]
+  },
+  {
+   "match": "^runs/dose_schedule/log_taxi|^runs/dose_schedule/taxi",
+   "sources": [
+    "taxi"
+   ]
+  },
+  {
+   "match": "^runs/dose_schedule/(log_)?ma(\\.|_outcome)",
+   "sources": [
+    "medicare_ma_benchmarks"
+   ]
+  },
+  {
+   "match": "^runs/dose_schedule/ma_chapter70",
+   "sources": [
+    "ma_chapter70"
+   ]
+  },
+  {
+   "match": "^runs/dose_schedule/medicare_ime",
+   "sources": [
+    "medicare_ime"
+   ]
+  },
+  {
+   "match": "^runs/dose_schedule/medicare_wage_index",
+   "sources": [
+    "medicare_wage_index"
+   ]
+  },
+  {
+   "match": "^runs/dose_schedule/mi_proposal_a",
+   "sources": [
+    "mi_proposal_a"
+   ]
+  },
+  {
+   "match": "^runs/dose_schedule/mimic_titration",
+   "sources": [
+    "mimic_titration"
+   ]
+  },
+  {
+   "match": "^runs/dose_schedule/(log_)?mips",
+   "sources": [
+    "mips_qpp"
+   ]
+  },
+  {
+   "match": "^runs/dose_schedule/snap_foodaps",
+   "sources": [
+    "snap_foodaps"
+   ]
+  },
+  {
+   "match": "^runs/dose_schedule/(log_)?ui(\\.|_)",
+   "sources": [
+    "ui_upjohn"
+   ]
+  },
+  {
+   "match": "^outputs/differing_slopes_screen_20260924/(taxi)",
+   "sources": [
+    "taxi"
+   ]
+  },
+  {
+   "match": "^outputs/differing_slopes_screen_20260924/(gpa|lending_default|nhanes|oulad)\\.",
+   "sources": [
+    "$1"
+   ]
+  },
+  {
+   "match": "^outputs/differing_slopes_screen_20260924/",
+   "sources": [
+    "gpa",
+    "lending_default",
+    "nhanes",
+    "oulad",
+    "taxi"
+   ]
+  },
+  {
+   "match": "^outputs/differing_slopes_screen_chile",
+   "sources": [
+    "chile_retention"
+   ]
+  },
+  {
+   "match": "^outputs/differing_slopes_screen_oulad",
+   "sources": [
+    "oulad"
+   ]
+  },
+  {
+   "match": "^outputs/ds_curve_check_20260929/(chile_admission|admission_only)",
+   "sources": [
+    "chile_admission"
+   ]
+  },
+  {
+   "match": "^outputs/ds_curve_check_20260929/chile_retention",
+   "sources": [
+    "chile_retention"
+   ]
+  },
+  {
+   "match": "^outputs/ds_curve_check_20260929/",
+   "sources": [
+    "chile_admission",
+    "chile_retention"
+   ]
+  },
+  {
+   "match": "^outputs/(retention_|screen_chile_retention)",
+   "sources": [
+    "chile_retention"
+   ]
+  },
+  {
+   "match": "^outputs/screen_chile_admission",
+   "sources": [
+    "chile_admission"
+   ]
+  },
+  {
+   "match": "^outputs/screen_nhanes_lunch",
+   "sources": [
+    "nhanes_lunch"
+   ]
+  },
+  {
+   "match": "^outputs/dose_ui_dsh_20261112/.*(dsh)",
+   "sources": [
+    "medicare_dsh"
+   ]
+  },
+  {
+   "match": "^outputs/dose_ui_dsh_20261112/",
+   "sources": [
+    "ui_cwbh"
+   ]
+  }
+ ],
+ "other": [
+  {
+   "match": "^runs/page_tests/",
+   "what": "tests started from the data page, listed on their own"
+  },
+  {
+   "match": "^runs/(binary_glm|bootstrap_coverage|debiased_score|differing_slopes_|discrete_q|ds5_|ds_|eight_role|five_role|four_role|fixed_rotated|full_pipeline|hard_trim_(asymptotic|crossfit|gaussian|robustness|spline)|location_scale|mbr_|nonlinear_|overnight_|synthetic_trim|theorem_decoupled|two_score_(sim|population|logit_sim)|registry\\.log|unittest)",
+   "what": "simulations and checks of the method"
+  },
+  {
+   "match": "^runs/dose_schedule/(figures_log|log_rerule|log_settings_figures\\.txt|redesign_(free|log))",
+   "what": "dose runs over several sources, or without a source in the name"
+  },
+  {
+   "match": "^outputs/(active_bootstrap|differing_slopes_(distribution|feasible|full_pipeline|nonlinear))",
+   "what": "simulations and checks of the method"
+  },
+  {
+   "match": "^outputs/(weighted_overlap|ds-proof|response_review|week|dose_|flat_top|proof_audit|smooth_)",
+   "what": "builds of the papers and proof audits"
+  }
+ ]
+}
