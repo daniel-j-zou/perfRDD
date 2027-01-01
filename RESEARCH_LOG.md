@@ -9,6 +9,21 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2027-01-01 - Supplement: proof and rewriting suggestions saved for a joint read (Claude)
+
+**Decision (author):** the suggestions are stored now and gone through together later: "Store these somewhere. I want to go through this together with you later, when we go through the document."
+
+- **Where:** `reviews/REVIEW_SUPPLEMENT_20270101.md`, with check scripts in `reviews/supplement_20270101/`; task on the board.
+- **What:** six proofs with a more natural argument (one agent read Appendices 1 to 5) and seven passages to rewrite (five readers).
+- **Checked here:** the new formula for the derivative of tau_epsilon (item 1) matches finite differences in six cases. The other
+  items rest on the agent's checks and need an independent review before they go in.
+- **One slip found:** Appendix 2.13 calls minus the first entry of A-bar the derivative of the utility; it is the derivative of
+  minus U'. The value is zero, so nothing depends on it.
+
+No proof or text changed.
+
+— Claude
+
 ## 2027-01-01 - Supplement: layout, navigation and structure (Claude)
 
 Five reviewer agents read the supplement for readability and structure. The author then asked for two of the three steps proposed.
