@@ -19,7 +19,9 @@ decision history at the end. How to change this file is described in "Updating t
   Biometrika-format version manuscript 03b749e.)
 - **Paper of record:** `../manuscript/differing_slopes.tex`, the main paper (article class,
   12 pt, A4, double-spaced); Appendices 1-7 are the Supplementary Material,
-  `../manuscript/differing_slopes_supplement.tex`. Shared preamble `ds_preamble.tex`;
+  `../manuscript/differing_slopes_supplement.tex`: 1 conventions and guide, 2 proof of
+  Theorem 1, 3 identification, 4 consistency and lemmas, 5 extensions of the theory,
+  6 taxi application, 7 simulations (since 2027-01-01). Shared preamble `ds_preamble.tex`;
   `latexmkrc` builds each document's cross-references to the other. The main text
   carries the argument; complete proofs go in the supplement. JRSS-B asks for under 30
   pages in its format (the main paper with references is 34 since the Section 2.4 cut
@@ -260,7 +262,8 @@ decision history at the end. How to change this file is described in "Updating t
   group bootstraps, an effect term outside the model, a score on a grid, flat
   utilities, a skewed residual, X-eta dependence at taxi strength), 500 data sets x 999
   draws at n = 16k-256k; Appendix 6 rerun on the four-role estimator. In the paper as
-  §5.6, Appendix 6 and Appendix 7 parts (manuscript 1aabdca). The taxi-based (plasmode)
+  §5.6 and Appendix 7 parts (manuscript 1aabdca; the Appendix 6 run is Appendix 7.1 since
+  2027-01-01). The taxi-based (plasmode)
   simulation was dropped at the author's request.
 
 ## Application
@@ -287,7 +290,7 @@ decision history at the end. How to change this file is described in "Updating t
   No ridge penalty is used for any reported number (stated in §6.3).
   The row with the effect also linear in log distance ($13.30, added 2026-11-19, which
   had widened the paper's range to $13.30) is dropped; the effect stays linear in
-  distance, and Appendix 5 keeps one validation sentence that an effect also linear in
+  distance, and Appendix 6 keeps one validation sentence that an effect also linear in
   log distance fits no better (author, 2026-12-02: "Keep the linear distance one").
   **Headline interval** (author, 2026-12-02): resampling rides, $12.87 [$12.56, $13.18];
   resampling days ([$12.42, $13.28]) and day-hours stay robustness rows.
@@ -600,6 +603,7 @@ asks whether to update the file first.
 
 | Date | Decision | Source |
 | --- | --- | --- |
+| 2027-01-01 | Supplement restructured: Appendix 5 keeps the theory extensions, the taxi material is the new Appendix 6, the differing-slopes simulation moves into Appendix 7; contents list, numbered parts, tables S1 to S19. Wording is rewritten later with the author | Author: "Fix layout and navigation. Fix structure for now, and then I will rewrite with you"; log "Supplement: layout, navigation and structure"; manuscript 990627e |
 | 2027-01-01 | A best threshold at an end of the candidate range does not by itself rule a data source out; `hospital_340b`, `us_tracts_qct`, `tx_index_2013`, `lending_roi` and `fl_grades_2002` are candidates again | Author: "No, not enough for now. It's fine to leave them in for now."; log "A best threshold at an end of the range does not rule a data source out" |
 | 2026-12-29 | The proposition on a unique interior optimum leaves the main text for Appendix 3 (Proposition C2), with a short summary in Section 2.4; the two corollaries of Section 4.2 are merged into Corollary 1 with parts (i) and (ii); Section 3.2 and two passages of Section 4.2 are shortened. Partly reverses the 2026-12-21 row on Section 2.4 | Author's `[Do this: ...]` notes in the paper (Overleaf 307c5e8, 7eab650) and "I want you to work on sections 1-4. I gave you a few Todos"; log "Sections 2 to 4: the author's five Do-this notes"; manuscript 342f535 |
 | 2026-12-25 | The novelty claim ("no existing method under a score model ...") stays out of Section 1, and so out of the paper; the author had removed the sentence on 2026-12-21 | Author: "Keep it out"; log "The novelty claim stays out of Section 1"; manuscript f8f9828 |

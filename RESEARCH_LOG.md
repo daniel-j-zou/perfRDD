@@ -9,6 +9,26 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2027-01-01 - Supplement: layout, navigation and structure (Claude)
+
+Five reviewer agents read the supplement for readability and structure. The author then asked for two of the three steps proposed.
+
+**Decision (author):** "Fix layout and navigation. Fix structure for now, and then I will rewrite with you": the structure is fixed now; passages are rewritten later, together with the author.
+
+- **Done (manuscript 990627e):** contents list, numbered parts, tables S1 to S19 in place and single-spaced, and titles that name the
+  results. Appendix 5 keeps the extensions of the theory; its taxi part is the new Appendix 6; the old Appendix 6 (differing-slopes
+  simulation) is Appendix 7.1. Main-paper pointers updated.
+- **Older entries** that say "Appendix 5" for taxi checks or "Appendix 6" for the differing-slopes simulation use the old numbers.
+- **Checks:** line-by-line comparison of the old and new source: only headings, pointers, the guide, the proof map and the one-sentence
+  opening of Appendix 6 differ. Paper, supplement, journal preview and bootstrap note build with no undefined reference.
+- **Left for the rewriting** (found by the reviewers, not changed): the first-order expansion (8) is never displayed where the proof ends;
+  the oracle error terms E_beta and E_T are reused for the feasible fits; the sign switches between Upsilon and U'; "under 10%"
+  in Section 5.6 against 12.7% in Table S18 (spread only, effect of the standardized residual).
+
+No result, number or proof changed.
+
+— Claude
+
 ## 2027-01-01 - Reading list of the main supporting papers on the status page (Claude)
 
 Author: "Give me a list of the main support papers I need to read, e.g. Newey, Powell and Vella. In
