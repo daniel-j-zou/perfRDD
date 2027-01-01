@@ -23,7 +23,7 @@ the author's words.
 
 | source | rule and threshold | outcome | n | data here | why | author |
 |---|---|---|---|---|---|---|
-| **NYC taxi tip suggestions at a $15 fare** (`taxi`) | single threshold; $15, set by the VTS vendor screen | continuous | Main specification R2-E1: 633,616 January 2009 VTS credit-card daytime rides with every fare, 11.0% treated (log 2026-10-15 and 2026-12-06). Haggag-Paci restricted sample: 541,318 rides. | 481 MB in 2 files | Author chose the square-root-fare, distance and log-distance specification (R2-E1) as the single application; the paper presents it as a demonstration whose answer is a range, not a policy claim. (2026-10-27) |  |
+| **NYC taxi tip suggestions at a $15 fare** (`taxi`) | single threshold; $15, set by the VTS vendor screen | continuous | Main specification R2-E1: 633,616 January 2009 VTS credit-card daytime rides with every fare, 11.0% treated (log 2026-10-15 and 2026-12-06). Haggag-Paci restricted sample: 541,318 rides. | 481 MB in 2 files | Author chose the square-root-fare, distance and log-distance specification (R2-E1) as the single application; the paper presents it as a demonstration whose answer is a range, not a policy claim. (2026-10-27) | Agree Good |
 
 ## In a side-project note (8)
 
