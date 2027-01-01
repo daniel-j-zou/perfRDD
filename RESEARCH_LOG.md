@@ -9,6 +9,47 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2027-01-01 - Data page: a test for each source, and everything tried on it (Claude)
+
+Author: "When I look at a specific dataset, I want to have a way to try and test if it works or not. I also want to see everything youve tried."
+
+**Decision (author):** "Build it": each data source on the page gets a full history and a Test button. The page reports numbers and no verdict; the judgment stays with the author.
+
+- **Everything tried** (all 85 sources): by date, every result, author decision, log entry, note, script, saved run and page test, with failed and
+  replaced ones. Runs that were never saved or written down cannot be recovered.
+- **Test it** (43 sources, 85 outcomes): the author picks the outcome, covariates, range of thresholds and smallest chance of treatment.
+  It shows the jump, bunching and covariate jumps at the current threshold, how well the covariates predict the score, the effect by score, and the best
+  threshold at 25 costs in each of the four splits. The cost is not used in the fit, so one run covers every cost. Intervals are a separate, slower button.
+- All 85 outcomes ran without a failure at their defaults. On a free machine 74 take under a minute; the two-million-birth sets take about 7.
+- **Not testable yet:** 29 sources have data here but no test; the data of 3 are archived on Dropbox (`chile_retention`, `freddie_mac`, `nc_sentencing`); 10 have no data.
+- **Code:** `tools/data_tests.py`, `tools/data_tests.js`, `experiments/scripts/page_test.py`, `page_test_setups.py`; how to connect a source is in `README.md`.
+
+**Check against stored runs** (split by split, with the model of the stored run; output kept out of the history):
+
+- Taxi: daytime 12.579, 12.739, 13.182, 12.972 (the application in the paper) and all hours 12.601, 12.414, 12.406, 12.265, all exact.
+- Dose schedules: all eight stored runs with a page test agree exactly (dialysis, California funding in English and math, DSH, E-rate, Medicare Advantage,
+  unemployment insurance weeks and duration).
+- Two scores: 49 of 51 stored results agree. The other two differ in one split of a side rule class, where the gain is flat; the recorded script gives
+  the page's value today.
+- One score: 28 of 34 stored results agree (GPA, restaurants, Chile admission and loan, Medicaid, birth weight). The other six:
+  - one restaurant split, where the gain is flat between 6.5 and 6.7;
+  - four runs of 2026-11-11 with the penalized logit, dropped as the default on 2026-11-17 (Medicaid "uninsured"; birth weight 1995-2002 at costs 0.01 to 0.03).
+    With the old penalty the code returns the stored Medicaid splits; the later birth-weight runs at the same costs agree with the page;
+  - the first birth-weight run (`binary_outcome_routes_vlbw`), which took deaths as the outcome to raise. With that sign and the old penalty the code returns its
+    splits. Do not read results off that run.
+  Two stored Chile loan results are at costs outside the page's default list and were not compared.
+- The best threshold at a cost read off one fit equals a full refit at that cost (Florida, GPA, NHANES).
+
+**Found while checking**
+
+- At first the dose tests let the effect change with every column of a covariate group, where the recorded runs use some of them. Fixed before any use; there is a unit test.
+- At doses that are rare in the data the dose estimates break down (dialysis cuts of 1.5%: a change of 241,859 in a score that runs to 100; the same in the stored run).
+  The record already calls these doses too rare to estimate. The page marks such cells.
+
+Two Florida tests are in the history from trying the button. No other estimate was run for the record, and no source's status changed.
+
+— Claude
+
 ## 2027-01-01 - Supplement: proof and rewriting suggestions saved for a joint read (Claude)
 
 **Decision (author):** the suggestions are stored now and gone through together later: "Store these somewhere. I want to go through this together with you later, when we go through the document."
