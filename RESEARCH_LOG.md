@@ -9,6 +9,25 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2027-01-01 - Reading list of the main supporting papers on the status page (Claude)
+
+Author: "Give me a list of the main support papers I need to read, e.g. Newey, Powell and Vella. In
+the dashboard. Along with a link".
+
+- **List:** 16 papers in `../manuscript/TODO.md`, "Reading list": the method (5), moving the threshold
+  (8), choosing whom to treat (2), the taxi application (1). The choice is the agent's, from what the
+  paper cites and the author's notes in Section 1. The author ticks a paper with "Mark read".
+- **Links** were checked against Crossref, arXiv or the page itself on 2027-01-01. The descriptions
+  come from the abstracts, our paper's own sentences and the two reading briefs, not from a full read
+  of the papers.
+- **Newey, Powell and Vella (1999)** is in `references.bib` but not cited in the paper; a `[Check]` note
+  in Section 1 already suggests citing it.
+- The session brief gives the list one line and does not count the papers as open tasks.
+
+No paper, data or result changed.
+
+— Claude
+
 ## 2027-01-01 - Section 1: the author's six "Do this" notes carried out (Claude)
 
 Author: "Complete the do these in the first 4 sections". The six notes were all in Section 1.

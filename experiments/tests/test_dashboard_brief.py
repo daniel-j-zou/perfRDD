@@ -139,6 +139,24 @@ class TestBrief(unittest.TestCase):
         self.assertNotIn("STALE", nested)
         self.assertFalse(any("Done task" in l for l in out))
 
+    def test_reading_list(self):
+        todo = ("## Reading list\n\n### Method\n\n- [ ] **A and B (1999)** \u2014 [A <b>title</b>](https://doi.org/10.1/x%28y%29),\n"
+                "      Journal. [Free](https://a.org/p). Why $\\eta$.\n- [x] **Read (2000)** \u2014 [T](https://b.org).\n\n"
+                "## Tasks\n- [ ] **Real task** _(owner: Claude)_\n")
+        brief = dash.brief_board(todo, dt.date(2027, 1, 1))
+        self.assertIn("Open items: 1", brief)
+        self.assertTrue(any("1 paper left" in l for l in brief))
+        unread = [i for i in dash.parse_board(todo) if i["group"] == "reading" and not i["done"]]
+        page = dash.reading_html(todo, unread)
+        self.assertIn('<h3>Method</h3>', page)
+        self.assertIn('href="https://doi.org/10.1/x%28y%29"', page)
+        self.assertIn("A &lt;b&gt;title&lt;/b&gt;</a>", page)
+        self.assertIn('href="https://a.org/p"', page)
+        self.assertNotIn("javascript:", dash.linked("[x](javascript:alert(1))").replace("[x](javascript:", ""))
+        new, what = dash.close_task(todo, "done", unread[0]["key"], "2027-01-01")
+        self.assertEqual(what, "Read: A and B (1999)")
+        self.assertEqual(sum(not i["done"] for i in dash.parse_board(new)), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

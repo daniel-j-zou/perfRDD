@@ -79,6 +79,7 @@ FINISHED = ("2026-12-16", r"referee|reviewer report|response letter")
 # Side projects: the name used in TODO.md, "Side projects: current status", and the words that
 # tie log entries and dataset tasks to the project.
 THIS_PAPER = "Main paper"
+READING = "Reading list"  # the section of TODO.md with the papers to read, in ### groups
 PROJECTS = [
     ("Multiple scores", r"two-score|multi-?rule|threshold-rule|multiple scores|hmda|us_tracts|Arizona A-F|DEMRE 2024"),
     ("Binary Y", r"\bbinary\b|VLBW|birth.weight|GLM note|chile_cae|DEMRE files|oncotype"),
@@ -185,6 +186,21 @@ def rich(text):
     return re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", out)
 
 
+LINK = re.compile(r"\[([^\]]+)\]\((https://[^)\s]+)\)")  # a ) inside the address is written %29
+
+
+def linked(text):
+    """Like rich(), and Markdown links to https addresses become links."""
+    out, at = "", 0
+    for m in LINK.finditer(text):
+        before = text[at:m.start()]
+        out += rich(before) + (" " if before.endswith(" ") else "")
+        out += f'<a href="{esc(m[2])}" target="_blank" rel="noopener">{esc(plain(m[1]))}</a>'
+        at = m.end()
+    rest = text[at:]
+    return out + (" " if at and rest.startswith(" ") else "") + rich(rest)
+
+
 def shorten(text, limit=120):
     if len(text) <= limit:
         return text
@@ -286,7 +302,9 @@ def parse_board(text):
         dates = re.findall(r"\b20\d\d-\d\d-\d\d\b", " ".join([item["section"], body]))
         item["date"] = max(dates) if dates else ""
         head = item["section"] + " " + item["title"] + " " + body[:200]
-        if item["project"]:
+        if item["section"] == READING:
+            item["group"] = "reading"
+        elif item["project"]:
             item["group"] = "paper" if item["project"] == THIS_PAPER else "side"
         elif re.search(r"prelim", item["section"] + item["title"], re.I) or "prelim/prelim.tex" in head:
             item["group"] = "old"
@@ -465,6 +483,27 @@ def open_parts(item):
     return [x for c in item["children"] for x in ([] if c["done"] else [c]) + open_parts(c)]
 
 
+def reading_html(todo, items):
+    """The papers still to read, under the ### groups of the reading list."""
+    lines = todo.split("\n")
+    groups = {}
+    for i in items:
+        at = next((k for k in range(i["at"], -1, -1) if lines[k].startswith("#")), 0)
+        groups.setdefault(lines[at].lstrip("# "), []).append(i)
+    out = ""
+    for name, papers in groups.items():
+        out += f'<h3>{esc(name)}</h3><ul class="tasks">'
+        for i in papers:
+            link = LINK.match(i["text"])
+            rest = i["text"][link.end():].lstrip(",. ") if link else i["text"]
+            out += (f'<li><details><summary><b>{rich(i["title"])}</b> {linked(link[0]) if link else ""}</summary>'
+                    f'<div class="detail">{linked(rest)}</div><div class="acts" data-key="{i["key"]}">'
+                    '<button type="button" class="small" data-do="done">Mark read</button>'
+                    '<button type="button" class="small" data-do="remove">Remove</button></div></details></li>')
+        out += "</ul>"
+    return out
+
+
 def line_chart(points):
     """End-of-day counts as a line, with a hover readout and a table twin."""
     w, h, left, right, top, bottom = 560, 190, 34, 44, 14, 26
@@ -606,6 +645,13 @@ def render(failed):
         task_html += (f'<details class="more"><summary>From the prelim, may be out of date <span class="meta">{len(old)}</span>'
                       '</summary><ul class="tasks">' + "".join(item_html(i) for i in old) + "</ul></details>")
 
+    # Papers to read
+    papers = [i for i in board if i["group"] == "reading"]
+    unread = [i for i in papers if not i["done"]]
+    papers_html = (f'<p class="sub">{len(unread)} left. Click a title to open the paper, or the name to see why it matters.</p>'
+                   + reading_html(todo, unread) if unread else "<p>You have read every paper on the list.</p>" if papers else
+                   missing(f"No “{READING}” section was found in TODO.md."))
+
     # Side projects
     statuses, side = parse_projects(todo), [i for i in tops if i["group"] == "side"]
     project_html, listed = "", []
@@ -725,7 +771,7 @@ def render(failed):
         "BUILT": f"{nice_date(today)}, {now.hour % 12 or 12}:{now:%M} {now:%p}",
         "COMMAND": esc(f"{sys.executable} {SCRIPT} start"), "OVERLEAF": overleaf, "ALERT": alert,
         "HERO": hero_html, "REVIEW": review_html, "TASKS": task_html,
-        "CHOICES": "".join(f"<option>{esc(n)}</option>" for n in [THIS_PAPER] + [n for n, _ in PROJECTS]), "PROJECTS": project_html,
+        "CHOICES": "".join(f"<option>{esc(n)}</option>" for n in [THIS_PAPER] + [n for n, _ in PROJECTS]), "PROJECTS": project_html, "PAPERS": papers_html,
         "LENGTHS": lengths_html(paper, main_pages), "ACTIVITY": activity_html, "HEALTH": f'<table class="health">{"".join(sorted(health, key=lambda r: "icon warning" not in r))}</table>'}
     return re.sub(r"@@([A-Z]+)@@", lambda m: fill[m[1]], TEMPLATE)
 
@@ -807,6 +853,7 @@ table { border-collapse:collapse; width:100%; font-size:14px; } th { text-align:
 <p class="alert" id="message" role="status" hidden></p>@@ALERT@@
 <div class="columns"><div>
 <section><h2>Main paper</h2>@@HERO@@<h3>Left to check, by day and by section</h3><p class="sub">Paragraphs marked [Check], some with a note on what to cut. New or rewritten paragraphs add marks.</p>@@REVIEW@@</section>
+<section><h2>Papers to read</h2>@@PAPERS@@</section>
 <section><h2>Project health</h2>@@HEALTH@@</section>
 </div><div>
 <section><h2>Section lengths</h2>
@@ -962,7 +1009,7 @@ def close_task(todo, action, key, today):
     at = item["at"] + 1
     while at < len(lines) and lines[at].strip() and not re.match(r"\s*- |#", lines[at]):
         at += 1
-    word = "Done" if action == "done" else "Removed"
+    word = "Removed" if action == "remove" else "Read" if item["group"] == "reading" else "Done"
     also = f", with its {plural(len(parts), 'open part')}" if parts else ""
     lines[at:at] = [" " * (item["indent"] + 6) + f"_{word} {today} (author, on the status page){also}._"]
     return "\n".join(lines), f"{word}{also}: {item['title']}"
@@ -1304,6 +1351,10 @@ def brief_board(text, today):
         first = re.split(r"(?<=[a-z0-9)])\. ", status)[0]
         out.append(f"- {name} ({date}): {cut(first, 110)}")
     items = [i for i in parse_board(text) if not i["done"]]
+    unread = [i for i in items if i["group"] == "reading"]
+    items = [i for i in items if i["group"] != "reading"]
+    if unread:
+        out.append(f"Reading list for the author: {plural(len(unread), 'paper')} left (TODO.md, \"{READING}\")")
     out.append(f"Open items: {len(items)}")
     for it in items:
         body = " ".join(it["lines"]).strip()

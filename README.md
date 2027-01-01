@@ -66,6 +66,9 @@ content by these formats, so keep them when editing the files:
   mark, with or without a note, is wrapped in `\textcolor{red}{...}` so that it shows in the PDF);
 - `- [ ]` items in `../manuscript/TODO.md`, with `_(owner: author)_` or a title starting
   with "Author" for the author's own tasks;
+- for "Papers to read", `- [ ] **Authors (year)** — [title](https link), journal. Why it matters.`
+  items under "Reading list" in `TODO.md`, in `###` groups ("Mark read" ticks them; they are not
+  counted as tasks; write a `)` inside an address as `%29`);
 - `- **Name** _(status YYYY-MM-DD)_ — text` lines under "Side projects: current status" in
   `TODO.md`, one for each project in the script's `PROJECTS` list; update the line and its
   date when you finish work on a side project (the page warns when the log is newer);
