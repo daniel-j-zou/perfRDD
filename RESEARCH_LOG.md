@@ -35,8 +35,9 @@ Author: "When I look at a specific dataset, I want to have a way to try and test
   - one restaurant split, where the gain is flat between 6.5 and 6.7;
   - four runs of 2026-11-11 with the penalized logit, dropped as the default on 2026-11-17 (Medicaid "uninsured"; birth weight 1995-2002 at costs 0.01 to 0.03).
     With the old penalty the code returns the stored Medicaid splits; the later birth-weight runs at the same costs agree with the page;
-  - the first birth-weight run (`binary_outcome_routes_vlbw`), which took deaths as the outcome to raise. With that sign and the old penalty the code returns its
-    splits. Do not read results off that run.
+  - the first birth-weight run (`binary_outcome_routes_vlbw/summary.json`), which took deaths as the outcome to raise. With that sign and the old penalty the
+    code returns its splits. Do not read results off that one file. The `cost_*` runs in the same folder, which the note's figures read, have the right
+    sign: with the old penalty the code returns `cost_0` exactly.
   Two stored Chile loan results are at costs outside the page's default list and were not compared.
 - The best threshold at a cost read off one fit equals a full refit at that cost (Florida, GPA, NHANES).
 
