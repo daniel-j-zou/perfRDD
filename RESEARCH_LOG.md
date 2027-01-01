@@ -9,6 +9,19 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2027-01-01 - Section 1: the author's six "Do this" notes carried out (Claude)
+
+Author: "Complete the do these in the first 4 sections". The six notes were all in Section 1.
+
+**Decision (author):** the regression sentence in the second paragraph is replaced by the two sentences of the note (how the problem reaches $D$; why controlling for $Q$ is not enough).
+**Decision (author):** the RDD citation list keeps Thistlethwaite and Campbell, Hahn et al., Imbens and Lemieux, Cattaneo and Titiunik; the policy-learning list keeps Manski, Murphy, Kitagawa and Tetenov, Athey and Wager.
+**Decision (author):** the clause on fuzzy designs (Bertanha and Imbens 2020) is cut, and so is the sentence in the Estimation contribution that restates the model. ATT is spelled out at first use.
+
+- The nine dropped citation keys are cited nowhere else in the paper or supplement; they stay in `references.bib`.
+- I wrote "the treatment assignment $D$" in the new sentence, because the sentence it replaces was where $D$ was introduced.
+- The prior-work paragraph and the Estimation item got a `[Check]`; the other two paragraphs had one. Main paper: 64 marks, 35 pages.
+- The paper, supplement and RSS version build with no undefined references or citations.
+
 ## 2027-01-01 - A best threshold at an end of the range does not rule a data source out (Claude)
 
 I asked whether a best threshold at an end of the candidate range should be enough, alone, to rule a source out.
