@@ -127,24 +127,12 @@
    "Outcome is insured or subsidized marketplace coverage; Medicaid-expansion adults up to 138% of poverty are in Medicaid instead."
   ],
   "superseded": [
-   {
-    "claim": "Utility of removing the credit: insured -0.8 (rotations -8.2 to +3.6), marketplace +1.7 (-0.8 to +4.5).",
-    "claim_date": "2026-12-06",
-    "corrected": "Regenerated with the rule that today's dose must also be supported: -0.9 (-8.3 to +3.4) and +1.6.",
-    "corrected_date": "2026-12-07",
-    "source": "RESEARCH_LOG.md:913"
-   },
-   {
-    "claim": "Transport would be local, at R^2 0.245 on the CPS file (UI CWBH: 0.44).",
-    "claim_date": "2026-12-05",
-    "corrected": "Revised to 'may reach about half the schedule' after the ACS check, then R^2 0.506 on the tax-unit CPS adapter.",
-    "corrected_date": "2026-12-05",
-    "source": "RESEARCH_LOG.md:1344"
-   }
+   "2026-12-06: Utility of removing the credit: insured -0.8 (rotations -8.2 to +3.6), marketplace +1.7 (-0.8 to +4.5). Corrected 2026-12-07: Regenerated with the rule that today's dose must also be supported: -0.9 (-8.3 to +3.4) and +1.6. [RESEARCH_LOG.md]",
+   "2026-12-05: Transport would be local, at R^2 0.245 on the CPS file (UI CWBH: 0.44). Corrected 2026-12-05: Revised to 'may reach about half the schedule' after the ACS check, then R^2 0.506 on the tax-unit CPS adapter. [RESEARCH_LOG.md]"
   ],
   "inconsistencies": [
    "R^2 of the score on the covariates is 0.506 on the CPS adapter (experiments/datasets/aca_subsidy/README.md:103) and 0.245 on the earlier CPS file (experiments/datasets/aca_subsidy/README.md:77); the dose note quotes 0.33 for ACS 2018 (experiments/datasets/DOSE_SCHEDULE_DATASETS_20261028.md:146); the files explain the gap by top-coding and tax units, but the numbers differ by a factor of two.",
-   "The scope file lists ACA among settings 'null or not credible' after the placebo runs of 2026-12-07 (PROJECT_SCOPE.md:335); the 2026-12-07 log entry reports placebos only for DSH, LCFF and taxi (RESEARCH_LOG.md:917)."
+   "The scope file lists ACA among settings 'null or not credible' after the placebo runs of 2026-12-07 (PROJECT_SCOPE.md); the 2026-12-07 log entry reports placebos only for DSH, LCFF and taxi (RESEARCH_LOG.md)."
   ]
  },
  {
@@ -383,7 +371,7 @@
   ],
   "superseded": [],
   "inconsistencies": [
-   "The README gives the probabilistic link coverage as about 60-70% of infant deaths in Acre (experiments/datasets/brazil_vlbw/README.md:41); RESEARCH_LOG.md:3666 says about 70%."
+   "The README gives the probabilistic link coverage as about 60-70% of infant deaths in Acre (experiments/datasets/brazil_vlbw/README.md:41); RESEARCH_LOG.md says about 70%."
   ]
  },
  {
@@ -736,7 +724,7 @@
   ],
   "inconsistencies": [
    "The README opens with 'Fit: good for the dose design, with caveats' (experiments/datasets/ca_lcff/README.md:14) and ends the placebo section with 'not credible as it stands' (experiments/datasets/ca_lcff/README.md:359).",
-   "The scope note's results table says 'sticks' with 'fails' for math placebo (experiments/datasets/DOSE_SCHEDULE_DATASETS_20261028.md:59), while the scope file says 'LCFF fails' (PROJECT_SCOPE.md:335); the scope file itself says these words are the agent's reading.",
+   "The scope note's results table says 'sticks' with 'fails' for math placebo (experiments/datasets/DOSE_SCHEDULE_DATASETS_20261028.md:59), while the scope file says 'LCFF fails' (PROJECT_SCOPE.md); the scope file itself says these words are the agent's reading.",
    "For removing the grant in the lagged-outcome specification the scan note gives 'rotations 0.3-1.5' (experiments/datasets/DOSE_SCHEDULE_DATASETS_20261028.md:59) while the README table gives -0.93 with range -1.47 to -0.41 (experiments/datasets/ca_lcff/README.md:331)."
   ]
  },
@@ -941,17 +929,11 @@
    "Placebo is reported beside the estimate; under a screen the setting would be excluded."
   ],
   "superseded": [
-   {
-    "claim": "Degree placebo +1.2 (0.7 to 1.6) and +2.4 (1.5 to 3.1) points at theta = 1.5.",
-    "claim_date": "2026-12-06",
-    "corrected": "Regenerated with the both-doses-supported rule: +1.1 and +2.3.",
-    "corrected_date": "2026-12-07",
-    "source": "RESEARCH_LOG.md:991"
-   }
+   "2026-12-06: Degree placebo +1.2 (0.7 to 1.6) and +2.4 (1.5 to 3.1) points at theta = 1.5. Corrected 2026-12-07: Regenerated with the both-doses-supported rule: +1.1 and +2.3. [RESEARCH_LOG.md]"
   ],
   "inconsistencies": [
-   "The log of 2026-12-06 gives the placebo as +1.2 and +2.4 (RESEARCH_LOG.md:991); the README after regeneration gives +1.1 and +2.3 (experiments/datasets/ccb/README.md:62); the log of 2026-12-07 notes the change.",
-   "The dose note says 2017-2019 were downloaded and the 2016 reform is 'lost' as a second schedule (experiments/datasets/DOSE_SCHEDULE_DATASETS_20261028.md:131), while the log proposes 2021 data and the young-child supplement as a second schedule (RESEARCH_LOG.md:1010)."
+   "The log of 2026-12-06 gives the placebo as +1.2 and +2.4 (RESEARCH_LOG.md); the README after regeneration gives +1.1 and +2.3 (experiments/datasets/ccb/README.md:62); the log of 2026-12-07 notes the change.",
+   "The dose note says 2017-2019 were downloaded and the 2016 reform is 'lost' as a second schedule (experiments/datasets/DOSE_SCHEDULE_DATASETS_20261028.md:131), while the log proposes 2021 data and the young-child supplement as a second schedule (RESEARCH_LOG.md)."
   ]
  },
  {
@@ -1083,21 +1065,10 @@
    "An outcome would have to come from outside the file."
   ],
   "superseded": [
-   {
-    "claim": "The task brief said version 2.0 (2022).",
-    "correction": "Version 1.0 was released in November 2022; version 2.0, which is what the files are, was released in December 2024.",
-    "date": "2026-10-28",
-    "source": "experiments/datasets/cejst_tracts/README.md:24"
-   }
+   "The task brief said version 2.0 (2022). Corrected 2026-10-28: Version 1.0 was released in November 2022; version 2.0, which is what the files are, was released in December 2024. [experiments/datasets/cejst_tracts/README.md:24]"
   ],
   "inconsistencies": [
-   {
-    "issue": "The multi-rule note lists the CEJST tracts as public and not built yet, but its own third-round table lists cejst_tracts as built (73,273 tracts, 93.75%).",
-    "sources": [
-     "experiments/datasets/MULTI_RULE_DATASETS_20261027.md:233",
-     "experiments/datasets/MULTI_RULE_DATASETS_20261027.md:90"
-    ]
-   }
+   "The multi-rule note lists the CEJST tracts as public and not built yet, but its own third-round table lists cejst_tracts as built (73,273 tracts, 93.75%). [experiments/datasets/MULTI_RULE_DATASETS_20261027.md:233; experiments/datasets/MULTI_RULE_DATASETS_20261027.md:90]"
   ]
  },
  {
@@ -1292,7 +1263,7 @@
    "Cost c and candidate range of thresholds: not recorded for this source."
   ],
   "superseded": [
-   "2026-09-23 education scan: 'School-meal CEP with NAEP-linked outcomes (most promising)' as an eligibility threshold with school achievement as outcome (experiments/datasets/EDUCATION_ASSESSMENTS_SCAN_20260923.md:31). On 2026-09-29 the log recorded 'SEDA school files are pooled over 2009-2019, so there is no post-CEP outcome' (RESEARCH_LOG.md:9531). The source was later rebuilt as a dose schedule with lunch participation as the outcome."
+   "2026-09-23 education scan: 'School-meal CEP with NAEP-linked outcomes (most promising)' as an eligibility threshold with school achievement as outcome (experiments/datasets/EDUCATION_ASSESSMENTS_SCAN_20260923.md:31). On 2026-09-29 the log recorded 'SEDA school files are pooled over 2009-2019, so there is no post-CEP outcome' (RESEARCH_LOG.md). The source was later rebuilt as a dose schedule with lunch participation as the outcome."
   ],
   "inconsistencies": []
  },
@@ -1450,14 +1421,8 @@
    "The cost c for the continuous runs is not recorded in the README. On the same students the two-score estimator (see chile_two_score) gives interior thresholds at costs 0.10 to 0.20 for same-year enrollment, which is a different rule class (weights and thresholds on two scores)."
   ],
   "superseded": [
-   {
-    "claim": "2026-09-29 README and notes: the gap between global and local effects is 'consistent with the additive outcome model failing for a bounded outcome'. The 2026-11-10 log entry says a link function does not close the gap and names heteroskedasticity of eta and the outcome model in eta as the remaining suspects.",
-    "date": "2026-11-10"
-   },
-   {
-    "claim": "A note's statement that the global logit effect at 458 is 'seven times' the local jump was corrected to about twice (+0.147 vs +0.077; +0.129 vs +0.052).",
-    "date": "2026-11-17"
-   }
+   "2026-09-29 README and notes: the gap between global and local effects is 'consistent with the additive outcome model failing for a bounded outcome'. The 2026-11-10 log entry says a link function does not close the gap and names heteroskedasticity of eta and the outcome model in eta as the remaining suspects. (2026-11-10)",
+   "A note's statement that the global logit effect at 458 is 'seven times' the local jump was corrected to about twice (+0.147 vs +0.077; +0.129 vs +0.052). (2026-11-17)"
   ],
   "inconsistencies": [
    "The continuous-outcome section (chile_admission/README.md) says that, taken at face value, today's threshold is about right (interior optima 455 to 482 for selectivity and 2024 accreditation), while the binary-outcome runs of 2026-11-10 put the optimum at the lowest candidate. The files do not say which outcome should decide."
@@ -1614,14 +1579,8 @@
    "The README skips admission years 2016 onward in any case (free tuition) and holds 2012, 2013 and 2015 until 2008-2010 are checked."
   ],
   "superseded": [
-   {
-    "claim": "2026-11-11 scan note: 'all six plausible' for the PSU 475 line, with the 475 setting 'a threshold someone chose' and the jump of about 15% to 35% from Solis (2017) taken as the expected pattern. The 2014 check showed the measured jump at 475 comes from program minimums.",
-    "date": "2026-12-15"
-   },
-   {
-    "claim": "2026-11-11 access route: files with MRUN from MINEDUC. Corrected on 2026-12-15: files B, C and enrollment link by ID_aux, so neither MRUN nor a MINEDUC file is needed for same-year enrollment.",
-    "date": "2026-12-15"
-   }
+   "2026-11-11 scan note: 'all six plausible' for the PSU 475 line, with the 475 setting 'a threshold someone chose' and the jump of about 15% to 35% from Solis (2017) taken as the expected pattern. The 2014 check showed the measured jump at 475 comes from program minimums. (2026-12-15)",
+   "2026-11-11 access route: files with MRUN from MINEDUC. Corrected on 2026-12-15: files B, C and enrollment link by ID_aux, so neither MRUN nor a MINEDUC file is needed for same-year enrollment. (2026-12-15)"
   ],
   "inconsistencies": [
    "chile_cae/README.md header (Status row, line 13) still describes the state as of 2026-11-11 and does not mention the 2014 result that the same README reports further down.",
@@ -1898,26 +1857,11 @@
    "The model has covariates that include prior-year average, so the README warns that independence of X and eta likely fails by construction."
   ],
   "superseded": [
-   {
-    "claim": "2026-09-29: 'first stable DS interior optimum on real data', with the model 15 to 25% above the local effect. The same-day correction found the model overstates the effect at 4.5 by about 1.8 times and called the optimum not validated.",
-    "date": "2026-09-29"
-   },
-   {
-    "claim": "2026-09-29 Wald values of +0.565 at 4.5 and +0.410 at 5.0 divided an outcome effect among students who reach the next level by a first stage over all students; recomputed as +0.53 and +0.46.",
-    "date": "2026-09-29"
-   },
-   {
-    "claim": "2026-09-30 note: most of the 46% missing next-level outcome among eligible students comes from being held back again. Corrected: held back again is about 30%, moving to adult education about as large, withdrawing or leaving about 38%.",
-    "date": "2026-09-30"
-   },
-   {
-    "claim": "2026-09-30 grades 2-6 and 2-4 optima 5.24 and 5.18 (rule-based knots) were replaced by 5.23 and 5.15 with the same tuning as the all-grades run.",
-    "date": "2026-09-30"
-   },
-   {
-    "claim": "2026-11-11: the second binary-outcome scan had missed that chile_retention already existed with binary loaders; its row and the catalog were corrected, and the setting was run through the binary routes (not usable).",
-    "date": "2026-11-11"
-   }
+   "2026-09-29: 'first stable DS interior optimum on real data', with the model 15 to 25% above the local effect. The same-day correction found the model overstates the effect at 4.5 by about 1.8 times and called the optimum not validated. (2026-09-29)",
+   "2026-09-29 Wald values of +0.565 at 4.5 and +0.410 at 5.0 divided an outcome effect among students who reach the next level by a first stage over all students; recomputed as +0.53 and +0.46. (2026-09-29)",
+   "2026-09-30 note: most of the 46% missing next-level outcome among eligible students comes from being held back again. Corrected: held back again is about 30%, moving to adult education about as large, withdrawing or leaving about 38%. (2026-09-30)",
+   "2026-09-30 grades 2-6 and 2-4 optima 5.24 and 5.18 (rule-based knots) were replaced by 5.23 and 5.15 with the same tuning as the all-grades run. (2026-09-30)",
+   "2026-11-11: the second binary-outcome scan had missed that chile_retention already existed with binary loaders; its row and the catalog were corrected, and the setting was run through the binary routes (not usable). (2026-11-11)"
   ],
   "inconsistencies": [
    "Log 2026-09-29 'DS curve check: the Chile retention next-level maximizer is the usable one' (RESEARCH_LOG.md line 9289) and the README's 'one credible candidate' sit next to the correction of the same day (RESEARCH_LOG.md line 9425, README 'not validated'), and the later 2026-11-11 entry says 'not usable'. The retention verdict therefore reads differently by file and date.",
@@ -2395,6 +2339,22 @@
     "quote": "**Value gains** over the deployed rule are small in every case (Florida +0.04 to +0.05",
     "file": "experiments/datasets/simulations/TWO_SCORE_ESTIMATOR_20261027.md",
     "under": "Data (`two_score_apply.py`; eps = 0.05; bootstrap with full re-estimation)"
+   },
+   {
+    "check": "False thresholds or placebo",
+    "result": "Same-year enrollment, fitted on scores 400 to 510: the effect at 458 is 8.5 points (se 0.6) against a local jump of 9.3 (0.7), and lines where no treatment changes give -0.4 to 1.0. Fitted on all scores it was 15.8 (0.5), too large. The range was picked after the run with all scores.",
+    "date": "2026-12-16",
+    "quote": "| Chile same year, scores 400-510 | 8.5 (0.6) | 9.3 (0.7) | -0.4 to 1.0 |",
+    "file": "RESEARCH_LOG.md",
+    "under": "2026-12-16 - False lines: the birth-weight effect is within the method's error; Chile works when fitted near the line (Claude)"
+   },
+   {
+    "check": "Best threshold estimated",
+    "result": "Same-year enrollment, fitted near the line: the best line is 440, 464, 482 and 498 at costs of 5, 10, 15 and 20 points, and within 10 points of that in each cohort, for a second split, richer covariates and ranges of 40 to 80 points a side. With 27 points a side it is 378, 450, 500 and 550. No bootstrap.",
+    "date": "2026-12-16",
+    "quote": "the effect is the right size, the false lines are near zero, and the best line is 440, 464, 482 and 498 at costs of 5, 10, 15 and 20 points.",
+    "file": "RESEARCH_LOG.md",
+    "under": "2026-12-16 - False lines: the birth-weight effect is within the method's error; Chile works when fitted near the line (Claude)"
    }
   ],
   "not_checked": [
@@ -2407,12 +2367,12 @@
   ],
   "verdict": {
    "status": "kept as a candidate",
-   "reason": "Used as the test case for the two-score side track. Same-year enrollment gives an interior threshold at costs of 0.10 to 0.20, next-year enrollment does not, and the effect at 458 is overstated, so the board says it is not a main example.",
-   "date": "2026-12-15",
-   "by": "agent",
-   "quote": "of 0.10 to 0.20, but next-year enrollment does not, so Chile is not a main example.",
-   "file": "manuscript/TODO.md",
-   "under": "Side projects: current status"
+   "by": "author",
+   "date": "2026-12-22",
+   "reason": "The leading candidate for the two-score side track, not chosen: the search goes on. This is about same-year enrollment, where a fit near the line gives the right effect at 458 and best lines of 440 to 498 at costs of 5 to 20 points. For next-year enrollment the best line changes with the range of scores used.",
+   "quote": "two scores: Chile same-year enrollment is the leading candidate, not chosen",
+   "file": "RESEARCH_LOG.md",
+   "under": "2026-12-22 - Weekly scope review (Claude)"
   },
   "reason_tags": [
    "outcome model does not fit"
@@ -2438,6 +2398,13 @@
     "quote": "binary outcomes are allowed for the two-score side track (\"Note that",
     "file": "RESEARCH_LOG.md",
     "under": "2026-12-15 - Two-score estimator with a logit; the Chile samples again (Claude)"
+   },
+   {
+    "decision": "Chile same-year enrollment is the leading two-score candidate, not chosen; keep looking.",
+    "date": "2026-12-22",
+    "quote": "two scores: Chile same-year enrollment is the leading candidate, not chosen",
+    "file": "RESEARCH_LOG.md",
+    "under": "2026-12-22 - Weekly scope review (Claude)"
    }
   ],
   "choices": [
@@ -2449,14 +2416,9 @@
    "Reading weight: chosen 0.58 to 0.63 for same-year, but below 0.5 in the 2023 cohort and undetermined for the 2024 next-year outcome under the logit."
   ],
   "superseded": [
-   {
-    "claim": "2026-10-28 log: the estimator replicates across four samples with threshold 416 to 436 at c = 0.1 and 476 to 504 at c = 0.2, and the chosen reading weight is 0.55 to 0.61 every time, against 0.5 deployed. Withdrawn: under the logit only the two same-year rows hold, and the weight is not above 0.5 in every sample.",
-    "date": "2026-12-15"
-   },
-   {
-    "claim": "2026-10-28 decision: two-score work uses continuous outcomes only. Replaced by the author's permission for binary outcomes.",
-    "date": "2026-12-15"
-   }
+   "2026-10-28 log: the estimator replicates across four samples with threshold 416 to 436 at c = 0.1 and 476 to 504 at c = 0.2, and the chosen reading weight is 0.55 to 0.61 every time, against 0.5 deployed. Withdrawn: under the logit only the two same-year rows hold, and the weight is not above 0.5 in every sample. (2026-12-15)",
+   "2026-10-28 decision: two-score work uses continuous outcomes only. Replaced by the author's permission for binary outcomes. (2026-12-15)",
+   "The task board said on 2026-12-15 that the effect at 458 is overstated and that Chile is not a main example. On 2026-12-16 a fit near the line gave the right size for same-year enrollment, and on 2026-12-22 the author made it the leading candidate."
   ],
   "inconsistencies": [
    "the 2026-11-11 catalog says chile_two_score has 'binary Y dropped by author decision (2026-10-28)' (also a note at line 161), while PROJECT_SCOPE.md records on 2026-12-15 that binary outcomes are allowed and the log shows Chile rerun with a logit.",
@@ -2583,16 +2545,10 @@
    "Outcome is insured or public coverage; ACS cannot separate CHIP from Medicaid."
   ],
   "superseded": [
-   {
-    "claim": "CHIP public coverage utility of removing premiums +0.32.",
-    "claim_date": "2026-12-06",
-    "corrected": "Regenerated with the both-doses-supported rule: +0.36.",
-    "corrected_date": "2026-12-07",
-    "source": "RESEARCH_LOG.md:914"
-   }
+   "2026-12-06: CHIP public coverage utility of removing premiums +0.32. Corrected 2026-12-07: Regenerated with the both-doses-supported rule: +0.36. [RESEARCH_LOG.md]"
   ],
   "inconsistencies": [
-   "The log calls CHIP 'partly sticks' (RESEARCH_LOG.md:1228); the scope file groups CHIP with settings 'null or not credible' (PROJECT_SCOPE.md:335).",
+   "The log calls CHIP 'partly sticks' (RESEARCH_LOG.md); the scope file groups CHIP with settings 'null or not credible' (PROJECT_SCOPE.md).",
    "The dose note says the schedule table has '51 state schedules' (experiments/datasets/DOSE_SCHEDULE_DATASETS_20261028.md:197); the README says 30 states charge a premium and 21 charge none, 306 rows (experiments/datasets/chip_premiums/README.md:10)."
   ]
  },
@@ -2943,7 +2899,7 @@
   ],
   "superseded": [],
   "inconsistencies": [
-   "MULTI_RULE_DATASETS_20261027.md lists the HAC Reduction Program as 'Author download (sites block scripts)' (experiments/datasets/MULTI_RULE_DATASETS_20261027.md:135), while its fifth round (same file) and the README report it built from the NBER mirror; manuscript/TODO.md:1744 still lists it as a blocked download.",
+   "MULTI_RULE_DATASETS_20261027.md lists the HAC Reduction Program as 'Author download (sites block scripts)' (experiments/datasets/MULTI_RULE_DATASETS_20261027.md:135), while its fifth round (same file) and the README report it built from the NBER mirror; manuscript/TODO.md still lists it as a blocked download.",
    "README says the 52 files total 101.6 MB (experiments/datasets/cms_hacrp/README.md:148); the 2026-11-11 catalog says 'in hand (53 files)' (experiments/datasets/the 2026-11-11 catalog:146)."
   ]
  },
@@ -3364,14 +3320,7 @@
   ],
   "superseded": [],
   "inconsistencies": [
-   {
-    "issue": "The multi-rule note and the catalogue summarize the local effect as none (-0.12, se 0.30), which is the 1997 round only. The README table shows +0.95 (0.23) with covariates in the 2006 round, about four standard errors from zero, which it attributes to wood smoke without testing.",
-    "sources": [
-     "experiments/datasets/MULTI_RULE_DATASETS_20261027.md:199",
-     "experiments/datasets/catalog/CATALOG_20261111.md:154",
-     "experiments/datasets/epa_pm25/README.md:173"
-    ]
-   }
+   "The multi-rule note and the catalogue summarize the local effect as none (-0.12, se 0.30), which is the 1997 round only. The README table shows +0.95 (0.23) with covariates in the 2006 round, about four standard errors from zero, which it attributes to wood smoke without testing. [experiments/datasets/MULTI_RULE_DATASETS_20261027.md:199; experiments/datasets/catalog/CATALOG_20261111.md:154; experiments/datasets/epa_pm25/README.md:173]"
   ]
  },
  {
@@ -3515,13 +3464,7 @@
   ],
   "superseded": [],
   "inconsistencies": [
-   {
-    "issue": "The multi-rule note lists E-Rate discount bands as public and not built yet, but its own third-round table lists erate as built with a 309,351-application rule check.",
-    "sources": [
-     "experiments/datasets/MULTI_RULE_DATASETS_20261027.md:231",
-     "experiments/datasets/MULTI_RULE_DATASETS_20261027.md:89"
-    ]
-   }
+   "The multi-rule note lists E-Rate discount bands as public and not built yet, but its own third-round table lists erate as built with a 309,351-application rule check. [experiments/datasets/MULTI_RULE_DATASETS_20261027.md:231; experiments/datasets/MULTI_RULE_DATASETS_20261027.md:89]"
   ]
  },
  {
@@ -3913,21 +3856,10 @@
    "The 2015 change of thresholds is handled by regime, with the margin measured against each regime's own thresholds."
   ],
   "superseded": [
-   {
-    "claim": "Decision (author, 2026-10-28): continuous outcomes only, which excluded bank failure.",
-    "correction": "Binary outcomes are allowed again for the two-score work, with a logit in each arm.",
-    "date": "2026-12-15",
-    "source": "experiments/datasets/MULTI_RULE_DATASETS_20261027.md:178"
-   }
+   "Decision (author, 2026-10-28): continuous outcomes only, which excluded bank failure. Corrected 2026-12-15: Binary outcomes are allowed again for the two-score work, with a logit in each arm. [experiments/datasets/MULTI_RULE_DATASETS_20261027.md:178]"
   ],
   "inconsistencies": [
-   {
-    "issue": "The task board summarizes the FDIC capital result as flat, while the README reports a raw 3.8 point lower loan growth just below the threshold (which it reads as pre-existing) and the estimator note attributes the edge result to bunching.",
-    "sources": [
-     "manuscript/TODO.md:1734",
-     "experiments/datasets/fdic_capital/README.md:305"
-    ]
-   }
+   "The task board summarizes the FDIC capital result as flat, while the README reports a raw 3.8 point lower loan growth just below the threshold (which it reads as pre-existing) and the estimator note attributes the edge result to bunching. [manuscript/TODO.md; experiments/datasets/fdic_capital/README.md:305]"
   ]
  },
  {
@@ -4169,13 +4101,13 @@
    "No separate write-up of the estimator run exists beyond one table row and one log bullet."
   ],
   "verdict": {
-   "status": "judged unfit by agents after estimating an effect",
-   "reason": "Agent reading: the local effect is real (about 3 points) but the two-score estimator goes to the edge because few units sit inside the trimmed region. No file says the source was dropped; the folder stays in hand.",
-   "date": "2026-10-29",
-   "by": "agent",
-   "quote": "edge: only 7% of the evaluation fold is inside the trim",
-   "file": "experiments/datasets/MULTI_RULE_DATASETS_20261027.md",
-   "under": "Sixth round: treatments with documented effects (2026-10-29)"
+   "status": "kept as a candidate",
+   "reason": "Left in for now: an end of the range is not enough to rule it out. The local effect is real (about 3 points). The estimator was only run at zero cost, and only 7 percent of the evaluation fold was inside the trim, which is why it went to the end.",
+   "date": "2027-01-01",
+   "by": "author",
+   "quote": "No, not enough for now. It's fine to leave them in for now.",
+   "file": "RESEARCH_LOG.md",
+   "under": "2027-01-01 - A best threshold at an end of the range does not rule a data source out (Claude)"
   },
   "reason_tags": [
    "best threshold at an end",
@@ -4202,6 +4134,13 @@
     "quote": "Author: \"Note that we now have abilitiy to deal with binary Y\"",
     "file": "PROJECT_SCOPE.md",
     "under": "Decision history"
+   },
+   {
+    "decision": "A best threshold at an end of the range does not by itself rule a source out; it stays in for now.",
+    "date": "2027-01-01",
+    "quote": "No, not enough for now. It's fine to leave them in for now.",
+    "file": "RESEARCH_LOG.md",
+    "under": "2027-01-01 - A best threshold at an end of the range does not rule a data source out (Claude)"
    }
   ],
   "choices": [
@@ -4213,7 +4152,9 @@
    "Interior requirement: an estimated best threshold at the edge of the allowed range counts as a failure; the README proposes shifts of plus or minus 30 points around the deployed threshold as the allowed box, and the box used in the run is not recorded.",
    "Period: the voucher years (to 2005) and later years are pooled; the jump differs between them (+1.91 against +4.11)."
   ],
-  "superseded": [],
+  "superseded": [
+   "Agents judged this source unfit on 2026-10-29 because the best threshold is at an end of the range. On 2027-01-01 the author decided that this is not enough."
+  ],
   "inconsistencies": [
    "experiments/datasets/catalog/CATALOG_20261111.md:31 says 'edge: too few near the threshold', while experiments/datasets/MULTI_RULE_DATASETS_20261027.md:196 reports that only 7 percent of the evaluation fold is inside the trim and experiments/datasets/fl_grades_2002/README.md:11 counts 338 school-years (129 F) within 10 points and 722 within 20. The files do not say how the 7 percent was computed or how it relates to those counts."
   ]
@@ -4720,28 +4661,11 @@
    "Only cost c = 0 is recorded for the estimator run."
   ],
   "superseded": [
-   {
-    "claim": "Decision (author, 2026-10-28): continuous outcomes only, which excluded gainful-employment closure.",
-    "correction": "Binary outcomes are allowed again for the two-score work, with a logit in each arm.",
-    "date": "2026-12-15",
-    "source": "experiments/datasets/MULTI_RULE_DATASETS_20261027.md:178"
-   }
+   "Decision (author, 2026-10-28): continuous outcomes only, which excluded gainful-employment closure. Corrected 2026-12-15: Binary outcomes are allowed again for the two-score work, with a logit in each arm. [experiments/datasets/MULTI_RULE_DATASETS_20261027.md:178]"
   ],
   "inconsistencies": [
-   {
-    "issue": "The multi-rule note says the continuous-outcomes-only decision of 2026-10-28 drops gainful-employment closure, but the estimator note of the same date reports a run of the two-score estimator on closure, and the catalogue lists closure as an outcome.",
-    "sources": [
-     "experiments/datasets/MULTI_RULE_DATASETS_20261027.md:182",
-     "experiments/datasets/simulations/TWO_SCORE_ESTIMATOR_20261027.md:237"
-    ]
-   },
-   {
-    "issue": "The binary-outcome routes note rejects this source for a binary outcome because n is 1.8 thousand, but the two-score loaders have 7,065 programs; 1,798 is the single-score loader.",
-    "sources": [
-     "experiments/datasets/BINARY_OUTCOME_ROUTES_20261110.md:27",
-     "experiments/datasets/gainful_employment/README.md:11"
-    ]
-   }
+   "The multi-rule note says the continuous-outcomes-only decision of 2026-10-28 drops gainful-employment closure, but the estimator note of the same date reports a run of the two-score estimator on closure, and the catalogue lists closure as an outcome. [experiments/datasets/MULTI_RULE_DATASETS_20261027.md:182; experiments/datasets/simulations/TWO_SCORE_ESTIMATOR_20261027.md:237]",
+   "The binary-outcome routes note rejects this source for a binary outcome because n is 1.8 thousand, but the two-score loaders have 7,065 programs; 1,798 is the single-score loader. [experiments/datasets/BINARY_OUTCOME_ROUTES_20261110.md:27; experiments/datasets/gainful_employment/README.md:11]"
   ]
  },
  {
@@ -5045,19 +4969,7 @@
    "The first grading rule read 'Final Answer' followed by 'Answer: E' on a later line as no answer; it was fixed before the reported numbers."
   ],
   "inconsistencies": [
-   {
-    "text": "manuscript/online_settings.tex still lists MATH as the second problem set; the log (2026-12-16) says MATH was replaced by MMLU-Pro and 'The note still says MATH'.",
-    "quotes": [
-     {
-      "quote": "note still says MATH.",
-      "source": "RESEARCH_LOG.md:126"
-     },
-     {
-      "quote": "2. Model cascade & GSM8K (8{,}792 problems), MATH (12{,}500) & average surprisal of the small model's answer",
-      "source": "manuscript/online_settings.tex:434"
-     }
-    ]
-   }
+   "manuscript/online_settings.tex still lists MATH as the second problem set; the log (2026-12-16) says MATH was replaced by MMLU-Pro and 'The note still says MATH'."
   ],
   "location": "experiments/runs/cascade_* (generated on the cluster, not tracked)"
  },
@@ -5257,13 +5169,13 @@
    "The cost grid of the estimator is only partly written down (the note states the result for costs below 0.2)."
   ],
   "verdict": {
-   "status": "judged unfit by agents after estimating an effect",
-   "reason": "The README rates the fit good for the rule and the jump, but the estimator note finds the best threshold at an end because the effect is nearly constant across the score. This is the agent's reading.",
-   "date": "2026-10-29",
-   "by": "agent",
-   "quote": "edge: nearly constant effect (2026-10-29)",
-   "file": "experiments/datasets/catalog/CATALOG_20261111.md",
-   "under": "Summary table"
+   "status": "kept as a candidate",
+   "reason": "Left in for now: an end of the range is not enough to rule it out. The rule and the jump are clean. The fitted effect is nearly the same at every score, so the best rule treats all hospitals when the cost is below 0.2 and none above.",
+   "date": "2027-01-01",
+   "by": "author",
+   "quote": "No, not enough for now. It's fine to leave them in for now.",
+   "file": "RESEARCH_LOG.md",
+   "under": "2027-01-01 - A best threshold at an end of the range does not rule a data source out (Claude)"
   },
   "reason_tags": [
    "best threshold at an end"
@@ -5282,6 +5194,13 @@
     "quote": "The author chose \"keep with a note\" for the files taken",
     "file": "RESEARCH_LOG.md",
     "under": "2026-11-02 - Decision: keep the NBER-mirror files, with a note; no new NBER fetches (Claude)"
+   },
+   {
+    "decision": "A best threshold at an end of the range does not by itself rule a source out; it stays in for now.",
+    "date": "2027-01-01",
+    "quote": "No, not enough for now. It's fine to leave them in for now.",
+    "file": "RESEARCH_LOG.md",
+    "under": "2027-01-01 - A best threshold at an end of the range does not rule a data source out (Claude)"
    }
   ],
   "choices": [
@@ -5292,15 +5211,11 @@
    "The lagged outcome is off by default; turning it on raises the outcome R-squared from 0.56 to 0.82 but it is itself treated.",
    "Covariates come from the IPPS Impact File for the same year, which is an older-data projection, to avoid using components of the eligibility computation."
   ],
-  "superseded": [],
+  "superseded": [
+   "Agents judged this source unfit on 2026-10-29 because the best threshold is at an end of the range. On 2027-01-01 the author decided that this is not enough."
+  ],
   "inconsistencies": [
-   {
-    "issue": "The README rates the fit good and cites a large effect, while the sixth-round lesson in the multi-rule note says 340B fails the requirement of an effect that varies across units. They use different criteria (fit of rule and jump versus an interior best threshold).",
-    "sources": [
-     "experiments/datasets/hospital_340b/README.md:14",
-     "experiments/datasets/MULTI_RULE_DATASETS_20261027.md:203"
-    ]
-   }
+   "The README rates the fit good and cites a large effect, while the sixth-round lesson in the multi-rule note says 340B fails the requirement of an effect that varies across units. They use different criteria (fit of rule and jump versus an interior best threshold). [experiments/datasets/hospital_340b/README.md:14; experiments/datasets/MULTI_RULE_DATASETS_20261027.md:203]"
   ]
  },
  {
@@ -5458,13 +5373,7 @@
   ],
   "superseded": [],
   "inconsistencies": [
-   {
-    "issue": "The README says the author's example of 16 for a 2024 state report matches FY 2023 in the applicant tables, while the table gives 17 for FY 2024, so the author's example and the FY 2024 data disagree.",
-    "sources": [
-     "experiments/datasets/hrsa_hpsa/README.md:65",
-     "experiments/datasets/hrsa_hpsa/README.md:57"
-    ]
-   }
+   "The README says the author's example of 16 for a 2024 state report matches FY 2023 in the applicant tables, while the table gives 17 for FY 2024, so the author's example and the FY 2024 data disagree. [experiments/datasets/hrsa_hpsa/README.md:65; experiments/datasets/hrsa_hpsa/README.md:57]"
   ]
  },
  {
@@ -6234,25 +6143,34 @@
    "R-squared of the score on covariates not recorded here."
   ],
   "verdict": {
-   "status": "judged unfit by agents after estimating an effect",
-   "reason": "Best threshold is at the boundary at full sample size; the earlier interior at 250k did not survive.",
-   "date": "2026-09-01",
-   "by": "agent",
-   "quote": "**boundary** at full n (the 250k interior does not survive) — see RESEARCH_LOG.",
-   "file": "experiments/datasets/lending_roi/adapter.py",
-   "under": ""
+   "status": "kept as a candidate",
+   "reason": "Left in for now: an end of the range is not enough to rule it out. Zero is the only cost on record. At the full sample size the best threshold is at an end; the interior one at 250,000 loans did not survive.",
+   "date": "2027-01-01",
+   "by": "author",
+   "quote": "No, not enough for now. It's fine to leave them in for now.",
+   "file": "RESEARCH_LOG.md",
+   "under": "2027-01-01 - A best threshold at an end of the range does not rule a data source out (Claude)"
   },
   "reason_tags": [
    "best threshold at an end"
   ],
-  "author_decisions": [],
+  "author_decisions": [
+   {
+    "decision": "A best threshold at an end of the range does not by itself rule a source out; it stays in for now.",
+    "date": "2027-01-01",
+    "quote": "No, not enough for now. It's fine to leave them in for now.",
+    "file": "RESEARCH_LOG.md",
+    "under": "2027-01-01 - A best threshold at an end of the range does not rule a data source out (Claude)"
+   }
+  ],
   "choices": [
    "Outcome is total payment relative to funded amount on completed loans only (still-current loans dropped).",
    "Working sample 250k versus full n changes interior to boundary.",
    "Cost c = 0."
   ],
   "superseded": [
-   "2026-09-01: 250k screen \"interior (phi about 24)\" replaced by the full-n boundary in the same entry."
+   "2026-09-01: 250k screen \"interior (phi about 24)\" replaced by the full-n boundary in the same entry.",
+   "Agents judged this source unfit on 2026-09-01 because the best threshold is at an end of the range. On 2027-01-01 the author decided that this is not enough."
   ],
   "inconsistencies": [
    "CATALOG notes lending_roi has no README and n not stated; the log gives 884,662 for the full-n gate."
@@ -6599,25 +6517,13 @@
    "Utility support rule changed on 2026-12-07 to require today's dose supported too; before that a few hospitals gave a +526 log point mean in one rotation (-0.08 without them)."
   ],
   "superseded": [
-   {
-    "claim": "Verdict 'sticks' with exit down 0.9 to 2.6 points and cases up 3 to 10%.",
-    "claim_date": "2026-10-28",
-    "corrected": "Set aside from the draft; placebos show only removing DSH (about -6% cases) stands out from leakage.",
-    "corrected_date": "2026-12-07",
-    "source": "RESEARCH_LOG.md:891"
-   },
-   {
-    "claim": "Only continuous outcomes are considered (exit is binary).",
-    "claim_date": "2026-11-12",
-    "corrected": "Binary outcomes allowed.",
-    "corrected_date": "2026-12-05",
-    "source": "RESEARCH_LOG.md:1362"
-   }
+   "2026-10-28: Verdict 'sticks' with exit down 0.9 to 2.6 points and cases up 3 to 10%. Corrected 2026-12-07: Set aside from the draft; placebos show only removing DSH (about -6% cases) stands out from leakage. [RESEARCH_LOG.md]",
+   "2026-11-12: Only continuous outcomes are considered (exit is binary). Corrected 2026-12-05: Binary outcomes allowed. [RESEARCH_LOG.md]"
   ],
   "inconsistencies": [
-   "Exit effect at an 8% add-on is -2.4 to -2.6 points in the dose note (experiments/datasets/DOSE_SCHEDULE_DATASETS_20261028.md:58) and -2.4 to -2.9 in the log of 2026-12-05 (RESEARCH_LOG.md:1367).",
-   "The author asked on 2026-11-02 that medicare_dsh get the NBER note and download guard (RESEARCH_LOG.md:5101, still open in manuscript/TODO.md:1741); the README lists the NBER URLs without a note (experiments/datasets/medicare_dsh/README.md:188).",
-   "The log of 2026-11-19 says DSH is set aside (RESEARCH_LOG.md:2680), while the scope file of 2026-12-08 says no setting is recorded as set aside (RESEARCH_LOG.md:617).",
+   "Exit effect at an 8% add-on is -2.4 to -2.6 points in the dose note (experiments/datasets/DOSE_SCHEDULE_DATASETS_20261028.md:58) and -2.4 to -2.9 in the log of 2026-12-05 (RESEARCH_LOG.md).",
+   "The author asked on 2026-11-02 that medicare_dsh get the NBER note and download guard (RESEARCH_LOG.md, still open in manuscript/TODO.md); the README lists the NBER URLs without a note (experiments/datasets/medicare_dsh/README.md:188).",
+   "The log of 2026-11-19 says DSH is set aside (RESEARCH_LOG.md), while the scope file of 2026-12-08 says no setting is recorded as set aside (RESEARCH_LOG.md).",
    "README header says 'usable but weaker than the MA benchmarks' (experiments/datasets/medicare_dsh/README.md:14); the dose note ranks DSH above MA benchmarks, which it labels weak (experiments/datasets/DOSE_SCHEDULE_DATASETS_20261028.md:60)."
   ]
  },
@@ -6752,7 +6658,7 @@
   ],
   "superseded": [],
   "inconsistencies": [
-   "README says nothing was fetched from data.nber.org (experiments/datasets/medicare_ime/README.md:147), while the Impact Files it reads (FY 2005-2024) are NBER copies fetched by medicare_dsh on 2026-10-28 (experiments/datasets/medicare_ime/README.md:147); the log of 2026-11-02 says no new NBER fetches and to keep old files with a note (RESEARCH_LOG.md:5103)."
+   "README says nothing was fetched from data.nber.org (experiments/datasets/medicare_ime/README.md:147), while the Impact Files it reads (FY 2005-2024) are NBER copies fetched by medicare_dsh on 2026-10-28 (experiments/datasets/medicare_ime/README.md:147); the log of 2026-11-02 says no new NBER fetches and to keep old files with a note (RESEARCH_LOG.md)."
   ]
  },
  {
@@ -7509,10 +7415,10 @@
    "Group reporters share a score, so sample units are TIN/NPI rows with repeated scores."
   ],
   "superseded": [
-   "The 2026-12-06 log entry gave the utility of removing the MIPS adjustment as +0.9 (without 2020-21 +0.3); on 2026-12-07 it was regenerated with a stricter support rule as +0.8 (+0.2) (RESEARCH_LOG.md:913)."
+   "The 2026-12-06 log entry gave the utility of removing the MIPS adjustment as +0.9 (without 2020-21 +0.3); on 2026-12-07 it was regenerated with a stricter support rule as +0.8 (+0.2) (RESEARCH_LOG.md)."
   ],
   "inconsistencies": [
-   "manuscript/TODO.md lists MIPS as a blocked download from data.cms.gov for the author (manuscript/TODO.md:1744), and the multi-rule note says data.cms.gov returned 403 (experiments/datasets/MULTI_RULE_DATASETS_20261027.md:137), but mips_qpp/download.py fetched the files from data.cms.gov static paths on 2026-12-05 with a robots.txt check."
+   "manuscript/TODO.md lists MIPS as a blocked download from data.cms.gov for the author (manuscript/TODO.md), and the multi-rule note says data.cms.gov returned 403 (experiments/datasets/MULTI_RULE_DATASETS_20261027.md:137), but mips_qpp/download.py fetched the files from data.cms.gov static paths on 2026-12-05 with a robots.txt check."
   ]
  },
  {
@@ -7648,19 +7554,7 @@
    "The first grading rule read 'Final Answer' followed by 'Answer: E' on a later line as no answer; it was fixed before the reported numbers."
   ],
   "inconsistencies": [
-   {
-    "text": "manuscript/online_settings.tex still lists MATH as the second problem set; the log (2026-12-16) says MATH was replaced by MMLU-Pro and 'The note still says MATH'.",
-    "quotes": [
-     {
-      "quote": "note still says MATH.",
-      "source": "RESEARCH_LOG.md:126"
-     },
-     {
-      "quote": "2. Model cascade & GSM8K (8{,}792 problems), MATH (12{,}500) & average surprisal of the small model's answer",
-      "source": "manuscript/online_settings.tex:434"
-     }
-    ]
-   }
+   "manuscript/online_settings.tex still lists MATH as the second problem set; the log (2026-12-16) says MATH was replaced by MMLU-Pro and 'The note still says MATH'."
   ],
   "location": "experiments/runs/cascade_* (generated on the cluster, not tracked)"
  },
@@ -7838,8 +7732,8 @@
   ],
   "inconsistencies": [
    "the 2026-11-11 catalog:276 says the note quotes 1,723 as the improvement sample while the README gives 1,723 for load(years=ALL_YEARS) and says it did not resolve which is right; the README says load() is the improvement sample, so the two probably agree (experiments/datasets/nc_ayp/README.md:11 and :96).",
-   "Rule agreement is given as 88% (MULTI_RULE_DATASETS_20261027.md:198) for all years and as 97 to 98% for clean years; the log (RESEARCH_LOG.md:5115) says 'reproduce the published rule to 88-100%'. These are different samples, not a contradiction, but the headline figure depends on the years.",
-   "The log (RESEARCH_LOG.md:5115) calls the jump 'real'; the README (nc_ayp/README.md:219) says it is significant with covariates in 2004-2010 and 'positive but imprecise' in the main years alone."
+   "Rule agreement is given as 88% (MULTI_RULE_DATASETS_20261027.md:198) for all years and as 97 to 98% for clean years; the log (RESEARCH_LOG.md) says 'reproduce the published rule to 88-100%'. These are different samples, not a contradiction, but the headline figure depends on the years.",
+   "The log (RESEARCH_LOG.md) calls the jump 'real'; the README (nc_ayp/README.md:219) says it is significant with covariates in 2004-2010 and 'positive but imprecise' in the main years alone."
   ]
  },
  {
@@ -8051,7 +7945,7 @@
   ],
   "superseded": [],
   "inconsistencies": [
-   "RESEARCH_LOG.md:5279 says both rules reproduce '100% of the published values for 2018-2025', while experiments/datasets/nc_school_grades/README.md:172 records one published score in 15,072 that the score rule misses (school 200350 in 2022; the grade is unaffected).",
+   "RESEARCH_LOG.md says both rules reproduce '100% of the published values for 2018-2025', while experiments/datasets/nc_school_grades/README.md:172 records one published score in 15,072 that the score rule misses (school 200350 in 2022; the grade is unaffected).",
    "For the low-performing estimate, experiments/datasets/simulations/TWO_SCORE_ESTIMATOR_20261027.md:202 gives bootstrap standard deviations of 2.5 and 3.5 points, while experiments/writeups/two_score_settings/two_score_settings.tex:220 shows the four fold rotations spread over 52.9 to 73.3 for the first threshold; the two stability measures disagree sharply and the files do not reconcile them.",
    "experiments/datasets/MULTI_RULE_DATASETS_20261027.md:83 labels the sample 12,425 school-years (2018-2025), while experiments/datasets/nc_school_grades/README.md:11 says the sample covers spring 2018, 2019 and 2022-2024 with the outcome observed (2025 appears only as an outcome year)."
   ]
@@ -8168,7 +8062,7 @@
   ],
   "superseded": [],
   "inconsistencies": [
-   "The README says the local copy holds about 12 GB in data/raw (experiments/datasets/nc_sentencing/README.md:17), while experiments/datasets/STORAGE.md:28 and RESEARCH_LOG.md:2882 say the local data folder was removed on 2026-11-18 (archived on Dropbox)."
+   "The README says the local copy holds about 12 GB in data/raw (experiments/datasets/nc_sentencing/README.md:17), while experiments/datasets/STORAGE.md:28 and RESEARCH_LOG.md say the local data folder was removed on 2026-11-18 (archived on Dropbox)."
   ]
  },
  {
@@ -8574,7 +8468,7 @@
    "The 2026-10-27 'Waiting for the author' table lists nursing_homes as blocked ('data.cms.gov denies scripts', experiments/datasets/MULTI_RULE_DATASETS_20261027.md:223); the fifth round of 2026-10-28 built it from the NBER mirror (the 2026-11-11 catalog says the README matches the fifth round)."
   ],
   "inconsistencies": [
-   "manuscript/TODO.md still lists nursing_homes among 'Author downloads for the remaining datasets' (manuscript/TODO.md:1671), although the folder was built and run on 2026-10-28.",
+   "manuscript/TODO.md still lists nursing_homes among 'Author downloads for the remaining datasets' (manuscript/TODO.md), although the folder was built and run on 2026-10-28.",
    "the 2026-11-11 catalog records the same disagreement between the multi-rule note's waiting table and its fifth round (experiments/datasets/the 2026-11-11 catalog:221)."
   ]
  },
@@ -8787,7 +8681,7 @@
   ],
   "superseded": [],
   "inconsistencies": [
-   "RESEARCH_LOG.md:5166 says the A/B result is a 'higher threshold and more weight on progress in every rotation', while the table at experiments/writeups/two_score_settings/two_score_settings.tex:262 gives rotation thresholds from -0.9 to 12.4 for fixed weights and -4.1 to 9.9 for chosen weights, so at least one rotation is below the deployed threshold.",
+   "RESEARCH_LOG.md says the A/B result is a 'higher threshold and more weight on progress in every rotation', while the table at experiments/writeups/two_score_settings/two_score_settings.tex:262 gives rotation thresholds from -0.9 to 12.4 for fixed weights and -4.1 to 9.9 for chosen weights, so at least one rotation is below the deployed threshold.",
    "experiments/datasets/nyc_progress_reports/README.md:11 says the main loader has 397 D or F school-years while experiments/datasets/nyc_progress_reports/README.md:279 speaks of 456 D/F school-years; the second is probably the sample of the no-grade-next-year loader (4,746), but the README does not say.",
    "experiments/datasets/nyc_progress_reports/README.md:9 lists 63 covariate columns for the loaders while experiments/writeups/two_score_settings/two_score_settings.tex:248 lists 62 for the A/B two-score page; the difference is not explained."
   ]
@@ -9240,12 +9134,12 @@
   ],
   "verdict": {
    "status": "in a side-project note",
-   "reason": "Main experiment of the online student project (settings note, scope file, log). The first stage was fixed on 2026-12-06 after the settings-only R^2 of 0.047 failed the agent's 0.1 floor; the 2026-12-07 task board entry says a quadratic fit limited to the overlap has the lowest regret of the rules compared.",
+   "reason": "Main experiment of the online student project (settings note, scope file, log). The first stage was fixed on 2026-12-06 after the settings-only R^2 of 0.047 failed the agent's 0.1 floor. In the replay of 2026-12-07 the quadratic fit with moves limited to the overlap did best at 128,000 units (regret 54, se 3).",
    "date": "2026-12-07",
    "by": "agent",
-   "quote": "In the retrieval experiment (20,000 units), a quadratic fit limited to the overlap",
-   "file": "manuscript/TODO.md",
-   "under": "Side projects: current status"
+   "quote": "| quad-tr | 15 / 30 / 43 / **54 (3)** | 23 (22-23) |",
+   "file": "RESEARCH_LOG.md",
+   "under": "2026-12-07 - Adaptive retrieval: Sieve-SGD and a move limited to the overlap (Claude)"
   },
   "reason_tags": [],
   "author_decisions": [
@@ -9291,28 +9185,8 @@
    "2026-12-06 pilot replay regrets (settings, raw Q: 29, 61, 175, 489) were for the first stage later replaced; the pool entry of 2026-12-07 gives regrets with the adopted first stage."
   ],
   "inconsistencies": [
-   {
-    "text": "The log gives the quadratic rule's pool regret at 128k as 59 (se 6) in the 2026-12-07 pool entry and 85 (se 9) in the later sieve entry; the second entry says this is noise between independent replays of the same rule and compares only within its own table.",
-    "quotes": [
-     {
-      "quote": "- regret 13 / 27 / 39 / 59 (se 1 / 3 / 5 / 6) at N = 2k / 8k / 32k / 128k;",
-      "source": "RESEARCH_LOG.md:951"
-     },
-     {
-      "quote": "| quad | 14 / 30 / 40 / 85 (9) | 22 (21-23) |",
-      "source": "RESEARCH_LOG.md:826"
-     }
-    ]
-   },
-   {
-    "text": "online_settings.tex describes the retrieval pool as drawn from PopQA's 14,000 questions with an 8B model; the runs used 500 pilot questions and 5,000 pool questions (log 2026-12-07).",
-    "quotes": [
-     {
-      "quote": "1. Adaptive retrieval & PopQA (14{,}000 questions about entities, with popularity)",
-      "source": "manuscript/online_settings.tex:433"
-     }
-    ]
-   }
+   "The log gives the quadratic rule's pool regret at 128k as 59 (se 6) in the 2026-12-07 pool entry and 85 (se 9) in the later sieve entry; the second entry says this is noise between independent replays of the same rule and compares only within its own table.",
+   "online_settings.tex describes the retrieval pool as drawn from PopQA's 14,000 questions with an 8B model; the runs used 500 pilot questions and 5,000 pool questions (log 2026-12-07)."
   ],
   "location": "experiments/runs/popqa_pilot and popqa_pool (generated on the cluster, not tracked)"
  },
@@ -9416,7 +9290,7 @@
   ],
   "superseded": [],
   "inconsistencies": [
-   "RESEARCH_LOG.md:4029 gives 349k resolved loans and the ROUTES note n = 348,792 (README: 349,332 resolved, 348,792 with complete covariates); a rounding difference, not a conflict."
+   "RESEARCH_LOG.md gives 349k resolved loans and the ROUTES note n = 348,792 (README: 349,332 resolved, 348,792 with complete covariates); a rounding difference, not a conflict."
   ]
  },
  {
@@ -9498,7 +9372,7 @@
   ],
   "superseded": [],
   "inconsistencies": [
-   "RESEARCH_LOG.md:4028 says chile_cae and seer_oncotype are 'the candidates that meet every criterion', while experiments/datasets/BINARY_OUTCOME_DATASETS_20261111.md:68 says criterion 3 (a binary outcome that is not rare) is doubtful for breast-cancer death."
+   "RESEARCH_LOG.md says chile_cae and seer_oncotype are 'the candidates that meet every criterion', while experiments/datasets/BINARY_OUTCOME_DATASETS_20261111.md:68 says criterion 3 (a binary outcome that is not rare) is doubtful for breast-cancer death."
   ]
  },
  {
@@ -9876,11 +9750,11 @@
    "Folds are drawn by facility; covariates include the baseline-period readmission rate."
   ],
   "superseded": [
-   "The 2026-12-06 log entry's numbers (placebo +0.23 to +3.26 pp; readmission +0.25 to +0.59 pp for partial cuts) were regenerated on 2026-12-07 with a stricter support rule; the README and the dose note quote the new numbers (placebo +1.81 became +1.85) (RESEARCH_LOG.md:910).",
-   "The words 'fails' and 'not credible' in the 2026-12-06 and 2026-12-07 entries and the README were declared the agent's reading, not a screen, by the author's 2026-12-08 decision (RESEARCH_LOG.md:592)."
+   "The 2026-12-06 log entry's numbers (placebo +0.23 to +3.26 pp; readmission +0.25 to +0.59 pp for partial cuts) were regenerated on 2026-12-07 with a stricter support rule; the README and the dose note quote the new numbers (placebo +1.81 became +1.85) (RESEARCH_LOG.md).",
+   "The words 'fails' and 'not credible' in the 2026-12-06 and 2026-12-07 entries and the README were declared the agent's reading, not a screen, by the author's 2026-12-08 decision (RESEARCH_LOG.md)."
   ],
   "inconsistencies": [
-   "README quotes placebo effects of +0.24 to +3.31 pp and readmission effects of +0.25 to +0.60 pp for partial cuts (experiments/datasets/snf_vbp/README.md:73), while the 2026-12-06 log entry says +0.25 to +0.59 and +0.23 to +3.26 (RESEARCH_LOG.md:982); the log says earlier entries keep the old numbers.",
+   "README quotes placebo effects of +0.24 to +3.31 pp and readmission effects of +0.25 to +0.60 pp for partial cuts (experiments/datasets/snf_vbp/README.md:73), while the 2026-12-06 log entry says +0.25 to +0.59 and +0.23 to +3.26 (RESEARCH_LOG.md); the log says earlier entries keep the old numbers.",
    "The dose note still says 'adapter not built' in the SNF VBP download row (experiments/datasets/DOSE_SCHEDULE_DATASETS_20261028.md:130) although the adapter was built the same day."
   ]
  },
@@ -10292,7 +10166,7 @@
   "superseded": [],
   "inconsistencies": [
    "The README header says 'Fit: moderate' (experiments/datasets/title1/README.md:14) while the scan note and the catalogue say 'does not stick' (experiments/datasets/DOSE_SCHEDULE_DATASETS_20261028.md:61; experiments/datasets/catalog/CATALOG_20261111.md:65).",
-   "The 2026-10-28 log entry says title1 was 'still being built and are not committed' (RESEARCH_LOG.md:5201), yet the README rule check and catalogue notes carry the same date 2026-10-28."
+   "The 2026-10-28 log entry says title1 was 'still being built and are not committed' (RESEARCH_LOG.md), yet the README rule check and catalogue notes carry the same date 2026-10-28."
   ]
  },
  {
@@ -10441,13 +10315,13 @@
    "2016 ratings and the 2015 next-year outcome (2016 summaries unavailable)"
   ],
   "verdict": {
-   "status": "judged unfit by agents after estimating an effect",
-   "reason": "The agent reported the estimator goes to the edge with disagreeing rotations. The files give no specific reason for Texas; the general lesson lists only 340B, Florida F, NC AYP and EPA by condition. The local jump of about +1 point is small and not significant at 5% in levels.",
-   "date": "2026-10-29",
-   "by": "agent",
-   "quote": "| edge, rotations disagree |",
-   "file": "experiments/datasets/MULTI_RULE_DATASETS_20261027.md",
-   "under": "Sixth round: treatments with documented effects (2026-10-29)"
+   "status": "kept as a candidate",
+   "reason": "Left in for now: an end of the range is not enough to rule it out. The estimator was only run at zero cost, without a bootstrap, and its four rotations disagreed. The local jump is small (about 1 point) and significant at 5% only for the change in the index.",
+   "date": "2027-01-01",
+   "by": "author",
+   "quote": "No, not enough for now. It's fine to leave them in for now.",
+   "file": "RESEARCH_LOG.md",
+   "under": "2027-01-01 - A best threshold at an end of the range does not rule a data source out (Claude)"
   },
   "reason_tags": [
    "best threshold at an end"
@@ -10459,6 +10333,13 @@
     "quote": "At the author's request (\"more good datasets, where the treatment does have a reasonable",
     "file": "experiments/datasets/MULTI_RULE_DATASETS_20261027.md",
     "under": "Sixth round: treatments with documented effects (2026-10-29)"
+   },
+   {
+    "decision": "A best threshold at an end of the range does not by itself rule a source out; it stays in for now.",
+    "date": "2027-01-01",
+    "quote": "No, not enough for now. It's fine to leave them in for now.",
+    "file": "RESEARCH_LOG.md",
+    "under": "2027-01-01 - A best threshold at an end of the range does not rule a data source out (Claude)"
    }
   ],
   "choices": [
@@ -10470,9 +10351,11 @@
    "Estimator run at cost 0 with a policy box of -5 to +5 index points; other costs are not recorded.",
    "The two-score pair (achievement-or-progress, gaps-and-readiness) rather than three scores."
   ],
-  "superseded": [],
+  "superseded": [
+   "Agents judged this source unfit on 2026-10-29 because the best threshold is at an end of the range. On 2027-01-01 the author decided that this is not enough."
+  ],
   "inconsistencies": [
-   "RESEARCH_LOG.md:5115-5116 says all but EPA 'show a real local jump' including 'Texas IR +1'; experiments/datasets/tx_index_2013/README.md:396 says the level estimates are not significant at 5%."
+   "RESEARCH_LOG.md says all but EPA 'show a real local jump' including 'Texas IR +1'; experiments/datasets/tx_index_2013/README.md:396 says the level estimates are not significant at 5%."
   ]
  },
  {
@@ -10897,31 +10780,13 @@
    "The utility goal is the cost side only (fewer weeks paid at today's spending); a welfare goal would need an assumed parameter (scope file)."
   ],
   "superseded": [
-   {
-    "claim": "Weeks paid fall 2.3 to 3.5 at 60% of the cap, U(0.6) = -3.1, and the budget-neutral cap 0.85 with rate x1.86 lowers weeks by 0.32; verdict 'sticks'.",
-    "claim_date": "2026-11-02",
-    "corrected": "Replaced by the main specification: -2.2 to -4.5 at 60%; estimates below 60% not robust; family redesign shows no clear gain.",
-    "corrected_date": "2026-11-19",
-    "source": "experiments/datasets/DOSE_SCHEDULE_DATASETS_20261028.md:54"
-   },
-   {
-    "claim": "The free (no family) budget-neutral UI schedule holds up under cross-evaluation.",
-    "claim_date": "2026-11-12",
-    "corrected": "Does not survive the new specification.",
-    "corrected_date": "2026-11-19",
-    "source": "RESEARCH_LOG.md:2283"
-   },
-   {
-    "claim": "Earnings in dollars after the claim as a UI outcome (+1,341 to +1,614 a quarter at 60% of rates).",
-    "claim_date": "2026-12-06",
-    "corrected": "Reported as leakage because the same model gives +1,387 before the claim.",
-    "corrected_date": "2026-12-07",
-    "source": "RESEARCH_LOG.md:1118"
-   }
+   "2026-11-02: Weeks paid fall 2.3 to 3.5 at 60% of the cap, U(0.6) = -3.1, and the budget-neutral cap 0.85 with rate x1.86 lowers weeks by 0.32; verdict 'sticks'. Corrected 2026-11-19: Replaced by the main specification: -2.2 to -4.5 at 60%; estimates below 60% not robust; family redesign shows no clear gain. [experiments/datasets/DOSE_SCHEDULE_DATASETS_20261028.md:54]",
+   "2026-11-12: The free (no family) budget-neutral UI schedule holds up under cross-evaluation. Corrected 2026-11-19: Does not survive the new specification. [RESEARCH_LOG.md]",
+   "2026-12-06: Earnings in dollars after the claim as a UI outcome (+1,341 to +1,614 a quarter at 60% of rates). Corrected 2026-12-07: Reported as leakage because the same model gives +1,387 before the claim. [RESEARCH_LOG.md]"
   ],
   "inconsistencies": [
-   "The log of 2026-11-19 says UI is the dose-schedule application (RESEARCH_LOG.md:2680), while the scope file records that no setting is chosen (PROJECT_SCOPE.md:332).",
-   "The paper draft reports 3.0 weeks at 70% of today's rate (manuscript/dose_schedule_applications.tex:441); the log gives 2.15 weeks over claimants whose new benefit is supported (RESEARCH_LOG.md:1208); the author left it unchanged on 2026-12-08 (PROJECT_SCOPE.md:338).",
+   "The log of 2026-11-19 says UI is the dose-schedule application (RESEARCH_LOG.md), while the scope file records that no setting is chosen (PROJECT_SCOPE.md).",
+   "The paper draft reports 3.0 weeks at 70% of today's rate (manuscript/dose_schedule_applications.tex:441); the log gives 2.15 weeks over claimants whose new benefit is supported (RESEARCH_LOG.md); the author left it unchanged on 2026-12-08 (PROJECT_SCOPE.md).",
    "README title says 1976-84, while the sample is benefit years begun before 1 January 1984 (experiments/datasets/ui_cwbh/README.md:39).",
    "The dose note table still lists the first-run numbers as the headline for this source (experiments/datasets/DOSE_SCHEDULE_DATASETS_20261028.md:54) with the supersession in the same cell."
   ]
@@ -11457,13 +11322,13 @@
    "Substitution across tracts (credits are capped by state) not measured"
   ],
   "verdict": {
-   "status": "judged unfit by agents after estimating an effect",
-   "reason": "The agent found a real effect (about 4 points) and a known cost, but the effect is the same at every poverty rate from 15 to 35, so the best line is an end of the range at every assumed project value.",
-   "date": "2026-12-16",
-   "by": "agent",
-   "quote": "Verdict: a clean binary example with a known cost, but not one with an interior optimum.",
+   "status": "kept as a candidate",
+   "reason": "Left in for now: an end of the range is not enough to rule it out. The effect is real (about 4 points) and the cost is known. The effect is nearly the same at poverty rates from 15 to 35, so the best line moves from one end to the other as the assumed project value changes.",
+   "date": "2027-01-01",
+   "by": "author",
+   "quote": "No, not enough for now. It's fine to leave them in for now.",
    "file": "RESEARCH_LOG.md",
-   "under": "2026-12-16 - Housing tax credit at 25 percent poverty: a real effect, no interior optimum (Claude)"
+   "under": "2027-01-01 - A best threshold at an end of the range does not rule a data source out (Claude)"
   },
   "reason_tags": [
    "best threshold at an end"
@@ -11482,6 +11347,13 @@
     "quote": "Author: \"find more datasets with binary Y\". List, reasons and first checks:",
     "file": "RESEARCH_LOG.md",
     "under": "2026-12-16 - Third scan for data sets with a binary outcome (Claude)"
+   },
+   {
+    "decision": "A best threshold at an end of the range does not by itself rule a source out; it stays in for now.",
+    "date": "2027-01-01",
+    "quote": "No, not enough for now. It's fine to leave them in for now.",
+    "file": "RESEARCH_LOG.md",
+    "under": "2027-01-01 - A best threshold at an end of the range does not rule a data source out (Claude)"
    }
   ],
   "choices": [
@@ -11492,11 +11364,12 @@
    "Shared covariate slopes against free slopes in each arm; both give the same answer."
   ],
   "superseded": [
-   "2026-12-16, RESEARCH_LOG.md:225-227: the third-scan entry presented the housing tax credit as a new setting; the correction says us_tracts_qct has waited for an author download since 2026-10-27 (with a continuous outcome) and only the yes/no outcome and the cost that follows from the rule are new."
+   "2026-12-16, RESEARCH_LOG.md: the third-scan entry presented the housing tax credit as a new setting; the correction says us_tracts_qct has waited for an author download since 2026-10-27 (with a continuous outcome) and only the yes/no outcome and the cost that follows from the rule are new.",
+   "Agents judged this source unfit on 2026-12-16 because the best threshold is at an end of the range. On 2027-01-01 the author decided that this is not enough."
   ],
   "inconsistencies": [
    "experiments/datasets/MULTI_RULE_DATASETS_20261027.md:222 lists it as an 'either threshold' two-score setting waiting for an author download (huduser.gov blocks scripts), while the README built it from public Census files with the poverty rate as a single score and says HUD's tables are not needed for the result (README line 29-30).",
-   "HUD's qualified flag among projects jumps +47 points at 25 percent poverty in the README (credits 2003-2007), but the second check in RESEARCH_LOG.md:240 says the qualified share among projects rises only about 13 points, which it attributes to the score not being exactly HUD's."
+   "HUD's qualified flag among projects jumps +47 points at 25 percent poverty in the README (credits 2003-2007), but the second check in RESEARCH_LOG.md says the qualified share among projects rises only about 13 points, which it attributes to the score not being exactly HUD's."
   ]
  },
  {
@@ -11805,16 +11678,16 @@
    "Requirement of an interior optimum: the result that counts as 'interior' changes with the cost and with the outcome model, as above."
   ],
   "superseded": [
-   "2026-11-11 to 2026-11-12: interior best lines of 1508-1545 g at costs of 2 points and a zero crossing of the effect near 1870 g (so a best line near 1855-1871 g at about zero cost) came from a penalty that does not vanish with n. Corrected 2026-11-17 (RESEARCH_LOG.md:2936-2937): without it the best line is the 1800 g edge up to 2 points.",
-   "2026-11-11: 'the deployed 1500 g line is optimal for a cost of about 2 points' (later about 2.5). Corrected 2026-11-17 to about 3.2 points (RESEARCH_LOG.md:2935).",
-   "2026-11-11: the 2002 agreement between the logistic effect at 1500 g (+2.1 points) and the local jump (1.5) was read as validation. On 2026-11-11 the pooled gap was found to be 2.7 times the local jump, and on 2026-11-12 the heaping check showed the 1995-2002 local jump rested on the births at exactly 1500 g (RESEARCH_LOG.md:3657-3659).",
-   "2026-11-12: log-odds scale effect falls with weight and crosses zero near 1920 g. Corrected 2026-11-19: without the penalty the log-odds effect rises with weight and the best line is always an edge (RESEARCH_LOG.md:2507-2510).",
-   "2026-11-12: other lines (1000, 1250, 2000, 2500 g) and the donut runs were computed with the penalized fit and have not been rerun (RESEARCH_LOG.md:2942-2943)."
+   "2026-11-11 to 2026-11-12: interior best lines of 1508-1545 g at costs of 2 points and a zero crossing of the effect near 1870 g (so a best line near 1855-1871 g at about zero cost) came from a penalty that does not vanish with n. Corrected 2026-11-17 (RESEARCH_LOG.md): without it the best line is the 1800 g edge up to 2 points.",
+   "2026-11-11: 'the deployed 1500 g line is optimal for a cost of about 2 points' (later about 2.5). Corrected 2026-11-17 to about 3.2 points (RESEARCH_LOG.md).",
+   "2026-11-11: the 2002 agreement between the logistic effect at 1500 g (+2.1 points) and the local jump (1.5) was read as validation. On 2026-11-11 the pooled gap was found to be 2.7 times the local jump, and on 2026-11-12 the heaping check showed the 1995-2002 local jump rested on the births at exactly 1500 g (RESEARCH_LOG.md).",
+   "2026-11-12: log-odds scale effect falls with weight and crosses zero near 1920 g. Corrected 2026-11-19: without the penalty the log-odds effect rises with weight and the best line is always an edge (RESEARCH_LOG.md).",
+   "2026-11-12: other lines (1000, 1250, 2000, 2500 g) and the donut runs were computed with the penalized fit and have not been rerun (RESEARCH_LOG.md)."
   ],
   "inconsistencies": [
-   "experiments/datasets/vlbw/README.md lines 59-103 still report the penalized-fit optima (1508 g at 2 points in 2002, 1545 g pooled, 1871 g at zero cost) with no pointer to the 2026-11-17 correction in RESEARCH_LOG.md:2936.",
-   "Pooled 1995-2002 local jump at 1500 g with a 50 g window is -0.91 (se 0.44) in RESEARCH_LOG.md:3897 and manuscript/binary_outcome_vlbw.tex:494, but -0.71 (se 0.51) in RESEARCH_LOG.md:3656 and OTHER_LINES_20261112.md (row 1500 ref). The files do not say why (sample or weights).",
-   "The residual-mean range of the covariate-predicted weight is -63 to +112 g in RESEARCH_LOG.md:4099 and the log of 2026-11-11, but -112 to +63 g in manuscript/binary_outcome_vlbw.tex:485.",
+   "experiments/datasets/vlbw/README.md lines 59-103 still report the penalized-fit optima (1508 g at 2 points in 2002, 1545 g pooled, 1871 g at zero cost) with no pointer to the 2026-11-17 correction in RESEARCH_LOG.md.",
+   "Pooled 1995-2002 local jump at 1500 g with a 50 g window is -0.91 (se 0.44) in RESEARCH_LOG.md and manuscript/binary_outcome_vlbw.tex:494, but -0.71 (se 0.51) in RESEARCH_LOG.md and OTHER_LINES_20261112.md (row 1500 ref). The files do not say why (sample or weights).",
+   "The residual-mean range of the covariate-predicted weight is -63 to +112 g in RESEARCH_LOG.md and the log of 2026-11-11, but -112 to +63 g in manuscript/binary_outcome_vlbw.tex:485.",
    "The hidden 'Caveats and what remains' list in manuscript/binary_outcome_vlbw.tex (around line 990) still says the calibration puts the best line near 1855 g and the 1500 g line is optimal for c of 0.02 to 0.025, while line 980 of the same list says the sign change came from the penalty and is gone.",
    "manuscript/TODO.md (the open item about rerunning with a vanishing penalty) says Sections 3-5 and the abstract of the note are not updated, while the 2026-11-19 log entries say the proof-of-concept numbers are the no-penalty runs."
   ]
@@ -12235,16 +12108,16 @@
    "Window: edits within 0.03 of the line, averaged over editions; the number of editions differs by line (23, 21, 18).",
    "Outcome: undone within 48 hours, rebuilt from time stamps instead of the file's column (which counts every later undo); the paper's weights and labelling would give jumps of 15 to 44 percent at the 'likely' line.",
    "Unweighted analysis of all edits rather than the paper's sampled file and weights.",
-   "False-line distance 0.04 and the use of false lines as a check on the estimator; the README says false lines are a check worth using wherever data allow. On 2026-12-08 the author decided that placebo results are reported, not used as a screen, for dose settings (RESEARCH_LOG.md:590).",
+   "False-line distance 0.04 and the use of false lines as a check on the estimator; the README says false lines are a check worth using wherever data allow. On 2026-12-08 the author decided that placebo results are reported, not used as a screen, for dose settings (RESEARCH_LOG.md).",
    "Cost of a color: the README assumes 1.5 undone edits per 100 as an illustration, with 1 and 2 as alternatives (best start 0.56 and 0.84).",
    "Estimator run on the English 'likely' line (line 0.63) with a logistic model in each arm and covariates that are only edit and editor traits."
   ],
   "superseded": [
-   "2026-12-16 (earlier the same day, third scan, RESEARCH_LOG.md:251-255): the setting was ranked first on the paper's jumps of 5.6 to 17, 25 to 47 and 73 to 80 percent as the pattern an interior optimum needs. The full-data build the same day replaced them with +0.1, +1.4 and +2.4 points (RESEARCH_LOG.md:92-96).",
-   "2026-12-16 (RESEARCH_LOG.md:255 and experiments/datasets/BINARY_OUTCOME_DATASETS_20261216.md:71-73): open question whether the file holds edits far from the lines; answered by the build: all scores are in the file."
+   "2026-12-16 (earlier the same day, third scan, RESEARCH_LOG.md): the setting was ranked first on the paper's jumps of 5.6 to 17, 25 to 47 and 73 to 80 percent as the pattern an interior optimum needs. The full-data build the same day replaced them with +0.1, +1.4 and +2.4 points (RESEARCH_LOG.md).",
+   "2026-12-16 (RESEARCH_LOG.md and experiments/datasets/BINARY_OUTCOME_DATASETS_20261216.md:71-73): open question whether the file holds edits far from the lines; answered by the build: all scores are in the file."
   ],
   "inconsistencies": [
-   "RESEARCH_LOG.md:105-107 says the estimator reports up to 2.8 points at false lines and '5 to 30 farther away'; the README table (experiments/datasets/wiki_ores/README.md:75-78) shows 4.9 to 23 points away.",
+   "RESEARCH_LOG.md says the estimator reports up to 2.8 points at false lines and '5 to 30 farther away'; the README table (experiments/datasets/wiki_ores/README.md:75-78) shows 4.9 to 23 points away.",
    "experiments/datasets/BINARY_OUTCOME_DATASETS_20261216.md:7 says the color moves '0, 1.4 and 2.4 points'; the README gives +0.10 (se 0.05) for the first, about two standard errors from zero.",
    "The README says the color 'changes the fate of one or two edits in a hundred' (experiments/datasets/wiki_ores/README.md:59), while the 'maybe' line moves 0.1 in a hundred."
   ]

@@ -479,6 +479,9 @@ only when the author asks; it does not change the sections above.
   `experiments/datasets/catalog/`. The author's verdict (`catalog/author.json`) is kept
   apart from the agents' and takes precedence; read it before dropping or reviving a
   source.
+- **Judging a data source** (author, 2027-01-01): a best threshold at an end of the
+  candidate range does not by itself rule a source out; such sources stay in for now,
+  since another cost can move the threshold.
 - **Tasks from the status page** (author, 2026-12-16): a task under "Tasks added on the
   status page" in `../manuscript/TODO.md` comes from the author. Fetch before reading
   the board.
@@ -597,6 +600,7 @@ asks whether to update the file first.
 
 | Date | Decision | Source |
 | --- | --- | --- |
+| 2027-01-01 | A best threshold at an end of the candidate range does not by itself rule a data source out; `hospital_340b`, `us_tracts_qct`, `tx_index_2013`, `lending_roi` and `fl_grades_2002` are candidates again | Author: "No, not enough for now. It's fine to leave them in for now."; log "A best threshold at an end of the range does not rule a data source out" |
 | 2026-12-29 | The proposition on a unique interior optimum leaves the main text for Appendix 3 (Proposition C2), with a short summary in Section 2.4; the two corollaries of Section 4.2 are merged into Corollary 1 with parts (i) and (ii); Section 3.2 and two passages of Section 4.2 are shortened. Partly reverses the 2026-12-21 row on Section 2.4 | Author's `[Do this: ...]` notes in the paper (Overleaf 307c5e8, 7eab650) and "I want you to work on sections 1-4. I gave you a few Todos"; log "Sections 2 to 4: the author's five Do-this notes"; manuscript 342f535 |
 | 2026-12-25 | The novelty claim ("no existing method under a score model ...") stays out of Section 1, and so out of the paper; the author had removed the sentence on 2026-12-21 | Author: "Keep it out"; log "The novelty claim stays out of Section 1"; manuscript f8f9828 |
 | 2026-12-23 | The assumptions are labelled (A1)-(A7) in one sequence, the single crossing first as (A1); replaces the "Assumption 1-7" style of the row below, same numbers, content unchanged | Author: "I still like the (Ax) simplification, can we revert to that?"; log "The assumptions are labelled (A1) to (A7)"; manuscript 7bdc1fb |

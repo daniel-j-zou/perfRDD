@@ -9,6 +9,30 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2027-01-01 - A best threshold at an end of the range does not rule a data source out (Claude)
+
+I asked whether a best threshold at an end of the candidate range should be enough, alone, to rule a source out.
+Author: "No, not enough for now. It's fine to leave them in for now. It means that we can change things with changing cost."
+
+**Decision (author):** a best threshold at an end of the range does not by itself rule a data source out; such sources stay in for now.
+
+- **Put back as candidates (5):** `hospital_340b`, `us_tracts_qct`, `tx_index_2013`, `lending_roi` and
+  `fl_grades_2002`. For the first four it was the only recorded problem. Florida also has few schools near the
+  line: 7% of the evaluation fold was inside the trim, which is why the estimate went to the end.
+- **Status unchanged (20):** the other sources with this reason have further recorded problems (no effect found,
+  bunching, covariates that explain little). The end of the range no longer counts against them.
+- **Cost:** for 13 of the 25 sources, zero is the only cost on record. If the effect is positive at every score, a
+  zero cost always gives "treat everyone". Another cost can move the best threshold inside the range only if the
+  effect changes with the score. In `hospital_340b` and `us_tracts_qct` the fitted effect is nearly flat, so there
+  a cost moves it from one end to the other.
+- **Two other records corrected:** `chile_two_score` now says what the author decided on 2026-12-22 (same-year
+  enrollment is the leading two-score candidate, not chosen) and holds the near-the-line results of 2026-12-16.
+  `popqa_retrieval` quotes this log instead of a task-board line that has changed. Still behind the log:
+  `wiki_ores`, `gsm8k_defer` and `mmlu_pro_defer` miss the results of 2026-12-17 to 2026-12-22.
+- Nothing was rerun. The wish for an example with an interior threshold in the GLM note is a separate matter and is unchanged.
+
+— Claude
+
 ## 2026-12-29 - Every `[Check]` mark prints in red (Claude)
 
 Author: "make it so all checks are red, across everything".

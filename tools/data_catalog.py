@@ -99,6 +99,9 @@ def check(sources, considered):
     for record in sources:
         if record["verdict"]["status"] not in STATUSES:
             problems.append(f"{record['id']}: unknown status {record['verdict']['status']!r}")
+        for field in ("outcomes", "not_checked", "choices", "superseded", "inconsistencies"):
+            if not all(isinstance(x, str) for x in record.get(field, [])):
+                problems.append(f"{record['id']}: {field} must be a list of plain texts")
     author = load("author.json", {})
     problems += [f"author.json: no source called {i!r}" for i in author if i not in ids]
     return problems
