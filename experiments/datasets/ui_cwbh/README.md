@@ -135,3 +135,13 @@ the employer. `wa_wages()` caches the person columns; `wa_frame()` and `load_wa(
   `cwbh_wa_{ln_wkw_q1_4, ln_wkw_q5_8, ln_wkw_pre, wage90_q1_4, wage90_pre, fulltime_q1_4,
   fulltime_pre}`.
 
+## Logit refit of the binary outcomes (Claude, 2027-01-01)
+
+Cutting every rate to 60% of today's, logit, probability scale (linear in parentheses): exhausted -9.4 pp
+(-10.8); Washington employed in quarters 1-4 +6.8 (+10.4), a full quarter worked +9.1 (+10.1), at least 90% of
+the old wage +11.4 (+13.6), recall +8.3 (+9.5). Counting only claimants with neighbours in the data at both
+benefits: -9.5, +5.3, +5.7, +8.7, +5.8. The signs are stable; the Washington sizes are not, because about half
+of each comes from benefits below the 5th percentile of those observed. The Washington placebos are small on
+average but not by score decile (full quarter: -6 to +5 pp), so "passes its placebo" above holds only on
+average. Details: `../DOSE_SCHEDULE_DATASETS_20261028.md`, last section, and
+`../simulations/dose_schedule/settings/LOGIT_SUMMARY.md`.

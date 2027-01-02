@@ -56,3 +56,9 @@ Linear probability fits; effect in percentage points against $0 (rotation sd).
   only (schedules hardly change within a state over 2015-2019), so state-specific income
   gradients of private coverage would bias it; the dose is approximated between the published
   incomes and ignores per-child amounts; the ACS cannot separate CHIP from Medicaid.
+
+## Logit refit (Claude, 2027-01-01)
+
+No premium: insured -0.01 pp (rotations -0.06 to +0.01), public coverage +0.17 (+0.05 to +0.26; linear +0.36; +0.09 under the local support rule), over
+all children, 24% of whom pay a premium. No sampling error was computed. Details: `../DOSE_SCHEDULE_DATASETS_20261028.md`, last section, and
+`../simulations/dose_schedule/settings/LOGIT_SUMMARY.md`.

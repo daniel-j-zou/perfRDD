@@ -67,3 +67,9 @@ which cuts reached scores of 15-60, and also the years of the automatic COVID ha
 a selected group; with those two years dropped the cells are noise. Bonus effects are null. The year-to-year change of
 schedule is confounded with the year's other rule changes (thresholds, scoring, eligibility).
 Figures: `experiments/datasets/simulations/dose_schedule/settings/mips_present*.png`.
+
+## Logit refit (Claude, 2027-01-01)
+
+No payment adjustment: still in MIPS +1.3 pp (rotations -0.8 to +3.2; linear +0.8), without 2020-21 +0.4 (-1.0 to
++1.8). No effect found; 52-55% of clinicians are supported. Details: `../DOSE_SCHEDULE_DATASETS_20261028.md`, last section, and
+`../simulations/dose_schedule/settings/LOGIT_SUMMARY.md`.

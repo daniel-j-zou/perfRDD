@@ -68,6 +68,14 @@
     "quote": "ACA insured -0.9 (-8.3 to +3.4); ACA",
     "file": "experiments/datasets/DOSE_SCHEDULE_DATASETS_20261028.md",
     "under": "Quick-access tests and figures, 2026-12-05/06 (Claude)"
+   },
+   {
+    "check": "Effect of the dose",
+    "result": "Logit refit, no expected contribution: insured -0.9 points (rotations -6.8 to +2.6), marketplace plan +0.05 (-1.6 to +2.3; linear +1.6). No effect found on either scale.",
+    "date": "2027-01-01",
+    "quote": "No expected contribution: insured -0.9 pp (rotations -6.8 to +2.6; linear -0.9), marketplace plan +0.05 (-1.6 to",
+    "file": "experiments/datasets/aca_subsidy/README.md",
+    "under": "Logit refit (Claude, 2027-01-01)"
    }
   ],
   "not_checked": [
@@ -868,6 +876,14 @@
     "quote": "**Reading: not credible in this data.** The placebo fails in both specifications:",
     "file": "experiments/datasets/ccb/README.md",
     "under": "Results (Claude, 2026-12-06)"
+   },
+   {
+    "check": "Effect of the dose",
+    "result": "Logit refit, no benefit: food insecure -1.1 points (95% -4.1 to +7.5; linear -1.6), no effect found. Housing need has no usable logit answer, since the measure is income-tested and no household in the top half of incomes is in need.",
+    "date": "2027-01-01",
+    "quote": "Removing the benefit: food insecure -1.1 pp (95% -4.1 to +7.5; linear -1.6), no effect found. Housing need has no",
+    "file": "experiments/datasets/ccb/README.md",
+    "under": "Logit refit (Claude, 2027-01-01)"
    }
   ],
   "not_checked": [
@@ -2494,6 +2510,14 @@
     "quote": "only (schedules hardly change within a state over 2015-2019), so state-specific income",
     "file": "experiments/datasets/chip_premiums/README.md",
     "under": "First screen (2026-12-06)"
+   },
+   {
+    "check": "Effect of the dose",
+    "result": "Logit refit, no premium: insured -0.01 points, public coverage +0.17 (rotations +0.05 to +0.26; linear +0.36; +0.09 under the local support rule), over all children, 24% of whom pay a premium.",
+    "date": "2027-01-01",
+    "quote": "No premium: insured -0.01 pp (rotations -0.06 to +0.01), public coverage +0.17 (+0.05 to +0.26; linear +0.36; +0.09",
+    "file": "experiments/datasets/chip_premiums/README.md",
+    "under": "Logit refit (Claude, 2027-01-01)"
    }
   ],
   "not_checked": [
@@ -5954,6 +5978,14 @@
     "quote": "eta is the platform's information beyond the borrower data, hard to name.",
     "file": "RESEARCH_LOG.md",
     "under": "2026-12-05 - Dose schedules: binary outcomes allowed; first look at what that opens (Claude)"
+   },
+   {
+    "check": "Effect of the dose",
+    "result": "Logit refit of the dose version, every interest rate at 80% of today's: charged off -2.0 points (95% -2.6 to -1.3; linear -1.2; mean 12.3%). Part of it is probably risk information in the rate.",
+    "date": "2027-01-01",
+    "quote": "Dose version (interest rate on the sub-grade rank), every rate at 80% of today's: charged off -2.0 pp (95% -2.6 to",
+    "file": "experiments/datasets/lending_club/README.md",
+    "under": "Logit refit (Claude, 2027-01-01)"
    }
   ],
   "not_checked": [
@@ -6448,6 +6480,14 @@
     "quote": "DSH free | +5.0% cases (+1.5 to +7.7) | +1.7% (+0.3 to +4.1)",
     "file": "RESEARCH_LOG.md",
     "under": "2026-11-12 - Follow-up: the free UI schedule holds up under cross-evaluation; DSH does not (Claude)"
+   },
+   {
+    "check": "Effect of the dose",
+    "result": "Logit refit of hospital exit, no add-on: +1.5 points (95% -0.2 to +5.6; linear +1.9), not usable with 1.3 exits per parameter; the logit predicts worse than the mean exit rate.",
+    "date": "2027-01-01",
+    "quote": "Hospital gone two years later, no add-on: +1.5 pp (95% -0.2 to +5.6; linear +1.9). Not usable: 1.3 exits per",
+    "file": "experiments/datasets/medicare_dsh/README.md",
+    "under": "Logit refit of exit and the placebos (Claude, 2027-01-01)"
    }
   ],
   "not_checked": [
@@ -7361,6 +7401,14 @@
     "quote": "- Group reporters share one final score: within each proxy TIN (practice size, state, Medicare",
     "file": "experiments/datasets/mips_qpp/README.md",
     "under": "Checks (2017-2019 files)"
+   },
+   {
+    "check": "Effect of the dose",
+    "result": "Logit refit, no payment adjustment: still in MIPS +1.3 points (rotations -0.8 to +3.2; linear +0.8); without 2020-21 +0.4 (-1.0 to +1.8). No effect found.",
+    "date": "2027-01-01",
+    "quote": "No payment adjustment: still in MIPS +1.3 pp (rotations -0.8 to +3.2; linear +0.8), without 2020-21 +0.4 (-1.0 to",
+    "file": "experiments/datasets/mips_qpp/README.md",
+    "under": "Logit refit (Claude, 2027-01-01)"
    }
   ],
   "not_checked": [
@@ -10699,6 +10747,30 @@
     "quote": "2.15 (2.0-2.3); at 90% of the rate 0.54 against 0.56.",
     "file": "RESEARCH_LOG.md",
     "under": "2026-12-06 - UI exhaustion as the outcome; figures for every setting tried; MIPS, CHIP, SFpark, AZT1D (Claude)"
+   },
+   {
+    "check": "Effect of the dose",
+    "result": "Logit refit, every replacement rate at 60% of today's: benefits exhausted -9.4 points (95% -10.2 to -8.6; linear -10.8); Washington employed within a year +6.8 (linear +10.4), a full quarter worked +9.1 (+10.1), at least 90% of the old wage +11.4 (+13.6), recall +8.3 (+9.5). The signs hold on the log-odds scale too.",
+    "date": "2027-01-01",
+    "quote": "Cutting every rate to 60% of today's, logit, probability scale (linear in parentheses): exhausted -9.4 pp",
+    "file": "experiments/datasets/ui_cwbh/README.md",
+    "under": "Logit refit of the binary outcomes (Claude, 2027-01-01)"
+   },
+   {
+    "check": "Effect of the dose",
+    "result": "Counting only claimants with neighbours in the data at both benefits, the Washington effects fall to +5.3, +5.7, +8.7 and +5.8 points: about half of each came from benefits below the 5th percentile of those observed.",
+    "date": "2027-01-01",
+    "quote": "-9.5, +5.3, +5.7, +8.7, +5.8. The signs are stable; the Washington sizes are not, because about half",
+    "file": "experiments/datasets/ui_cwbh/README.md",
+    "under": "Logit refit of the binary outcomes (Claude, 2027-01-01)"
+   },
+   {
+    "check": "False thresholds or placebo",
+    "result": "Washington placebos are small on average but not by decile of the score (full quarter worked before the claim: -6 to +5 points).",
+    "date": "2027-01-01",
+    "quote": "average but not by score decile (full quarter: -6 to +5 pp), so \"passes its placebo\" above holds only on",
+    "file": "experiments/datasets/ui_cwbh/README.md",
+    "under": "Logit refit of the binary outcomes (Claude, 2027-01-01)"
    }
   ],
   "not_checked": [

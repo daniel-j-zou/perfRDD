@@ -116,3 +116,9 @@ citizenship, weeks, hours, employment status, major occupation and industry, sta
 - A redesign would take the dose as the expected contribution relative to the benchmark premium
   (state benchmark premiums by year and the federal age curve), so that "no credit" has a value,
   and would keep away from the Medicaid range and the 2020-2024 Medicaid rules. Not built.
+
+## Logit refit (Claude, 2027-01-01)
+
+No expected contribution: insured -0.9 pp (rotations -6.8 to +2.6; linear -0.9), marketplace plan +0.05 (-1.6 to
++2.3; linear +1.6). No effect found on either scale. Details: `../DOSE_SCHEDULE_DATASETS_20261028.md`, last section, and
+`../simulations/dose_schedule/settings/LOGIT_SUMMARY.md`.

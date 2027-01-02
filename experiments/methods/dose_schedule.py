@@ -18,6 +18,13 @@ Estimator, one role rotation:
      psi_hat(q, a). The three rotations are averaged.
   4. d_hat(q) = argmax_a psi_hat(q, a) - c(a).
 
+Binary outcome (``link="logit"``, 2027-01-01; manuscript ``binary_outcome_vlbw.tex``, the GLM
+note): the same linear predictor, a(x, e, dose) = b(e) + beta'x + f(e, dose) + (dose - a_ref) tau'z,
+with E{Y(dose) | X, eta} = F(a), F logistic, fitted by unpenalized Bernoulli maximum likelihood on
+fold F2. The note defines the effect in two ways, and ``effect`` computes both for a change of dose:
+F(a_new) - F(a_old) on the probability scale (the note's target) and a_new - a_old on the
+log-odds scale.
+
 Also: ``readiness`` (support diagnostics), ``modifier_test`` (adds (A - a_ref) T_hat,
 T_hat = gamma_hat'(1, X), the score-direction modifier that a one-to-one schedule cannot
 identify), and ``best_linear`` (the best linear schedule with a tapered weight).
@@ -30,6 +37,7 @@ from typing import Callable, Dict, Optional, Sequence
 import numpy as np
 from scipy.interpolate import BSpline
 from scipy.optimize import minimize
+from scipy.special import expit
 
 ROTATIONS = ((0, 1, 2), (1, 2, 0), (2, 0, 1))      # (first stage, outcome fit, evaluation)
 
@@ -126,6 +134,14 @@ class OutcomeFit:
     extra: Dict
     bcoef: np.ndarray = None                   # coefficients of the baseline spline b in eta
     beta1: np.ndarray = None                   # coefficients of X
+    link: str = "identity"                     # "identity" or "logit"
+    ecoef: np.ndarray = None                   # coefficients of the extra baseline columns
+    info: Dict = None                          # logit: convergence record of ``logit_coef``
+
+    def reference_index(self, eta, X, extra_cols=None):
+        """Unit-level linear predictor at the reference dose: b_hat(eta_i) + X_i'beta1_hat (+ extra columns)."""
+        u = bspline(eta, *self.ebox, self.K) @ self.bcoef + X @ self.beta1
+        return u if extra_cols is None else u + extra_cols @ self.ecoef
 
     def baseline(self, eta, xbar):
         """b_hat(eta) + xbar'beta1_hat: mean outcome at the reference dose at latent part eta."""
@@ -139,7 +155,71 @@ class OutcomeFit:
         return np.sum(self.W(eta) * self.basis(a), axis=1)
 
 
-def outcome_fit(prob: DoseProblem, eta, idx, K, k, extra_cols=None, cluster=None) -> OutcomeFit:
+def logit_coef(D, Y, iters=60, tol=1e-8, rcond=1e-9, chunk=100_000):
+    """Unpenalized Bernoulli maximum likelihood with the logit link: (coefficients, record).
+
+    Newton steps (iteratively reweighted least squares) with step halving, stopped as in the GLM
+    note's ``binary_outcome_routes.fit_logit``: relative change of the log-likelihood below ``tol``.
+    Collinear columns are handled as in least squares, by dropping the null directions of the
+    column-scaled design (singular values below ``rcond`` of the largest); an all-zero column gets
+    coefficient 0. Where some columns separate events from non-events the maximum is at infinity:
+    the likelihood converges while those coefficients grow, so the fitted index there is large and
+    arbitrary, and directions whose information has vanished take no further step. ``converged`` is
+    therefore about the likelihood only; ``separated`` marks a fit with an index beyond 15 (a fitted
+    probability within 3e-7 of 0 or 1). ``D`` is overwritten.
+    """
+    n, p = D.shape
+    parts = [slice(i, min(i + chunk, n)) for i in range(0, n, chunk)]
+    sc = np.sqrt(np.einsum("ij,ij->j", D, D))
+    sc = np.where(sc > 0, sc, 1.0)
+    tri = np.linalg.qr(np.vstack([np.linalg.qr(D[c] / sc, mode="r") for c in parts]), mode="r")
+    _, sv, Vt = np.linalg.svd(tri)
+    good = np.flatnonzero(sv > rcond * sv[0])
+    P = Vt[good].T / sv[good] / sc[:, None]                # D @ P has orthonormal columns
+    r = P.shape[1]
+    for c in parts:
+        D[c, :r] = D[c] @ P
+    R = D[:, :r]
+
+    def loglik(u):
+        return float(np.sum(Y * u - np.logaddexp(0.0, u)))
+
+    def newton(w, g):
+        ev, V = np.linalg.eigh(sum((R[c] * w[c, None]).T @ R[c] for c in parts))
+        k = ev > 1e-9 * ev.max()
+        return V[:, k] @ ((V[:, k].T @ g) / ev[k])
+
+    m = (Y + 0.5) / 2.0                                     # the usual starting values
+    w = m * (1 - m)
+    t = newton(w, R.T @ (w * np.log(m / (1 - m)) + Y - m))
+    u = R @ t
+    ll, converged = loglik(u), False
+    for it in range(1, iters + 1):
+        m = expit(u)
+        step = newton(m * (1 - m), R.T @ (Y - m))
+        h = 1.0
+        while h > 1e-6:
+            t1 = t + h * step
+            u1 = R @ t1
+            ll1 = loglik(u1)
+            if ll1 >= ll:
+                break
+            h /= 2
+        else:                                               # no uphill step left
+            converged = True
+            break
+        converged = ll1 - ll < tol * (1 + abs(ll1))
+        t, u, ll = t1, u1, ll1
+        if converged:
+            break
+    return P @ t, {"iterations": it, "converged": bool(converged), "loglik": ll, "rank": int(r), "columns": int(p),
+                   "events": float(min(Y.sum(), n - Y.sum())), "separated": bool(np.abs(u).max() > 15),
+                   "max_abs_index": float(np.abs(u).max()), "share_abs_index_gt_10": float(np.mean(np.abs(u) > 10))}
+
+
+def outcome_fit(prob: DoseProblem, eta, idx, K, k, extra_cols=None, cluster=None, link="identity",
+                extra_se=True) -> OutcomeFit:
+    """extra_se=False skips the standard errors of the extra columns (one QR each, slow on large data)."""
     use = idx & prob.in_range
     e = eta[use]
     ebox = tuple(np.quantile(eta[prob.in_range], [0.005, 0.995]))
@@ -151,19 +231,25 @@ def outcome_fit(prob: DoseProblem, eta, idx, K, k, extra_cols=None, cluster=None
     if extra_cols is not None:
         blocks.append(extra_cols[use])
     D = np.column_stack(blocks)
-    coef, *_ = np.linalg.lstsq(D, prob.Y[use], rcond=None)
+    info = None
+    if link == "logit":
+        coef, info = logit_coef(D, prob.Y[use])
+    else:
+        coef, *_ = np.linalg.lstsq(D, prob.Y[use], rcond=None)
     nP, p = PK.shape[1], prob.X.shape[1]
     nT, r = T.shape[1], prob.Z.shape[1]
     Wf = coef[nP + p:nP + p + nT].reshape(Pk.shape[1], B.shape[1])
     tau = coef[nP + p + nT:nP + p + nT + r]
     extra = {}
-    if extra_cols is not None:
+    ecoef = None if extra_cols is None else coef[nP + p + nT + r:]
+    if extra_cols is not None and link == "identity" and extra_se:
         j0 = nP + p + nT + r
         resid = prob.Y[use] - D @ coef
         cl = None if cluster is None else cluster[use]
         extra = {"coef": coef[j0:], "se": np.array([_hc1_se(D, resid, j, cl) for j in range(j0, D.shape[1])]),
                  "n_fit": int(use.sum())}
-    return OutcomeFit(ebox, K, k, Wf, tau, prob.basis, extra, bcoef=coef[:nP], beta1=coef[nP:nP + p])
+    return OutcomeFit(ebox, K, k, Wf, tau, prob.basis, extra, bcoef=coef[:nP], beta1=coef[nP:nP + p],
+                      link=link, ecoef=ecoef, info=info)
 
 
 def bin_edges(Q, n_bins):
@@ -231,6 +317,20 @@ def gain(fit: OutcomeFit, eta, Z, a, a_ref):
     """Unit-level f_hat(eta_i, a_i) + (a_i - a_ref) tau_hat'Z_i for a vector of doses a."""
     zt = Z @ fit.tau if Z.shape[1] else np.zeros(len(eta))
     return fit.f(eta, a) + (np.asarray(a, float) - a_ref) * zt
+
+
+def effect(fit: OutcomeFit, eta, X, Z, a_new, a_old, a_ref, extra_cols=None):
+    """Unit-level effect of a_new against a_old: (outcome scale, linear-predictor scale).
+
+    Identity link: both are gain(a_new) - gain(a_old). Logit: F(u + gain(a_new)) - F(u + gain(a_old)),
+    a difference of probabilities, with u the unit's linear predictor at a_ref, and the difference
+    of log-odds gain(a_new) - gain(a_old).
+    """
+    g1, g0 = gain(fit, eta, Z, a_new, a_ref), gain(fit, eta, Z, a_old, a_ref)
+    if fit.link == "identity":
+        return g1 - g0, g1 - g0
+    u = fit.reference_index(eta, X, extra_cols)
+    return expit(u + g1) - expit(u + g0), g1 - g0
 
 
 def support_share(eta_fit, A_fit, eta_eval, a_new, n_cells=20, probs=(0.025, 0.975)):

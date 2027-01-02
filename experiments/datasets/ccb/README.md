@@ -72,3 +72,11 @@ curve. With one cross-section a year and current income standing in for the inco
 the benefit differences at the same income are mostly differences in family composition,
 which also change need. A credible version would need the 2016 reform (DVD-only files) or
 linked tax data.
+
+## Logit refit (Claude, 2027-01-01)
+
+Removing the benefit: food insecure -1.1 pp (95% -4.1 to +7.5; linear -1.6), no effect found. Housing need has no
+usable logit answer: the measure is income-tested, so no household in the top half of incomes is in need, and the
+fitted log-odds diverge. Without the income spline food insecurity moves from +0.2 (linear) to -5.0 pp (logit),
+which is the income gradient, not the benefit. Details: `../DOSE_SCHEDULE_DATASETS_20261028.md`, last section, and
+`../simulations/dose_schedule/settings/LOGIT_SUMMARY.md`.

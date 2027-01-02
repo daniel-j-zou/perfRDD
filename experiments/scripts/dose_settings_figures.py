@@ -56,15 +56,16 @@ RC = {"font.family": "serif", "font.serif": ["cmr10"], "mathtext.fontset": "cm",
 
 
 # --------------------------------------------------------------------------- estimation
-def fits_for(prob, cluster, extra=None, seed=0):
-    """Per rotation: (fit, eta, evaluation mask, fit mask), as in ds.estimate."""
+def fits_for(prob, cluster, extra=None, seed=0, link="identity", extra_se=True):
+    """Per rotation: (fit, eta, evaluation mask, fit mask), as in ds.estimate. link="logit": a binary
+    outcome fitted with the logit of the GLM note (see dose_logit.py)."""
     fold = ds.make_folds(len(prob.Y), seed, cluster)
     n_fit = (prob.in_range & (fold == 1)).sum()
     K, k = max(3, int(round(n_fit ** 0.2))), max(3, int(round(n_fit ** (1 / 7))))
     out = []
     for r0, r1, r2 in ds.ROTATIONS:
         _, eta, _ = ds.first_stage(prob.Q, prob.X, fold == r0)
-        out.append((ds.outcome_fit(prob, eta, fold == r1, K, k, extra_cols=extra), eta, fold == r2, fold == r1))
+        out.append((ds.outcome_fit(prob, eta, fold == r1, K, k, extra_cols=extra, link=link, extra_se=extra_se), eta, fold == r2, fold == r1))
     return out, K, k
 
 

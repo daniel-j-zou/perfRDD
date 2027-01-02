@@ -9,6 +9,18 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2027-01-01 - Binary dose settings refitted with the logit, on both utility scales (Claude)
+
+**Decision (author):** "refit all of them with logit. Check the binary file in the overleaf and use that. There are two ways of defining the utility. Check the results for all of them", and then have Fable subagents "confirm the work is correct and that it makes sense".
+
+- **What was done:** 27 settings with a binary outcome (UI, Canada Child Benefit, CHIP, ACA, MIPS, Medicare DSH, Lending Club, with their placebos), fitted until now with the linear model, refitted with the unpenalized logit of `binary_outcome_vlbw.tex`. Utility on the probability scale (the note's target) and the log-odds scale.
+- **Clear sign on both scales:** UI exhaustion at 60% of today's rates -9.4 points (95% -10.2 to -8.6; linear -10.8); Washington employment +6.8 (linear +10.4), full quarter worked +9.1 (+10.1), at least 90% of the old wage +11.4 (+13.6), recall +8.3 (+9.5); Lending Club default -2.0 (-1.2) at 80% of today's rates.
+- **The Washington sizes should not be quoted.** About half of each effect comes from benefits below the 5th percentile of those observed; counting only claimants with neighbours in the data gives +5.3, +5.7, +8.7 and +5.8. The placebos are small on average but reach -6 to +11 points by score decile.
+- **No usable logit answer:** CCB housing need, DSH exit, the DSH government placebo. **No effect found:** CCB food insecurity, ACA, MIPS, CHIP insured. CHIP public coverage +0.17 points (linear +0.36), no sampling error computed.
+- **Budget-neutral UI** (cap at 84%, rates about 1.5 times): exhaustion +2.0 points; in Washington the placebos equal the effects.
+- **Review** (three Fable subagents: code against the note, recomputation with their own code, plausibility): no blocking error, every recomputed number reproduces on the same split. They led to a second, local support rule, bootstrap intervals, and the corrections to the Washington reading of 2026-12-10.
+- **Code:** `link="logit"`, `logit_coef` and `effect` in `experiments/methods/dose_schedule.py`; `experiments/scripts/dose_logit.py`; the linear numbers are unchanged. Table: `experiments/datasets/simulations/dose_schedule/settings/LOGIT_SUMMARY.md`; text: last section of `experiments/datasets/DOSE_SCHEDULE_DATASETS_20261028.md`.
+
 ## 2027-01-01 - Data page: a test for each source, and everything tried on it (Claude)
 
 Author: "When I look at a specific dataset, I want to have a way to try and test if it works or not. I also want to see everything youve tried."

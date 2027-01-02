@@ -259,3 +259,10 @@ points; mean of the three role rotations, their range in parentheses. theta = 0 
   - Both fit the disk budget. The `hospital_340b` parser reads the 2552-10; the earlier
     2552-96 reports (most of FY 2008-10) would need another.
 - **Capital DSH** (a separate formula on the low-income percentage) is not modelled.
+
+## Logit refit of exit and the placebos (Claude, 2027-01-01)
+
+Hospital gone two years later, no add-on: +1.5 pp (95% -0.2 to +5.6; linear +1.9). Not usable: 1.3 exits per
+parameter, and the logit predicts worse than the mean exit rate. The government placebo diverges (state indicators
+separate a trait that hardly varies over the years). Details: `../DOSE_SCHEDULE_DATASETS_20261028.md`, last section, and
+`../simulations/dose_schedule/settings/LOGIT_SUMMARY.md`.

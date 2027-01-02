@@ -49,3 +49,10 @@ mv data/raw/accepted_*.csv data/raw/loans.csv
 Beyond `int_rate`: realized return = `(total_pymnt - loan_amnt) /
 loan_amnt` requires additional processing of payment fields. Loss
 given default uses `recoveries`.
+
+## Logit refit (Claude, 2027-01-01)
+
+Dose version (interest rate on the sub-grade rank), every rate at 80% of today's: charged off -2.0 pp (95% -2.6 to
+-1.3; linear -1.2, mean 12.3%). The sign is stable; part of it is probably risk information in the rate. The loader
+drops 1,255 resolved loans labelled 'Does not meet the credit policy' (charge-off rate 23%). Details: `../DOSE_SCHEDULE_DATASETS_20261028.md`, last section, and
+`../simulations/dose_schedule/settings/LOGIT_SUMMARY.md`.

@@ -255,3 +255,65 @@ at >= 90% of the base-period weekly wage +13.6 pp (mean 0.442; placebo +2.7, sam
 weekly wage ratio to the base period +8.5 points among the re-employed (placebo +2.5, same sign;
 conditional on re-employment). No sign that lower benefits push claimants into worse jobs; the
 likely channel is recall to a recent employer, which keeps the wage. Table in `ui_cwbh/README.md`.
+
+## Binary outcomes refitted with the logit (Claude, 2027-01-01)
+
+The author: "refit all of them with logit. Check the binary file in the overleaf and use that. There
+are two ways of defining the utility. Check the results for all of them", then "send out fable
+subagents to confirm the work is correct and that it makes sense". Until now every binary dose
+outcome was fitted with the linear model. `experiments/scripts/dose_logit.py` refits 27 settings with
+the unpenalized logit of `manuscript/binary_outcome_vlbw.tex`, on the same folds and splines, and
+reports the change in utility on the note's two scales: probability (the note's target) and log-odds.
+Every number, with both support rules and bootstrap intervals, is in
+`simulations/dose_schedule/settings/LOGIT_SUMMARY.md` (generated); figures `<setting>_logit.{png,pdf}`.
+
+Main results (percentage points; 95%: rough cluster-bootstrap interval; "local": only units with at
+least 25 fitting-fold neighbours at both doses):
+
+| Setting and change | mean Y | linear | logit, probability | local rule | logit, log-odds |
+|---|---:|---:|---:|---:|---:|
+| UI, four states: benefits exhausted, rates at 60% | 0.336 | -10.8 | -9.4 (95% -10.2 to -8.6) | -9.5 | -0.54 |
+| UI, Washington: employed in quarters 1-4, 60% | 0.775 | +10.4 | +6.8 (95% +3.8 to +8.7) | +5.3 | +0.67 |
+| -- placebo, the year before | 0.916 | -1.8 | +0.9 (95% -1.5 to +1.8) | +0.4 | +0.12 |
+| UI, Washington: a full quarter worked, 60% | 0.395 | +10.1 | +9.1 (95% +4.9 to +12.0) | +5.7 | +0.38 |
+| -- placebo | 0.557 | +0.4 | +1.0 (95% -1.3 to +3.5) | +1.0 | +0.02 |
+| UI, Washington: at least 90% of the old weekly wage, 60% | 0.442 | +13.6 | +11.4 (95% +8.5 to +14.1) | +8.7 | +0.59 |
+| -- placebo | 0.673 | +2.7 | +2.5 (95% -0.2 to +4.6) | +1.8 | +0.13 |
+| UI, Washington: back with a recent employer, 60% | 0.464 | +9.5 | +8.3 (95% +4.1 to +11.1) | +5.8 | +0.43 |
+| Lending Club: charged off, interest rates at 80% | 0.123 | -1.2 | -2.0 (95% -2.6 to -1.3) | -2.1 | -0.25 |
+| Canada Child Benefit: food insecure, no benefit | 0.145 | -1.6 | -1.1 (95% -4.1 to +7.5) | +1.2 | -0.13 |
+| Medicare DSH: hospital gone in two years, no add-on | 0.027 | +1.9 | +1.5 (95% -0.2 to +5.6) | +1.7 | +0.62 |
+
+What it changes:
+
+- **The two scales agree in sign** wherever there is a usable answer. They differ in size by group: the
+  same log-odds change is worth fewer points where the outcome is already near 0 or 1.
+- **The logit removes impossible predictions.** Linear employment gains of +30 points at 40% of today's
+  rates and +48 at 30%, with 78% already employed, become +13 and +17. It also removes the sign of the
+  linear employment placebo, which came from the ceiling.
+- **Washington: the sign is stable, the size is not.** At 60% of today's rates, 26% of the counted
+  claimants would get a benefit below the 5th percentile of those observed, and they supply about half
+  of each effect (3.3 of 6.8 points for employment). The quantile-cell support rule assigns such doses to
+  its lowest cell, so "81% supported" does not mean the new dose is inside the data. The local rule cuts
+  the effects by a fifth to over a third. Nothing should be quoted at 50% or below.
+- **Correction to the job-quality note above:** the Washington placebos pass only on average. By decile
+  of the score the full-time placebo runs from -6 to +5 points (logit) and the 90%-wage placebo from -4 to
+  +11, as large as the effects there.
+- **Budget-neutral schedules** (cap at 84% of today's, rates raised about 1.5 times to spend the same):
+  exhaustion +2.0 points (rotations +1.7 to +2.2) in the four states; in Washington the placebos equal the
+  effects (full quarter +2.4 against +2.7, 90% wage -2.5 against -3.1), so nothing can be said there.
+- **No usable logit answer:** CCB housing need (income-tested, no events in the top half of incomes; 45%
+  of units change by over 5 log-odds), DSH exit (1.3 events per parameter; predicts worse than the mean)
+  and the DSH government placebo.
+- **CCB food insecurity without the income spline** goes from +0.2 to -5.0 points: the logit puts the income
+  gradient into the dose. With the spline neither model finds an effect.
+- **ACA and MIPS** ranges span zero on every scale. **CHIP** premiums: insured -0.01 points; public coverage
+  +0.17 (linear +0.36; local rule +0.09) without premiums.
+
+Review by three Fable subagents (code against the note; recomputation with their own code; plausibility).
+No blocking error; every recomputed number reproduces on the same split. They led to the local support
+rule, the bootstrap intervals, the stricter reading of "clear" in the summary, the rank handling of
+near-collinear columns, and the corrections above. The plausibility reviewer, from memory of the
+literature, finds the exhaustion result believable but on the high side (elasticity about 1, part of it
+mechanical because a lower benefit lengthens the entitlement) and the Washington sizes 3 to 10 times too
+large. In UI the dose is a function of the score alone, so the effect is identified by functional form.
