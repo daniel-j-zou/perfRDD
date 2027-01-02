@@ -9,6 +9,70 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2027-01-01 - Weekly scope review (Claude)
+
+Started by the Monday reminder on 2026-12-28; the author answered between then and 2027-01-01. Drift check on
+2026-12-28: review 6 days old, nothing planned against the scope; the flags were decisions in the log that the
+scope file did not hold and a stale "Covers decisions up to" line.
+
+- **Decision (author):** record the decisions of 2026-12-22 to 2026-12-29 that the scope file lacked ("a"):
+  Sections 4.2 and 4.3 combined and rewritten around the Taylor expansion; nu and alpha-tilde; the two Section 1
+  paragraphs; the `[Check: ...]` and `[TODO: ...]` marks; the titles of Sections 5 and 6; (A1) restated in
+  Section 4.1; tables show the numbers; the MMLU-Pro pool.
+- **Decision (author):** length: still right, no page target, the author decides mark by mark ("a"). The main
+  paper was 36 pages on 2026-12-28 and 35 on 2027-01-01.
+- **Decision (author):** rerun the differing-slopes simulation (Appendix 7.1, Appendix 6 until 2027-01-01) with
+  a narrower set of candidate thresholds so that (A2)(i) holds: "b (and run it and let me know)".
+- **Decision (author):** run both open paper runs now, the taxi rows at eps = 0.125 and 0.15 and the Section 7
+  rate check ("a (run now)").
+- **Decision (author):** recreate Python 3.8.20 on the cluster with conda ("Yes, recreate it"), after the first
+  four jobs failed at once: `~/envs/perfrdd` pointed into `~/.conda/envs/srsd`, deleted on 2026-12-06.
+- **Decision (author):** "at the start of every day, create the rendering of the differing slopes main paper and
+  appendix into the rss format". Done with `tools/build_rss.py` and the desktop task `perfrdd-daily-rss-render`
+  (about 8:10); output in `../_build/rss/`. First build: main paper 20 pages, supplement 59.
+
+**Refresh pass:** "Still right" for goal and positioning; model, target and theory; estimator, inference and
+simulations; application and out of scope; side tracks; how we work.
+
+**Results of the runs** (cluster commit 6e1cb7b; array 2729885, merge 2729886, simulation 2729887):
+
+- **Taxi rows, 999 bootstrap draws each, no draw at an end of the range.** eps = 0.125: $12.31 (grid cell
+  $12.50), 95% interval [$11.79, $12.76], 16.4% of rides in the window. eps = 0.15: $11.78 (cell $12.10),
+  [$11.02, $12.41], 7.6% of rides. The second interval does not contain the main estimate $12.87. The
+  supplement's text on the eps rows (intervals "all contain the main estimate", a move of "about 21 cents at
+  most") and its check of the conditions cover eps up to 0.10 only, so the rows are not in the paper yet.
+- **Differing-slopes simulation on Phi = [-1.5, 1.5], 500 data sets** (`ds_appendix6_rerun.py --policy -1.5 1.5`).
+  (A2)(i) holds: the values phi - e stay in [-2.782, 2.782], and each design has one zero of U' in Phi
+  (-0.1198 baseline, 0.4844 quadratic); on [-3, 3] the quadratic design has a second zero at -2.385. Mean (sd)
+  of the estimate at n = 1,000 / 4,000 / 16,000 / 64,000:
+
+  | Design, fit | 1,000 | 4,000 | 16,000 | 64,000 | Limit |
+  | --- | --- | --- | --- | --- | --- |
+  | Baseline, with DX | -0.112 (0.185) | -0.124 (0.035) | -0.119 (0.017) | -0.120 (0.009) | -0.120 |
+  | Baseline, common slope | -0.500 (0.493) | -0.754 (0.262) | -0.746 (0.141) | -0.733 (0.070) | -0.724 |
+  | Quadratic, with DX | 0.453 (0.162) | 0.469 (0.024) | 0.464 (0.012) | 0.467 (0.006) | 0.467 |
+  | Quadratic, common slope | 1.360 (0.299) | 1.500 (0) | 1.500 (0) | 1.500 (0) | 1.5 (edge) |
+
+  Same conclusions as the paper's table on [-3, 3]; the fits with DX agree with it to three decimals from
+  n = 4,000. The paper's table is unchanged.
+- **Rate check for Section 7** (job 2729888, `ds_rate_no_independence.py`, 1,000 data sets): still running when
+  this entry was written. A 40-data-set trial on the Mac gave log-log slopes of the RMSE of -0.37 for the step
+  maximizer and -0.53 for the location-scale version. The result gets its own entry.
+
+**Open questions:** the Section 7 remark (after the rate table); the wording for the two taxi rows; whether the
+Appendix 7.1 table moves to [-1.5, 1.5]; which side track; a tracked supplement file in the RSS layout; the GLM
+note's worked example (after more data).
+
+**Priorities for the week** (the author ticked three of those offered): the read-through marks; this week's run results; side tracks (none named).
+
+**Files:** `PROJECT_SCOPE.md` (dates; Goal, Target, Simulations, Side tracks, How we work, Open questions; three
+decision-history rows); `experiments/scripts/ds_appendix6_rerun.py`, `ds_rate_no_independence.py`,
+`experiments/cluster/ds_scope_review_20261228.sbatch`, the two taxi sbatch files (19d8441); `tools/build_rss.py`
+(ea0ec4a); `experiments/cluster/README.md` (Python repair, run log). Task board: the taxi and Section 7 tasks
+updated, one task added for the Appendix 7.1 table.
+
+— Claude
+
 ## 2027-01-01 - Binary dose settings refitted with the logit, on both utility scales (Claude)
 
 **Decision (author):** "refit all of them with logit. Check the binary file in the overleaf and use that. There are two ways of defining the utility. Check the results for all of them", and then have Fable subagents "confirm the work is correct and that it makes sense".

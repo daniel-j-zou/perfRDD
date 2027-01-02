@@ -98,8 +98,15 @@ September runs (Codex) used the older scripts in this folder; their results are 
   `GIT_TERMINAL_PROMPT=0 git fetch -q origin && git merge --ff-only origin/main`.
 - Python: `~/envs/perfrdd`, a venv on the cluster's conda Python 3.8.20 with numpy 1.24.4,
   scipy 1.10.1 and matplotlib 3.7.5, the versions of the local `srsd` environment. The
-  cluster's own `~/.conda/envs/srsd` is a different environment (it has PyTorch and no
-  matplotlib); do not use it for this project.
+  cluster's own `~/.conda/envs/srsd` was a different environment (it had PyTorch and no
+  matplotlib) and was deleted on 2026-12-06.
+- The venv's `bin/python` is a link to a conda Python. It pointed into `~/.conda/envs/srsd`,
+  so deleting that environment broke the venv without a message: on 2027-01-01 every job
+  failed within seconds (`execve(): ~/envs/perfrdd/bin/python: No such file or directory`).
+  Repaired the same day with the author's yes: `conda create -n perfrdd-py38 python=3.8.20`
+  (387 MB), the link and the `home` line of `~/envs/perfrdd/pyvenv.cfg` pointed at it; the
+  packages in the venv were untouched. Do not delete `~/.conda/envs/perfrdd-py38`. Before
+  the first job of a session, check `~/envs/perfrdd/bin/python --version` on the login node.
 
 ## Job pattern
 
@@ -242,6 +249,11 @@ months is slower still.
 | 2026-12-16 | 1176188, 1176189, 1176200 | cascade pool, 20,000 GSM8K units (`STAGE=pool`, `MAX_TOKENS=1536`), commit 53c11f8: 32B-AWQ in 20 pieces (45 min limit), 4B in 8 and 1.7B in 4 (30 min limit, `KEEP=1`), submitted 22:27 (author: "Run the pool") | all 32 COMPLETED, started 2026-12-17 00:51 to 2026-12-18 06:59; 3.3 GPU-hours (2.47 / 0.58 / 0.26); copied back in two batches through the tab (11,571,499 and 11,639,393-byte archives, 6 parts each, sha256 matched) to local `experiments/runs/cascade_pool/`; `~/xfer_ct/p1`, `p2` left there |
 | 2026-12-17 | none | the logged-in session ended twice while the pool waited (10:43, and about 13:00 when the Mac slept and the VPN dropped); the author logged in again each time; since 2026-12-18 the login uses `-o ServerAliveInterval=60` | jobs are unaffected by a lost login |
 | 2026-12-21 | 1803939, 1803940, 1803941 | cascade pool on MMLU-Pro, 20,000 units (5,000 questions x 4 draws, none in the pilot, no unrelated text; `STAGE=pool`, `MAX_TOKENS=2048` for all three models, `OUT=$HOME/src/perfRDD/experiments/runs/cascade_pool_mmlu`), commit 53c11f8: 32B-AWQ in 20 pieces (60 min limit), 4B in 8 and 1.7B in 4 (40 min limit, `KEEP=1`) (author: "Run MMLU-Pro pool"); expected 6.9 GPU-hours, about $0.75 | submitted 21:07 with 7,175 jobs waiting on spgpu; all 32 finished, first start 22:45, last end 2026-12-22 11:37; 9.4 GPU-hours, about $1.02 (7.42 / 1.47 / 0.55); `sacct` still showed 6 pieces as running or pending after the queue was empty, so completion was checked from the logs (`GEN_DONE`) and unit counts; copied back through the tab (52,614,022-byte archive, 24 parts, 187 s, sha256 matched); `~/xfer_ct/mm` and `~/xfer_ct/mmlu_out.tgz` left there |
+| 2027-01-01 | 2728865, 2728866, 2728867, 2728868 | weekly-review runs (author, 2026-12-28: "run now"): taxi rows at eps 0.125 and 0.15 (array and merge with `ROWS_OVERRIDE`), Appendix 7.1 rerun and rate check (`ds_scope_review_20261228.sbatch`, `WHAT=a6`, `WHAT=rate`) | all FAILED within seconds: `execve(): /home/zoudj/envs/perfrdd/bin/python: No such file or directory`; the environment's link pointed into `~/.conda/envs/srsd`, deleted on 2026-12-06; output folders removed |
+| 2027-01-01 | none | Python repair (author: "Yes, recreate it"): `conda create -y -q -n perfrdd-py38 python=3.8.20` (an offline create failed, the package cache was incomplete), link and `pyvenv.cfg` of `~/envs/perfrdd` repointed | import test passed (numpy 1.24.4, scipy 1.10.1, pandas 2.0.3); `perfrdd-py38` is 387 MB and must stay |
+| 2027-01-01 | 2729885, 2729886 | taxi rows at eps 0.125 and 0.15, 999 draws each, 8 CPUs per array task, cluster commit 6e1cb7b (contains 19d8441) | COMPLETED, 3 to 4.5 minutes per task, about 2 CPU-hours in all (about $0.03; 15 had been expected); merged 999/999 draws per row; $12.31 [$11.79, $12.76] and $11.78 [$11.02, $12.41] |
+| 2027-01-01 | 2729887 | Appendix 7.1 rerun on Phi = [-1.5, 1.5], 500 data sets, 8 CPUs, out `experiments/runs/ds_appendix6_rerun_phi15` | table in the research log entry "Weekly scope review" (2027-01-01) |
+| 2027-01-01 | 2729888 | rate check without independence, 1,000 data sets, step sizes to 256,000 and location-scale sizes to 64,000, 8 CPUs, out `experiments/runs/ds_rate_no_independence` | running more than two hours when this row was written (about one hour had been expected); result in a later row |
 
 Lesson (2026-11-15): seconds per replication at n = 64k ranged from 796 to 1637 across
 standard nodes, a factor of two, so a time limit of 1.7 times the median was too tight for

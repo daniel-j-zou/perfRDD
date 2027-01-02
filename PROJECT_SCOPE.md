@@ -4,8 +4,8 @@ The current agreed scope and methodology of the paper, in one place. Start every
 session by reading this file, then the newest entries in `RESEARCH_LOG.md` and
 `../manuscript/TODO.md`.
 
-- **Last reviewed with the author:** 2026-12-22, a full refresh pass (Claude)
-- **Covers decisions up to:** research log entry of 2026-12-22 ("Weekly scope review")
+- **Last reviewed with the author:** 2027-01-01, a full refresh pass (Claude; started 2026-12-28)
+- **Covers decisions up to:** research log entry of 2027-01-01 ("Weekly scope review")
 
 This file holds author decisions only. Evidence and derivations stay in `RESEARCH_LOG.md`;
 tasks stay in `../manuscript/TODO.md`. Every item below can be traced through the
@@ -27,7 +27,8 @@ decision history at the end. How to change this file is described in "Updating t
   pages in its format (the main paper with references is 34 since the Section 2.4 cut
   of 2026-12-14, manuscript 4597eae; 35 after the three figures of 2026-12-05 and
   2026-12-06, 33 before; author: no targeted trim, cuts only where they help the
-  reading, confirmed 2026-12-02, 2026-12-08 and at 34 pages on 2026-12-15), an abstract of at most
+  reading, confirmed 2026-12-02, 2026-12-08, at 34 pages on 2026-12-15 and at 36 pages on
+  2026-12-28: no page target, the author decides mark by mark; 35 pages on 2027-01-01), an abstract of at most
   200 words without citations, and five or six key words in alphabetical order (five
   since 2026-11-23: "Semiparametric estimation" added). An RSS-template preview,
   `differing_slopes_rss.tex`, reads the same text (author's request, 2026-11-30); the
@@ -65,6 +66,8 @@ decision history at the end. How to change this file is described in "Updating t
   Y = b(eta) + X' beta1 + D W + eps.
 - **Notation:** alpha, not a, is the treatment-effect function, in the paper and the
   notebook.
+- **Section titles** (author, 2026-12-26): Section 5 is "Simulation studies" and Section 6
+  "Real data analysis".
 - **Paper notation** (2026-10-21): the assumptions are (A1)-(A7) since 2026-12-23
   (author: "I still like the (Ax) simplification, can we revert to that?"): (A1) single crossing (Section 2.4, restated in 4.1 since 2026-12-27; keep the wordings the same),
   (A2) fitting intervals and overlap, (A3) moments, (A4) smoothness, (A5) a continuous covariate, (A6) spline
@@ -124,7 +127,9 @@ decision history at the end. How to change this file is described in "Updating t
   supports. Add a remark relating it to phi*, and show sensitivity to eps in the
   application (taxi, author, 2026-12-22: the supplement's robustness table also gets
   rows at eps = 0.125 and 0.15, with the share of rides in the window and bootstrap
-  intervals, the run priced first; 0.20, with 2% of rides, is not added). Where the eps endpoints fall outside the data, the window is the eps
+  intervals, the run priced first; 0.20, with 2% of rides, is not added; run on 2027-01-01,
+  not yet in the paper: $12.31 [$11.79, $12.76] with 16% of rides and $11.78 [$11.02, $12.41]
+  with 8%, so the second interval does not contain $12.87). Where the eps endpoints fall outside the data, the window is the eps
   window capped at fixed residual quantiles (taxi: the central 99%), and the theory
   covers that cap (2026-11-04). Confirmed 2026-11-04 against two alternatives, a window
   fixed before the analysis and a window at fixed residual shares (a trimmed mean in
@@ -265,6 +270,10 @@ decision history at the end. How to change this file is described in "Updating t
   §5.6 and Appendix 7 parts (manuscript 1aabdca; the Appendix 6 run is Appendix 7.1 since
   2027-01-01). The taxi-based (plasmode)
   simulation was dropped at the author's request.
+- **Differing-slopes simulation (Appendix 7.1, Appendix 6 until 2027-01-01)** (author,
+  2026-12-28): rerun with the narrower set of candidate thresholds Phi = [-1.5, 1.5], so
+  that (A2)(i) holds (with Phi = [-3, 3] it did not, and the paper says so). Run on
+  2027-01-01; the paper still shows the [-3, 3] numbers until the author says to replace them.
 
 ## Application
 
@@ -446,7 +455,8 @@ only when the author asks; it does not change the sections above.
     log(Q + 0.001), no unrelated text among the randomized settings (author, 2026-12-16:
     "Run the pool"). One agent finding stays open for the student project: Saketos et
     al. (2026, arXiv:2610.15128) study the same setting and show that a greedy rule can
-    lock in.
+    lock in. A second pool of the same size uses MMLU-Pro questions (author, 2026-12-21:
+    "Run MMLU-Pro pool"; recorded 2026-12-28).
   - **Main rule of the regret note** (author, 2026-12-22: "Replace the note"; replaces
     "Leave the note" of the same day): the pooled epoch-greedy rule (EG-pool), which
     re-estimates the threshold from all units so far. The rule that re-estimates from
@@ -552,10 +562,22 @@ only when the author asks; it does not change the sections above.
 
 ## Open questions for the author
 
-- **Section 7: a remark on the rate without independence?** Pending a rerun (author,
-  2026-12-22: "Rerun first"). An unsaved check of 2026-12-15 suggested an error of order
-  n^(-1/3) when the spread of eta depends on X, and the root-n rate for a location-scale
-  version. Claude reruns it and keeps the scripts; the author then decides.
+- **Section 7: a remark on the rate without independence?** The rerun the author asked for
+  (2026-12-22: "Rerun first") was submitted on 2027-01-01 (cluster job 2729888, script
+  `experiments/scripts/ds_rate_no_independence.py`, kept). The author decides once the
+  table is in the research log.
+- **Taxi rows at eps = 0.125 and 0.15: how to word them.** The run is done (2027-01-01):
+  $12.31 [$11.79, $12.76] and $11.78 [$11.02, $12.41]. The second interval does not
+  contain the main estimate $12.87, and the supplement says the eps rows' intervals all
+  contain it and that the estimate moves by about 21 cents at most. The rows are not in
+  the paper until the author decides the wording.
+- **Appendix 7.1 table: which candidate range.** The rerun on Phi = [-1.5, 1.5], where
+  (A2)(i) holds, gives the same conclusions as the table on [-3, 3] in the paper. The
+  author decides whether the table is replaced and the sentence that the theory does not
+  formally cover the design is dropped.
+- **Side tracks are a priority of the week of 2027-01-01; which one is not named.**
+- **A tracked supplement file in the RSS layout?** The daily build makes one in the build
+  folder only.
 - **GLM note: which worked example.** Waits for more data (author, 2026-12-22).
 
 The author's note "[Need to read these papers again]" on the prior-work paragraph of
@@ -580,6 +602,10 @@ Section 1 is a reading reminder; the positioning stands (author, 2026-12-15).
     the author.
   - A desktop-app scheduled task, `perfrdd-weekly-scope-review`, starts the review every
     Monday at about 9:00. It runs only while the app is open, or on its next launch.
+  - A second one, `perfrdd-daily-rss-render` (author, 2026-12-29), runs `tools/build_rss.py`
+    every morning at about 8:10: the main paper and the supplement in the RSS template, built
+    from `origin/master` into `../_build/rss/`. The supplement's RSS file exists only in that
+    build folder. The task edits and commits nothing.
 - **Authority:** only the author's decisions change this file. An agent's own findings go
   to the research log and are listed under "Open questions" until the author decides.
 
@@ -603,6 +629,9 @@ asks whether to update the file first.
 
 | Date | Decision | Source |
 | --- | --- | --- |
+| 2027-01-01 | Weekly review (started 2026-12-28): the paper's length is right with no page target, the author decides mark by mark; the Appendix 7.1 (then Appendix 6) simulation is rerun on a narrower candidate range so that (A2)(i) holds, the paper's table unchanged until the author decides; the taxi rows at eps = 0.125 and 0.15 and the Section 7 rate check are run now; goal, positioning, model, target, theory, estimator, inference, simulations, application, out of scope, side tracks and how we work confirmed unchanged; priorities: the read-through marks, this week's run results, side tracks | Author: "a,a,b (and run it and let me know), a (run now)" to the four round-1 questions; "Still right" for each section; log "Weekly scope review" (2027-01-01) |
+| 2027-01-01 | The main paper and the supplement are built in the RSS layout at the start of every day, from the manuscript's `origin/master`, into `_build/rss/` (`tools/build_rss.py`, scheduled task `perfrdd-daily-rss-render`) | Author: "at the start of every day, create the rendering of the differing slopes main paper and appendix into the rss format"; log "Weekly scope review" (2027-01-01); code ea0ec4a |
+| 2027-01-01 | Recorded from the log of 2026-12-22 to 2026-12-29 on the author's "a": Sections 4.2 and 4.3 are one Section 4.2, rewritten around the Taylor expansion (2026-12-25); nu is the outcome error and the effect vector is alpha-tilde, "empirical utility function" replaces "fitted criterion" (2026-12-25); Section 1 says what the score model buys and costs and explains the supported population (2026-12-25); text that could be cut is marked `[Check: ...]` with the recommendation inside the mark, printed in red, and the author decides on each (2026-12-25 to 12-29); Section 5 is "Simulation studies" and Section 6 "Real data analysis" (2026-12-26); Section 4.1 restates (A1) (2026-12-27); agents carry out `[TODO: ...]` marks when the author says to check the TODOs (2026-12-27); tables show the results and the text does not recite them (2026-12-29); the MMLU-Pro pool is the second learning-to-defer pool (2026-12-22) | Author: "a" (2026-12-28); logs "Sections 4.2 and 4.3 combined", "Section 4.2 rewritten around the Taylor expansion", "nu is the outcome error, the effect vector is alpha-tilde", "Section 1 says what the score model buys and what it costs", "Candidates for cutting are marked in the paper, the author decides" and its follow-ups, "Tables show the numbers, the text does not repeat them", "Every `[Check]` mark prints in red", "Learning to defer: the MMLU-Pro pool"; log "Weekly scope review" (2027-01-01) |
 | 2027-01-01 | Supplement restructured: Appendix 5 keeps the theory extensions, the taxi material is the new Appendix 6, the differing-slopes simulation moves into Appendix 7; contents list, numbered parts, tables S1 to S19. Wording is rewritten later with the author | Author: "Fix layout and navigation. Fix structure for now, and then I will rewrite with you"; log "Supplement: layout, navigation and structure"; manuscript 990627e |
 | 2027-01-01 | A best threshold at an end of the candidate range does not by itself rule a data source out; `hospital_340b`, `us_tracts_qct`, `tx_index_2013`, `lending_roi` and `fl_grades_2002` are candidates again | Author: "No, not enough for now. It's fine to leave them in for now."; log "A best threshold at an end of the range does not rule a data source out" |
 | 2026-12-29 | The proposition on a unique interior optimum leaves the main text for Appendix 3 (Proposition C2), with a short summary in Section 2.4; the two corollaries of Section 4.2 are merged into Corollary 1 with parts (i) and (ii); Section 3.2 and two passages of Section 4.2 are shortened. Partly reverses the 2026-12-21 row on Section 2.4 | Author's `[Do this: ...]` notes in the paper (Overleaf 307c5e8, 7eab650) and "I want you to work on sections 1-4. I gave you a few Todos"; log "Sections 2 to 4: the author's five Do-this notes"; manuscript 342f535 |
