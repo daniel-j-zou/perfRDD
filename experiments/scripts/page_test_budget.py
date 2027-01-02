@@ -61,6 +61,19 @@ def knots(q, kinks=(), size=KNOTS):
     return np.unique(out)
 
 
+def in_order(y, w, sign=1.0):
+    """The closest rising (falling for ``sign`` -1) sequence to y in weighted least squares: neighbours out of order
+    are replaced by their weighted mean until none is left."""
+    blocks = []                                                      # mean, weight, length
+    for v, u in zip(sign * np.asarray(y, float), np.asarray(w, float)):
+        blocks.append([v, u, 1])
+        while len(blocks) > 1 and blocks[-2][0] >= blocks[-1][0]:
+            v2, u2, n2 = blocks.pop()
+            v1, u1, n1 = blocks.pop()
+            blocks.append([(v1 * u1 + v2 * u2) / (u1 + u2), u1 + u2, n1 + n2])
+    return sign * np.repeat([b[0] for b in blocks], [b[2] for b in blocks])
+
+
 class Shape:
     """The family of curves of one source and today's average curve in it.
 
@@ -69,7 +82,6 @@ class Shape:
 
     def __init__(self, q, A, prob, kinks=(), scale=None, levels=None, groups=None, band=None):
         from scipy.stats import rankdata
-        from sklearn.isotonic import IsotonicRegression
         self.scale = scale or (lambda v: v)
         self.lo, self.hi = float(prob.a_lo), float(prob.basis.a_bar)
         self.band, self.steps = band, None
@@ -79,8 +91,7 @@ class Shape:
             self.x = self.scale(self.kn)
             H = self.hats(q)
             h = np.linalg.lstsq(H, A, rcond=None)[0]
-            self.today = np.clip(IsotonicRegression(increasing=self.sign > 0).fit_transform(np.arange(len(h)), np.clip(h, self.lo, self.hi),
-                                                                                            sample_weight=np.maximum(H.sum(0), 1e-9)), self.lo, self.hi)
+            self.today = np.clip(in_order(np.clip(h, self.lo, self.hi), np.maximum(H.sum(0), 1e-9), self.sign), self.lo, self.hi)
             self.lattice = np.linspace(self.lo, self.hi, LATTICE)
         else:
             self.steps = self.lattice = np.unique(np.r_[levels, prob.basis.a_ref])
@@ -90,7 +101,7 @@ class Shape:
             count = np.zeros((len(self.kn) - 1, len(self.steps)))
             np.add.at(count, (g, near), 1.0)
             mean = count @ self.steps / np.maximum(count.sum(1), 1)
-            order = IsotonicRegression(increasing=self.sign > 0).fit_transform(np.arange(len(mean)), mean, sample_weight=np.maximum(count.sum(1), 1e-9))
+            order = in_order(mean, np.maximum(count.sum(1), 1e-9), self.sign)
             usual = self.steps[count.argmax(1)]                    # the most common level, if that is monotone
             self.today = usual if (self.sign * np.diff(usual) >= 0).all() else self.steps[np.abs(order[:, None] - self.steps[None]).argmin(1)]
         self.explained = 1 - np.mean((A - self.dose(q, self.today)) ** 2) / np.var(A)

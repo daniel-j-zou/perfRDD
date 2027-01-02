@@ -288,6 +288,30 @@ class TestBudget(unittest.TestCase):
         self.assertEqual(B.Shape(q, A, P.prob).sign, -1.0)
         self.assertEqual(B.Shape(q, A[::-1], P.prob).sign, 1.0)
 
+    def test_the_closest_ordered_curve(self):
+        from sklearn.isotonic import IsotonicRegression
+        rng = np.random.default_rng(0)
+        for sign in (1.0, -1.0):
+            for _ in range(50):
+                y, w = np.round(rng.normal(size=13), 1), rng.exponential(size=13)       # rounding gives ties
+                np.testing.assert_allclose(B.in_order(y, w, sign), IsotonicRegression(increasing=sign > 0).fit_transform(np.arange(13), y, sample_weight=w), atol=1e-12)
+
+    def test_the_pieces_run_on_the_cluster_are_the_pages_own(self):
+        from experiments.scripts import page_test_spread as S
+        P, req = self.problem(n=3000), {"model": "linear", "seed": 4}
+        page = B.curve(P, req)["each"]
+        mine = [S.one(P, req, "halving", k) for k in range(len(page))]
+        np.testing.assert_allclose([m["gain"] for m in mine], page, rtol=1e-12)
+        P.cluster = np.random.default_rng(1).integers(0, 700, 3000)
+        P.cluster = np.unique(P.cluster, return_inverse=True)[1]
+        rows = np.split(np.argsort(P.cluster, kind="stable"), np.cumsum(np.bincount(P.cluster))[:-1])
+        idx = np.concatenate([rows[k] for k in np.random.default_rng(1_009).integers(0, len(rows), len(rows))])
+        np.testing.assert_array_equal(S.resample(P.cluster, 3000, 1_009), idx)
+        self.assertAlmostEqual(S.one(P, req, "draw", 5)["gain"], B.draw(P, req, idx, 1_009), places=12)
+        s = S.summarize({"halving": mine, "draw": mine[:4]}, sign=-1)
+        self.assertAlmostEqual(s["change"], -np.mean(page))
+        self.assertEqual((s["halvings"], s["draws"], len(s["groups"])), (len(page), 4, 5))
+
     def test_repeated_units_stay_in_one_half(self):
         ids = np.array([5, 3, 5, 8, 3, 5])
         side = B.halves(ids, 0)
