@@ -5,7 +5,7 @@ session by reading this file, then the newest entries in `RESEARCH_LOG.md` and
 `../manuscript/TODO.md`.
 
 - **Last reviewed with the author:** 2027-01-01, a full refresh pass (Claude; started 2026-12-28)
-- **Covers decisions up to:** research log entry of 2027-01-01 ("Section 7 gets no remark on the rate without independence")
+- **Covers decisions up to:** research log entry of 2027-01-01 ("Paper: the estimator is written as Algorithm 1 in Section 3.4")
 
 This file holds author decisions only. Evidence and derivations stay in `RESEARCH_LOG.md`;
 tasks stay in `../manuscript/TODO.md`. Every item below can be traced through the
@@ -632,6 +632,7 @@ asks whether to update the file first.
 
 | Date | Decision | Source |
 | --- | --- | --- |
+| 2027-01-01 | The estimator (split, four fits, maximization, rotation) is Algorithm 1 at the end of Section 3.4 | Author: "Draft the algorithm", then "Put it in"; log "Paper: the estimator is written as Algorithm 1"; manuscript e21bb7a |
 | 2027-01-01 | Section 7 gets no remark on the convergence rate without independence of X and eta, unless a referee asks for one; the rate check and its script are kept. Closes the open question of the 2026-12-22 review | Author: "Ignore the section 7 remark for now. Not an important part unless a referee asks for it"; log "Section 7 gets no remark on the rate without independence"; manuscript task closed |
 | 2027-01-01 | Supplement: the spline facts the proofs use are Lemma A2 in Appendix 1.3; no printed contents list (numbered parts stay) | Author: "Put it in" and "remove the table of contents in the appendix"; log "Supplement: spline facts as Lemma A2"; manuscript 04295d4 |
 | 2027-01-01 | Weekly review (started 2026-12-28): the paper's length is right with no page target, the author decides mark by mark; the Appendix 7.1 (then Appendix 6) simulation is rerun on a narrower candidate range so that (A2)(i) holds, the paper's table unchanged until the author decides; the taxi rows at eps = 0.125 and 0.15 and the Section 7 rate check are run now; goal, positioning, model, target, theory, estimator, inference, simulations, application, out of scope, side tracks and how we work confirmed unchanged; priorities: the read-through marks, this week's run results, side tracks | Author: "a,a,b (and run it and let me know), a (run now)" to the four round-1 questions; "Still right" for each section; log "Weekly scope review" (2027-01-01) |

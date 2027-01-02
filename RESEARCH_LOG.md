@@ -9,6 +9,22 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2027-01-01 - Paper: the estimator is written as Algorithm 1 in Section 3.4 (Claude)
+
+**Decision (author):** "Draft the algorithm", then "Put it in": the four-role estimator with rotation is Algorithm 1 at the
+end of Section 3.4, in the main text (manuscript e21bb7a).
+
+- The box gives the random split, the role order of rotation k (score regression, outcome, density, evaluation on folds
+  k, k+1, k+2, k+3 modulo 4, as in the simulation code), the fits, the maximization and the average. The pooled maximizer and the
+  bootstrap stay in the text. The taxi application also caps the window and restricts the slopes, so the box does not
+  cover it exactly.
+- **Check:** `reviews/supplement_20270101/check_algorithm_box.py` implements the box with the Appendix 2 rule for K and L and
+  compares it with `ds_four_role_coverage.estimate` on the same folds (two data sets each at n = 4,000, 16,000 and 64,000,
+  Section 5 design). The rotated averages agree to within 1e-7.
+- The list of fold roles in Section 3.4 overlaps with the box; left for the joint rewrite. The new text is marked [Check].
+
+— Claude
+
 ## 2027-01-01 - Section 7 gets no remark on the rate without independence (Claude)
 
 Follow-up to "Rate of the threshold estimate when the spread of eta depends on X: the rerun" (2027-01-01).
