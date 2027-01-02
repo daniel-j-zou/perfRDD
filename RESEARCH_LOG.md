@@ -9,6 +9,33 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2027-01-02 - CHIP and MIPS on the cluster: how stable the budget curves are (Claude)
+
+Follow-up to "Data page: the budget curve corrected" (2027-01-02), which had one random halving for each of these five tests.
+
+**Decision (author):** "its ok if we need to use the cluster, but I want you to use that first to give me the info I need". Read as: get the spread for CHIP and MIPS on Great Lakes instead of leaving these tests to the author's computer.
+
+Same calculation as the page (default settings): 20 random halvings, and 100 bootstrap resamples of whole clusters with everything refitted. Interval: mean of the halvings -/+ 1.96 bootstrap standard deviations (approximate).
+
+| Test | Change at today's spending | Rough 95% interval | Halvings better | Range over the halvings |
+|---|---|---|---|---|
+| CHIP: child insured | +0.02 points | -0.12 to +0.16 | 13 of 20 | -0.05 to +0.06 |
+| CHIP: child on public coverage | +0.60 points | +0.43 to +0.77 | 20 of 20 | +0.58 to +0.63 |
+| MIPS: still in the program | -1.00 points | -2.87 to +0.87 | 1 of 20 | -2.92 to +0.23 |
+| MIPS: moved to another payment track | -0.53 points | -2.35 to +1.30 | 4 of 20 | -2.43 to +0.67 |
+| MIPS: score two years later (0 to 100) | +0.60 | -0.21 to +1.41 | 20 of 20 | +0.15 to +1.15 |
+
+- **Public coverage is stable but not credible.** 63% of the gain comes from families at 100 to 150% of the poverty line (34% of the children), whom the curve charges about $7 a month and whose coverage is then predicted to rise by 1.0 to 1.2 points.
+  No family below 151% pays a premium in any state or year, so the effect there comes only from families with a similar eta at higher incomes, and its sign is wrong. The data rule looks at eta and the dose, not at the score, so it does not catch this.
+  `reshape_all/` moves everyone at one dose together and finds no gain (-0.02, -0.05 to +0.01).
+- **Later MIPS score:** the interval includes 0, and 75% of the change comes from 5% of the doctors (scores 15 to 45), predicted to gain 6 and 13 points from larger cuts. Only doctors still in the program have this outcome.
+- **The single halvings were misleading for MIPS:** moved to another track was +0.08 and is -0.53 on average; the later score was +0.26 and is +0.60.
+- **Checks.** The first halving on the cluster equals the Mac's for both sources (+0.00082691 and +0.0060404). Unit tests: the pieces equal the page's halvings and resamples; the ordered fit that replaces `sklearn` (not installed on the cluster) equals it.
+- **Cost:** 88 CPU-hours, about $1.30; peak 12.6 GB. Run log in `experiments/cluster/README.md`.
+- **Files:** `experiments/scripts/page_test_spread.py`, `experiments/cluster/page_test_spread_array.sbatch`, `experiments/scripts/page_test_budget.py` (`in_order`), `experiments/tests/test_page_test.py`; raw results in `experiments/runs/page_test_spread/` (git-ignored).
+
+— Claude
+
 ## 2027-01-02 - Data page: the budget curve corrected (exact search, two-sided data rule) (Claude)
 
 Corrects "Data page: the best dose curve under today's budget" (2027-01-01) after the other session's "UI schedule without the 20% limit, and at other spending levels; the budget search corrected" (2027-01-01).

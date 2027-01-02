@@ -15,6 +15,7 @@ end=$((SECONDS + timeout))
 while (( SECONDS < end )); do
   sleep 0.5
   screen -S gl -X hardcopy -h "$hc"
+  sleep 0.3                                  # screen writes the file after the command returns; a long history takes a moment
   if grep -qx "${tag}_E" "$hc" 2>/dev/null; then
     awk -v s="${tag}_S" -v e="${tag}_E" '$0==s{f=1;next} $0==e{f=0} f && index($0, "echo " e)==0' "$hc" | sed -e 's/[[:space:]]*$//'
     rm -f "$buf" "$hc"; exit 0

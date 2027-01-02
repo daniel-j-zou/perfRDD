@@ -256,6 +256,9 @@ months is slower still.
 | 2027-01-01 | 2729888 | rate check without independence, 1,000 data sets, step sizes to 256,000 and location-scale sizes to 64,000, 8 CPUs, out `experiments/runs/ds_rate_no_independence` | running more than two hours when this row was written (about one hour had been expected); result in a later row |
 | 2027-01-01 | 2729887, 2729888 | (result) | COMPLETED in 16:52 (2.2 CPU-hours) and 2:49:39 (22.6 CPU-hours; the pair sums at 64,000 were slower than timed on the Mac); with the taxi rows 28.9 CPU-hours, about $0.43; rate table in the research log entry "Rate of the threshold estimate when the spread of eta depends on X: the rerun" |
 | 2027-01-01 | none | copy back through the tab (`gl_fetch_parts.sh`, 1 part, 8 s): the two simulation folders, `taxi_robust_boot/eps0.125` and `eps0.15` without shards, `logs_20261228` | 1,953,080-byte archive, sha256 matched; unpacked into local `experiments/runs/`; `~/xfer_sr.tgz` and `~/xfer_sr/` left on the cluster |
+| 2027-01-02 | none | inputs for the CHIP and MIPS tests of the data page sent up through the tab: the two processed parquet files, recompressed (126 MB, 15 parts of 9 MB, 19 s each, sha256 matched), now in their `data/processed/` folders in the clone | a 9 MB part is about the size to send at once; on 2027-01-02 the login had been up for 10 hours |
+| 2027-01-02 | 2767934, 2767935, 2768355-2768357 | sizing for `page_test_spread_array.sbatch`: one halving or resample each, 4 CPUs, 32 GB | 2767935 FAILED: `chip_premiums.csv` was only a Git LFS pointer (see the lesson below); the others COMPLETED, 81 to 226 s per item, peak 7 to 12 GB; the first halvings equal the Mac's |
+| 2027-01-02 | 2768735 | spread of the budget curves, 5 tests x (20 halvings + 100 resamples) in 60 pieces, 4 CPUs, 20 GB, `--time=01:45:00`, commit bdc8d12, out `experiments/runs/page_test_spread` (author: "its ok if we need to use the cluster") | all 60 finished within 50 minutes of submission; with the sizing jobs 88 CPU-hours (from the jobs' own timings), about $1.30; peak 12.6 GB; copied back (313,464 bytes, sha256 matched) |
 
 Lesson (2026-11-15): seconds per replication at n = 64k ranged from 796 to 1637 across
 standard nodes, a factor of two, so a time limit of 1.7 times the median was too tight for
@@ -264,3 +267,7 @@ the slowest nodes. Allow about 2.5 times the median, or make shards one round lo
 Lesson (2026-11-17): a second worktree keeps queued tasks on their commit, but it has none
 of the git-ignored inputs (the taxi parquet, saved runs); jobs that read them must run from
 the main clone or be given absolute paths.
+
+Lesson (2027-01-02): the cluster has no Git LFS, so every CSV kept in LFS is a three-line pointer
+in the clone. Send the real file up, put it in place for the jobs, and restore the pointer
+afterwards (`git checkout -- <file>`). `~/xfer_spread/chip_premiums.csv` is the real CHIP table.
