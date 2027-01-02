@@ -254,6 +254,8 @@ months is slower still.
 | 2027-01-01 | 2729885, 2729886 | taxi rows at eps 0.125 and 0.15, 999 draws each, 8 CPUs per array task, cluster commit 6e1cb7b (contains 19d8441) | COMPLETED, 3 to 4.5 minutes per task, about 2 CPU-hours in all (about $0.03; 15 had been expected); merged 999/999 draws per row; $12.31 [$11.79, $12.76] and $11.78 [$11.02, $12.41] |
 | 2027-01-01 | 2729887 | Appendix 7.1 rerun on Phi = [-1.5, 1.5], 500 data sets, 8 CPUs, out `experiments/runs/ds_appendix6_rerun_phi15` | table in the research log entry "Weekly scope review" (2027-01-01) |
 | 2027-01-01 | 2729888 | rate check without independence, 1,000 data sets, step sizes to 256,000 and location-scale sizes to 64,000, 8 CPUs, out `experiments/runs/ds_rate_no_independence` | running more than two hours when this row was written (about one hour had been expected); result in a later row |
+| 2027-01-01 | 2729887, 2729888 | (result) | COMPLETED in 16:52 (2.2 CPU-hours) and 2:49:39 (22.6 CPU-hours; the pair sums at 64,000 were slower than timed on the Mac); with the taxi rows 28.9 CPU-hours, about $0.43; rate table in the research log entry "Rate of the threshold estimate when the spread of eta depends on X: the rerun" |
+| 2027-01-01 | none | copy back through the tab (`gl_fetch_parts.sh`, 1 part, 8 s): the two simulation folders, `taxi_robust_boot/eps0.125` and `eps0.15` without shards, `logs_20261228` | 1,953,080-byte archive, sha256 matched; unpacked into local `experiments/runs/`; `~/xfer_sr.tgz` and `~/xfer_sr/` left on the cluster |
 
 Lesson (2026-11-15): seconds per replication at n = 64k ranged from 796 to 1637 across
 standard nodes, a factor of two, so a time limit of 1.7 times the median was too tight for

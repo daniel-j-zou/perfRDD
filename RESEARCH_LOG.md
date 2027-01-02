@@ -9,6 +9,56 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2027-01-01 - Rate of the threshold estimate when the spread of eta depends on X: the rerun (Claude)
+
+Follow-up to "Weekly scope review" (2027-01-01) and to the unsaved check of 2026-12-15 ("p_eps need not be a
+density"). **Decision (author):** "Rerun first" (2026-12-22), "run now" (2026-12-28); the author decides on the
+Section 7 remark from this table. Nothing in the paper is changed.
+
+- **Design** (`experiments/scripts/ds_rate_no_independence.py`, its own design, in the Appendix 7 family):
+  eta = s(X) zeta with s(X) = exp(0.2791 (0.4 X1 + 0.2 X2)), zeta standard normal and independent of X, deployed
+  threshold 1, Phi = [-0.2, 2.2], trim level 0.05. Target phi* = 0.8347, the only zero of U' in Phi; 71.7% of
+  units supported. alpha, beta_2, gamma, s and the trim window are known, so the two estimates differ only in
+  how they average.
+- **Two estimates.** "Step": the maximizer of the plain sample average of w_i 1{Q_i > phi} over supported units,
+  which uses no relation between X and eta. "Location-scale": every zeta_i paired with every X_j, a U-statistic.
+- **Result, 1,000 data sets per n** (cluster job 2729888, commit 6e1cb7b, seed 20261229):
+
+  | Estimate | n | Bias | sd | RMSE | RMSE x n^(1/3) | RMSE x n^(1/2) |
+  | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+  | step | 1,000 | -0.0012 | 0.0804 | 0.0804 | 0.804 | 2.54 |
+  | step | 2,000 | +0.0019 | 0.0666 | 0.0666 | 0.839 | 2.98 |
+  | step | 4,000 | +0.0017 | 0.0517 | 0.0517 | 0.821 | 3.27 |
+  | step | 8,000 | +0.0000 | 0.0396 | 0.0395 | 0.791 | 3.54 |
+  | step | 16,000 | -0.0001 | 0.0318 | 0.0318 | 0.801 | 4.02 |
+  | step | 32,000 | -0.0002 | 0.0249 | 0.0249 | 0.789 | 4.45 |
+  | step | 64,000 | -0.0002 | 0.0204 | 0.0204 | 0.818 | 5.17 |
+  | step | 128,000 | +0.0004 | 0.0153 | 0.0153 | 0.773 | 5.49 |
+  | step | 256,000 | +0.0003 | 0.0127 | 0.0127 | 0.805 | 6.42 |
+  | location-scale | 1,000 | +0.0005 | 0.0220 | 0.0220 | 0.220 | 0.696 |
+  | location-scale | 2,000 | -0.0004 | 0.0154 | 0.0154 | 0.194 | 0.690 |
+  | location-scale | 4,000 | +0.0001 | 0.0107 | 0.0107 | 0.170 | 0.679 |
+  | location-scale | 8,000 | +0.0002 | 0.0074 | 0.0074 | 0.148 | 0.662 |
+  | location-scale | 16,000 | -0.0002 | 0.0052 | 0.0052 | 0.130 | 0.652 |
+  | location-scale | 32,000 | -0.0001 | 0.0037 | 0.0037 | 0.117 | 0.659 |
+  | location-scale | 64,000 | -0.0001 | 0.0026 | 0.0026 | 0.103 | 0.651 |
+
+  Slope of log RMSE on log n: -0.339 for the step estimate (-1/3 expected) and -0.517 for the location-scale
+  estimate (-1/2 expected). RMSE x n^(1/3) of the step estimate stays between 0.77 and 0.84 over a 256-fold
+  range of n; RMSE x n^(1/2) of the location-scale estimate stays between 0.65 and 0.70. At n = 64,000 the
+  step estimate's RMSE is about 8 times the other's. Neither shows bias.
+- **What this does and does not show.** It agrees with the 2026-12-15 check: without a model tying eta to X the
+  estimate has error of order n^(-1/3), and the location-scale model restores root n. It is one design with the
+  nuisance quantities known, and evidence, not a proof; with estimated alpha, beta and gamma the step estimate
+  cannot do better than this.
+- **Cost of the three runs of the review:** 28.9 CPU-hours (taxi 4.0, Appendix 7.1 2.2, rate check 22.6; the
+  rate check took 2 h 50 min on 8 CPUs against one hour expected), about $0.43.
+- **Files:** results copied back to `experiments/runs/ds_rate_no_independence/`, `ds_appendix6_rerun_phi15/`,
+  `taxi_robust_boot/eps0.125/` and `eps0.15/`, `logs_20261228/` (1,953,080-byte archive, sha256 matched;
+  git-ignored). The failed first jobs (2728865 to 2728868) ran on 2027-01-01, as the run log says.
+
+— Claude
+
 ## 2027-01-01 - Data page: 22 more sources can be tested, 7 cannot (Claude)
 
 **Decision (author):** "Connect them": add a test on the data page for the sources that have files here but no test.

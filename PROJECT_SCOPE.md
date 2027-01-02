@@ -5,7 +5,7 @@ session by reading this file, then the newest entries in `RESEARCH_LOG.md` and
 `../manuscript/TODO.md`.
 
 - **Last reviewed with the author:** 2027-01-01, a full refresh pass (Claude; started 2026-12-28)
-- **Covers decisions up to:** research log entry of 2027-01-01 ("Weekly scope review")
+- **Covers decisions up to:** research log entry of 2027-01-01 ("Rate of the threshold estimate when the spread of eta depends on X: the rerun")
 
 This file holds author decisions only. Evidence and derivations stay in `RESEARCH_LOG.md`;
 tasks stay in `../manuscript/TODO.md`. Every item below can be traced through the
@@ -563,9 +563,12 @@ only when the author asks; it does not change the sections above.
 ## Open questions for the author
 
 - **Section 7: a remark on the rate without independence?** The rerun the author asked for
-  (2026-12-22: "Rerun first") was submitted on 2027-01-01 (cluster job 2729888, script
-  `experiments/scripts/ds_rate_no_independence.py`, kept). The author decides once the
-  table is in the research log.
+  (2026-12-22: "Rerun first") is done (2027-01-01, script
+  `experiments/scripts/ds_rate_no_independence.py`, kept): with the spread of eta depending
+  on X and the nuisance quantities known, the plain estimate's RMSE falls like n^(-0.34)
+  and a location-scale version's like n^(-0.52), over n from 1,000 to 256,000 and 64,000.
+  One design, evidence and not a proof. The author decides on the remark; log "Rate of the
+  threshold estimate when the spread of eta depends on X: the rerun".
 - **Taxi rows at eps = 0.125 and 0.15: how to word them.** The run is done (2027-01-01):
   $12.31 [$11.79, $12.76] and $11.78 [$11.02, $12.41]. The second interval does not
   contain the main estimate $12.87, and the supplement says the eps rows' intervals all
