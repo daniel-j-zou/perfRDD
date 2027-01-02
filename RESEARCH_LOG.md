@@ -9,6 +9,39 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2027-01-01 - Data page: the best dose curve under today's budget (Claude)
+
+Follow-up to "Dose schedules: the goal is reshaping under today's budget, with monotonicity; first UI run" and "Data page: 22 more sources can be tested, 7 cannot" (2027-01-01).
+
+**Decision (author):** "Add the budget curve": the dose tests on the data page also show the best curve under today's budget.
+
+- **What a dose test now shows:** the curve of the score that improves the mean outcome most, with spending as today, the dose monotone in the direction of today's schedule, and
+  every dose inside the data (the local rule of `dose_logit`, for 90% of the units of each piece). Numbers only, no verdict.
+- **Value.** The curve is chosen on one random half and checked on the other, both ways, over 10 halvings (5 from 40,000 units, 3 from 150,000, 1 from 700,000). The page shows the average of the
+  chosen curves and the average of their held-out values. This guards against luck, not against a wrong model.
+- **Spending.** UI sources (`ui_cwbh`, `ui_upjohn`): weekly benefit times weeks paid, including the predicted change in weeks. All others: the average dose, **every unit counted once**, so not weighted by
+  pupils, patients or dollars. For ACA this keeps the average share of income, not the dollars.
+- **No 20% limit by default**, following the author's question in the other session ("What about without this 20% thing?"); "Largest change from today's dose" is an optional field.
+- **Today's curve** is the average dose at each score. Where today's dose also depends on other things (year, family size), both curves give one dose per score, and the page says how much of today's dose the score
+  explains. This matters most for `mi_proposal_a`, where it is about 5%.
+- **No budget curve** for `mimic_titration` (a patient's dose does not come out of a fixed total) and `sfpark` (prices are set to keep spaces free, not to raise an amount); the page says so.
+- **New test:** `ui_cwbh`, "Benefits used up" (logit); its effects equal the stored run `cwbh_exhausted` up to rounding (1e-11).
+- **Checks:**
+  - Against `reshape_ui_band0.2.json` (seed 0, 20% limit, both directions, weeks and benefits used up): same knots and today's curve, curves within 0.001 of the cap, held-out changes -0.303 and -0.204 weeks
+    (stored -0.304 and -0.205), -1.01 and -1.24 points (stored -1.02 and -1.25).
+  - Simulated data with a known answer (30,000 units, rising and falling schedules): the held-out value is 75 to 80% of the true gain of the curve shown, because units without neighbours at the new dose count as unchanged.
+  - With 6,000 simulated units the curve finds only a small part of the possible gain, so a small source showing little is weak evidence that little is possible.
+- **What the first runs look like** (default settings, not results to cite; they are not in the page's history):
+  - Better in every halving (the halvings reuse the same units, so this is not a test): `ui_cwbh` (benefits used up -1.4 points, weeks paid -0.16, length of the claim -0.13), `ui_upjohn` (weeks -0.18, quarterly earnings +$51),
+    `cms_esrd_qip` total score, `erate`, `cep_meals` lunches and breakfasts, `ca_lcff` math, `mi_proposal_a` current spending, `cms_hrrp`, ACA marketplace plans (+0.05 points).
+  - Halvings of both signs: `title1`, `ccb`, `wc_injury`, `snf_vbp`, `medicare_ime`, `medicare_ma_benchmarks`, `ca_lcff` English, `cep_meals` all meals, `cms_esrd_qip` hospitalizations, the other `mi_proposal_a` outcomes,
+    ACA coverage, and `medicare_dsh` (nine of ten positive, one large negative that turns the average negative).
+  - Today's curve is kept: `snap_foodaps`, `ma_chapter70`, `medicare_wage_index`. Almost no other doses are seen near the same score there.
+- **Code:** `experiments/scripts/page_test_budget.py` (new; uses `best_curve` of `dose_reshape.py`), `page_test.py`, `page_test_setups.py` (`budget` per source), `tools/data_tests.js`, `tools/data_tests.py`; nine new unit tests.
+- **Time:** most dose tests take 2 to 30 seconds on a free machine, `ui_cwbh` 1 to 1.5 minutes, ACA 2 to 3 minutes. CHIP and MIPS (1.7 to 3.3 million rows) have not been run with the curve yet; the times on the page for them, 4 to 16 minutes, are estimates.
+
+— Claude
+
 ## 2027-01-01 - Paper: the estimator is written as Algorithm 1 in Section 3.4 (Claude)
 
 **Decision (author):** "Draft the algorithm", then "Put it in": the four-role estimator with rotation is Algorithm 1 at the

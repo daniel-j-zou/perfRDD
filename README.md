@@ -43,8 +43,10 @@ Each source on the page has three views.
   runs that no pattern places.
 - **Test it** runs the estimator on the source with the covariates, range and trim the author picks. It shows
   the local checks at the current threshold, the effect by score, and the best threshold at 25 costs; the cost
-  is not used in the fit, so one run covers them all. Intervals are a separate button. The page reports
-  numbers and gives no verdict. One test runs at a time, and nothing runs unless the author presses a button.
+  is not used in the fit, so one run covers them all. For a dose it also shows the best curve under today's
+  budget: the same spending, the dose monotone in the score as it is now, every dose inside the data, chosen on
+  one half of the units and checked on the other (`experiments/scripts/page_test_budget.py`). Intervals are a
+  separate button. The page reports numbers and gives no verdict. One test runs at a time, and nothing runs unless the author presses a button.
 - **Summary** is the catalogue record.
 
 A test is saved in `experiments/runs/page_tests/<source>/` (not in Git) with its settings and code version.
@@ -60,7 +62,8 @@ python -m experiments.scripts.page_test describe SOURCE   # loads the data, esti
 python tools/data_catalog.py build
 ```
 
-If the source has a stored run, check that the new test reproduces it.
+If the source has a stored run, check that the new test reproduces it. For a dose, `budget` in its entry says
+where today's schedule bends and what spending means, or why the source has no budget curve.
 
 ## Status page
 

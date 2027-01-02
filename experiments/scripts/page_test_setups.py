@@ -270,9 +270,34 @@ def dose(key, label, name, folder, score, dose_name, unit, outcome, goal, outcom
     """``name``: the setting in ``dose_schedule_apply.py``, or a function of the run's arguments that returns
     the same dictionary. That dictionary may also hold ``names`` and ``z_names`` (the covariate columns, and
     those the effect changes with), ``extra`` (more baseline columns), ``region`` (units evaluated),
-    ``defined`` (units that have a dose) and ``display`` (score -> score as the page shows it)."""
+    ``defined`` (units that have a dose) and ``display`` (score -> score as the page shows it).
+
+    ``budget``: how the best curve under today's budget is set up (``page_test_budget.py``), or a text that says why
+    there is none. ``kinks``: scores where today's schedule bends; ``groups``: the score groups of a dose with
+    levels; ``scale``: the score on which a curve is linear, when it is not the one shown; ``time``: how long the
+    dose is paid, so that spending is dose times time ("outcome", or a function of the sample). By
+    default every unit counts once and the average dose stays what it is."""
     return dict(key=key, label=label, kind="dose", name=name, folder=folder, scores=[score], dose=dose_name, dose_unit=unit,
-                outcome=outcome, goal=goal, arg=outcome_arg, seed=0, trim=None, **more)
+                outcome=outcome, goal=goal, arg=outcome_arg, seed=0, trim=None, **{"budget": {}, **more})
+
+
+def weeks_cwbh(s, prob):
+    """Weeks of benefits of the claims in the problem, for outcomes other than the weeks."""
+    from experiments.scripts import dose_schedule_apply as A
+    return claims(s, prob, A._cwbh_sample(s, "main")[0], s.extras["outcomes"]["weeks_paid"])
+
+
+def weeks_upjohn(s, prob):
+    with np.errstate(divide="ignore"):
+        q = np.log(s.Q)
+    keep = (q > np.quantile(q, 0.01)) & (q < np.quantile(q, 0.99)) & np.isfinite(s.extras["outcomes"]["earn_post"])
+    return claims(s, prob, keep, s.extras["outcomes"]["weeks"])
+
+
+def claims(s, prob, keep, weeks):
+    if keep.sum() != len(prob.Q) or not np.allclose(np.log(s.Q[keep]), prob.Q) or not np.isfinite(weeks[keep]).all():
+        raise ValueError("the weeks of benefits do not match the claims of the test")
+    return weeks[keep].astype(float)
 
 
 def saved(folder):
@@ -372,7 +397,7 @@ def load_dose(spec):
         def inner(*a, **k):
             s = f(*a, **k)
             if hasattr(s, "feature_names"):
-                seen["names"] = list(s.feature_names)
+                seen.update(names=list(s.feature_names), sample=s)
             elif isinstance(s, tuple):                                 # ``design`` returns (columns, names)
                 seen["names"] = list(s[1])
             return s
@@ -383,6 +408,9 @@ def load_dose(spec):
         cfg = make(SimpleNamespace(outcome=spec["arg"], x="linear", seed=0, cwbh_spec="main"))
     prob, names = cfg["prob"], cfg.get("names") or seen["names"]
     names = names + [f"design_{k}" for k in range(prob.X.shape[1] - len(names))]      # experiment arms and schedule groups
+    time = spec["budget"].get("time") if isinstance(spec["budget"], dict) else None
+    if time is not None:
+        cfg = dict(cfg, time=time(seen["sample"], prob) if callable(time) else prob.Y, time_is_outcome=not callable(time))
     if "z_names" in cfg:
         return cfg, names, [None if c is None else names.index(c) for c in cfg["z_names"]]
     columns = {prob.X[:, j].tobytes(): j for j in reversed(range(prob.X.shape[1]))}
@@ -409,6 +437,7 @@ def build_dose(spec, setup, req):
     low, high = float(np.min(P.coarse)), float(np.max(P.coarse))
     P.doses = np.asarray(P.coarse, float) if cfg["levels"] is not None else np.unique(np.r_[P.coarse, np.linspace(low, high, 41)])
     P.edges = cfg["edges"] if cfg["edges"] is not None else ds.bin_edges(prob.Q, cfg["n_bins"] or 10)
+    P.budget = spec["budget"] if isinstance(spec["budget"], dict) else None
     return P
 
 
@@ -426,6 +455,9 @@ WIKI = ("A random sample of the edits since 20 February 2019. The outcome is fit
         "The recorded check found errors larger than the effect at false lines.")
 PM25 = "About 400 counties, split four ways, so expect wide spreads. "
 SUPPORT = "Here the treatment is being named for support: it goes to schools below the line. "
+BENEFITS = "Total benefits stay what they are today: the weekly benefit times the weeks it is paid, including the change in weeks that the estimate predicts."
+DIALYSIS = dict(groups=(-60, -40.5, -30.5, -25.5, -20.5, -18.5, -15.5, -13.5, -10.5, -8.5, -5.5, -3.5, -0.5, 1.5, 3.5, 5.5, 7.5, 9.5, 12.5, 14.5, 17.5, 19.5, 24.5, 29.5, 60))
+CLAIMS = dict(kinks=(0.0,), scale=np.exp)                 # the benefit is linear in past earnings up to the cap
 HOSPITAL = {"log_drug_op_chg": ("Drug charges (log)", "log outpatient drug charges, two years later"),
             "log_drug_cost": ("Drug cost (log)", "log cost of drugs, two years later"),
             "drug_share_op": ("Drug share of charges", "drug share of outpatient charges (%), two years later"),
@@ -624,37 +656,38 @@ def tests():
                 note="Leaves out births recorded at a multiple of 100 g, which have higher mortality.")],
 
         "ca_lcff": [dose(s, label, "lcff", "ca_lcff", "Share of high-need pupils", "Concentration grant", "$ per pupil", f"next spring's {label.lower()} tests, % meeting the standard",
-                         "higher", s) for s, label in (("ela", "English"), ("math", "Math"))],
+                         "higher", s, budget=dict(kinks=(0.55,))) for s, label in (("ela", "English"), ("math", "Math"))],
         "cms_esrd_qip": [
-            dose("tps_t2", "Total score two years later", "esrd", "cms_esrd_qip", "Total performance score minus the minimum", "Payment cut", "%", "total performance score two years later", "higher"),
-            dose("shr", "Hospitalizations", "esrd", "cms_esrd_qip", "Total performance score minus the minimum", "Payment cut", "%", "hospitalization rate (per 100 patient-years)", "lower", "shr")],
+            dose("tps_t2", "Total score two years later", "esrd", "cms_esrd_qip", "Total performance score minus the minimum", "Payment cut", "%", "total performance score two years later", "higher", budget=DIALYSIS),
+            dose("shr", "Hospitalizations", "esrd", "cms_esrd_qip", "Total performance score minus the minimum", "Payment cut", "%", "hospitalization rate (per 100 patient-years)", "lower", "shr", budget=DIALYSIS)],
         "erate": [dose("requested", "Spending requested next year", "erate", "erate", "Share of pupils eligible for free lunch (%)", "Discount", "%",
-                       "next year's requested spending, log(1 + dollars)", "higher")],
-        "medicare_dsh": [dose("log_cases", "Medicare cases next year", "dsh", "medicare_dsh", "Low-income patient share (%)", "Payment add-on", "%", "log Medicare cases next year", "higher")],
+                       "next year's requested spending, log(1 + dollars)", "higher",
+                       budget=dict(groups=(0, 1, 10, 20, 27.5, 35, 42.5, 50, 62.5, 75, 87.5, 100.001)))],
+        "medicare_dsh": [dose("log_cases", "Medicare cases next year", "dsh", "medicare_dsh", "Low-income patient share (%)", "Payment add-on", "%", "log Medicare cases next year", "higher", budget=dict(kinks=(15.0, 20.2)))],
         "medicare_ma_benchmarks": [dose("dpen", "Change in enrollment", "ma", "medicare_ma_benchmarks", "Rank of the county's Medicare cost (0 to 100)", "Benchmark", "share of Medicare cost",
-                                        "change in Medicare Advantage enrollment", "higher")],
-        "aca_subsidy": [dose(k, label, marketplace, "aca_subsidy", "Income (% of the poverty line)", "Share of income to pay", "% of income", outcome, "higher", k, note=SPLINE)
+                                        "change in Medicare Advantage enrollment", "higher", budget=dict(groups=(0, 8, 16, 25, 33, 41, 50, 58, 66, 75, 83, 91, 100.001)))],
+        "aca_subsidy": [dose(k, label, marketplace, "aca_subsidy", "Income (% of the poverty line)", "Share of income to pay", "% of income", outcome, "higher", k, note=SPLINE, budget=dict(kinks=tuple(np.log([2.0, 3.0, 4.0]))))
                         for k, label, outcome in (("insured", "Insured", "insured at any time in the year"),
                                                   ("marketplace", "Marketplace plan", "covered by a marketplace plan"))],
         "ccb": [dose(k, label, child_benefit, "ccb", "Family income ($1,000)", "Child benefit", "$1,000 a year", outcome, "lower", k, apart="under6", note=SPLINE + more)
                 for k, label, outcome, more in (("food_insecure", "Food insecurity", "household is food insecure", ""),
                                                 ("housing_need", "Housing need", "household is in core housing need", ""),
                                                 ("degree", "University degree (placebo)", "main earner has a university degree", BEFORE))],
-        "cep_meals": [dose(k, label, saved("cep_meals"), "cep_meals", "Pupils identified as low-income (share)", "Meals paid as free", "share of meals", outcome, "higher", k)
+        "cep_meals": [dose(k, label, saved("cep_meals"), "cep_meals", "Pupils identified as low-income (share)", "Meals paid as free", "share of meals", outcome, "higher", k, budget=dict(kinks=(0.4, 0.625)))
                       for k, label, outcome in (("lunch", "Lunches", "lunches per pupil and school day"), ("breakfast", "Breakfasts", "breakfasts per pupil and school day"),
                                                 ("meals", "Lunches and breakfasts", "meals per pupil and school day"))],
         "chip_premiums": [dose(k, label, child_premiums, "chip_premiums", "Family income (% of the poverty line)", "Premium", "$ a month", outcome, "higher", k, note=SPLINE)
                           for k, label, outcome in (("insured", "Child insured", "child has health insurance"), ("public", "Public coverage", "child has Medicaid or CHIP"))],
         "cms_hrrp": [dose("hf", "Heart-failure readmissions three years later", first_dose("cms_hrrp", 0.0, [0, 0.25, 0.5, 1, 1.5, 2], cluster="ccn"), "cms_hrrp",
-                          "Excess heart-failure readmissions above the peer median", "Payment cut", "%", "excess readmission ratio three years later", "lower",
+                          "Excess heart-failure readmissions above the peer median", "Payment cut", "%", "excess readmission ratio three years later", "lower", budget=dict(kinks=(0.0,)),
                           note=FIRST + "The cut adds up six conditions, and the score is only one of them.")],
-        "ma_chapter70": [dose(k, label, saved("ma_chapter70"), "ma_chapter70", "Foundation gap ($ per pupil)", "Aid increase", "$ per pupil", outcome, "higher", k)
+        "ma_chapter70": [dose(k, label, saved("ma_chapter70"), "ma_chapter70", "Foundation gap ($ per pupil)", "Aid increase", "$ per pupil", outcome, "higher", k, budget=dict(kinks=(0.0,)))
                          for k, label, outcome in (("ela", "English", "next spring's English tests, % meeting expectations"),
                                                    ("math", "Math", "next spring's math tests, % meeting expectations"))],
         "medicare_ime": [dose(k, label, saved("medicare_ime"), "medicare_ime", "Residents per 100 beds", "Payment add-on", "%", outcome, "higher", k)
                          for k, label, outcome in (("log_cases", "Medicare cases next year", "log Medicare cases next year"),
                                                    ("cmi_lead", "Case mix three years later", "case-mix index three years later"))],
-        "medicare_wage_index": [dose(k, label, saved("medicare_wage_index"), "medicare_wage_index", "Wage index before the policy (points)", "Increase in the wage index", "points", outcome, "higher", k)
+        "medicare_wage_index": [dose(k, label, saved("medicare_wage_index"), "medicare_wage_index", "Wage index before the policy (points)", "Increase in the wage index", "points", outcome, "higher", k, budget=dict(kinks=(84.7,)))
                                 for k, label, outcome in (("log_ahw", "Hospital wages", "log average hourly wage"),
                                                           ("dlog_ahw", "Growth of hospital wages", "growth of the average hourly wage over four years (log)"),
                                                           ("log_cases", "Medicare cases next year", "log Medicare cases next year"))],
@@ -663,14 +696,16 @@ def tests():
                                                     ("dcur_lead", "Spending over two years", "change in current spending over two years ($ per pupil)"),
                                                     ("dstrev", "State revenue", "change in state revenue ($ per pupil)"))],
         "mimic_titration": [dose("potassium", "Next potassium value", saved("mimic_titration"), "mimic_titration", "Potassium in the blood (mEq/L)", "Potassium given", "mEq", "next potassium value (mEq/L)", "higher",
+                                 budget="There is no budget curve here: a patient's dose does not come out of a fixed total.",
                                  note="The data here are the public demonstration set of 100 patients. This shows that the test runs; it says nothing about the full data.")],
         "mips_qpp": [dose(k, label, clinicians, "mips_qpp", "Performance score", "Payment adjustment", "%", outcome, "higher", k, note=SPLINE + more)
                      for k, label, outcome, more in (("present", "Still in the program", "in the program two years later", ""),
                                                      ("score_next", "Score two years later", "performance score two years later", "Only clinicians still in the program."),
                                                      ("apm_next", "Joined an alternative payment model", "in an alternative payment model two years later", ""))],
         "sfpark": [dose("occupancy", "Occupancy after the change", parking, "sfpark", "Occupancy before the change (share)", "Change in the hourly rate", "$", "occupancy in the next period (share)", "lower",
+                        budget="There is no budget curve here: the city sets prices to keep spaces free, not to raise a fixed amount.",
                         note=FIRST + "The published rule gives the actual change in only 56% of cases, so the rest may reflect the city's judgment, which this test ignores.")],
-        "snap_foodaps": [dose(k, label, saved("snap_foodaps"), "snap_foodaps", "30% of net income / maximum benefit", "Benefit", "share of the maximum", outcome, "higher", k)
+        "snap_foodaps": [dose(k, label, saved("snap_foodaps"), "snap_foodaps", "30% of net income / maximum benefit", "Benefit", "share of the maximum", outcome, "higher", k, budget=dict(kinks=(0.0, 1.0)))
                          for k, label, outcome in (("fah_food", "Food at home", "spending on food at home in a week ($)"),
                                                    ("total_food", "All food", "spending on all food in a week ($)"), ("fafh_paid", "Food away from home", "spending on food away from home in a week ($)"))],
         "snf_vbp": [dose(k, label, nursing_payments, "snf_vbp", "Performance score", "Payment adjustment", "%", outcome, goal, k, note=SPLINE + more)
@@ -680,19 +715,25 @@ def tests():
                         ("staff", "Nursing hours", "nursing hours per resident and day", "higher", ""),
                         ("staff_pre", "Earlier nursing hours (placebo)", "nursing hours per resident and day, before the payment", "higher", BEFORE))],
         "title1": [dose(k, label, first_dose("title1", 0.0, [0, 0.1, 0.2, 0.3, 0.5, 0.8], cluster="leaid", edges=np.array([0, 0.05, 0.1, 0.1558, 0.2211, 0.3016, 0.3824, 1.0])), "title1",
-                        "Children in poverty (share)", "Formula weight", "weighted children per child", outcome, "higher", k,
+                        "Children in poverty (share)", "Formula weight", "weighted children per child", outcome, "higher", k, budget=dict(kinks=(0.1558, 0.2211, 0.3016, 0.3824)),
                         note="The setting of the one recorded estimate was not kept, so this is a new choice. The formula follows the actual Title I money only loosely.")
                    for k, label, outcome in (("cur_pp", "Spending", "current spending ($ per pupil)"), ("d_cur_pp", "Change in spending", "change in current spending from last year ($ per pupil)"),
                                              ("fedrev_pp", "Federal revenue", "federal revenue ($ per pupil)"))],
         "wc_injury": [dose("ldurat", "Weeks of benefits", first_dose("wc_injury", 150.0, [90, 120, 150, 200, 245, 320], a_lo=64.0, top=1.0, bottom=0.01, l=2), "wc_injury", "Weekly wage before the injury (log)",
-                           "Weekly benefit", "$ of 1982", "weeks of benefits (log)", "lower",
+                           "Weekly benefit", "$ of 1982", "weeks of benefits (log)", "lower", budget=dict(scale=np.exp),
                            note=FIRST + "The published data leave out middle earners, so low and high earners barely overlap. Effects are against $150 a week.")],
         "ui_cwbh": [
-            dose("weeks_paid", "Weeks of benefits", "cwbh", "ui_cwbh", "Past earnings (log, 0 = where the benefit reaches its cap)", "Weekly benefit", "share of the cap", "weeks of benefits paid", "lower"),
-            dose("duration", "Length of the claim", "cwbh", "ui_cwbh", "Past earnings (log, 0 = where the benefit reaches its cap)", "Weekly benefit", "share of the cap", "weeks from first to last claim", "lower", "duration")],
+            dose("weeks_paid", "Weeks of benefits", "cwbh", "ui_cwbh", "Past earnings (log, 0 = where the benefit reaches its cap)", "Weekly benefit", "share of the cap", "weeks of benefits paid", "lower",
+                 budget=dict(CLAIMS, time="outcome")),
+            dose("exhausted", "Benefits used up", "cwbh", "ui_cwbh", "Past earnings (log, 0 = where the benefit reaches its cap)", "Weekly benefit", "share of the cap", "used up all weeks of benefits", "lower", "exhausted",
+                 budget=dict(CLAIMS, time=weeks_cwbh)),
+            dose("duration", "Length of the claim", "cwbh", "ui_cwbh", "Past earnings (log, 0 = where the benefit reaches its cap)", "Weekly benefit", "share of the cap", "weeks from first to last claim", "lower", "duration",
+                 budget=dict(CLAIMS, time=weeks_cwbh))],
         "ui_upjohn": [
-            dose("weeks", "Weeks of benefits", "ui", "ui_upjohn", "Past earnings (log, 0 = where the benefit reaches its cap)", "Weekly benefit", "share of the cap", "weeks of benefits paid", "lower"),
-            dose("earn_post", "Earnings after the claim", "ui", "ui_upjohn", "Past earnings (log, 0 = where the benefit reaches its cap)", "Weekly benefit", "share of the cap", "mean quarterly earnings after the claim ($)", "higher", "earn_post")],
+            dose("weeks", "Weeks of benefits", "ui", "ui_upjohn", "Past earnings (log, 0 = where the benefit reaches its cap)", "Weekly benefit", "share of the cap", "weeks of benefits paid", "lower",
+                 budget=dict(CLAIMS, time="outcome")),
+            dose("earn_post", "Earnings after the claim", "ui", "ui_upjohn", "Past earnings (log, 0 = where the benefit reaches its cap)", "Weekly benefit", "share of the cap", "mean quarterly earnings after the claim ($)", "higher", "earn_post",
+                 budget=dict(CLAIMS, time=weeks_upjohn))],
     }
 
 
@@ -859,6 +900,14 @@ def with_effect_columns(groups, recorded):
     return [g["name"] for g in groups if set(g["columns"]) & set(recorded)]
 
 
+def budget_words(spec):
+    """What the page says about the budget of a dose test."""
+    if not isinstance(spec["budget"], dict):
+        return {"no_budget": spec["budget"]}
+    dose = spec["dose"][0].lower() + spec["dose"][1:]
+    return {"budget": BENEFITS if spec["budget"].get("time") else f"The average {dose} stays what it is today, with every unit counted once."}
+
+
 def describe(source, key, grouped):
     """The page's description of one test, from the data. Nothing is estimated."""
     from experiments.scripts import page_test as T
@@ -901,6 +950,7 @@ def describe(source, key, grouped):
         if any(j is None for j in z):
             groups.append({"name": spec.get("apart", "state"), "columns": [], "only_effect": True})
             varies.append(spec.get("apart", "state"))
+        row.update(budget_words(spec))
     for g in groups:
         g["label"] = plain_name(g["name"], source)
     Y = np.asarray(Y, float)

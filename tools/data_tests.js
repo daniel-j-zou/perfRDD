@@ -161,6 +161,34 @@ function answers(t, res, setup) {
     el("p", {class: "quiet fine"}, "Moving this does not refit anything: the cost is not used in the fit. " + (res.kind === "dose" ? "More of the dose pays while the effect of one more unit is above the cost." : "Treating pays where the effect is above the cost."))), out];
 }
 
+function budgetCurve(t, res, setup) {
+  /* The best dose curve at today's spending (page_test_budget.py): what it changes, the curve, who gains and who loses. */
+  const title = el("h3", {}, "Best curve under today’s budget"), b = res.budget, q = t.request;
+  if (setup.no_budget) return [title, el("p", {}, setup.no_budget)];
+  if (!b) return setup.budget ? [title, el("p", {}, "This test was run before the budget curve was added. Run it again to see the curve.")] : [];
+  const k = res.binary ? 100 : 1, unit = res.binary ? " points" : "", sign = (q.goal || setup.goal) === "higher" ? 1 : -1, show = gain => `${number(sign * k * gain)}${unit}`, dose = setup.dose.toLowerCase();
+  const sd = res.intervals && res.intervals.budget_sd, time = setup.budget.startsWith("Total"), same = b.raised + b.lowered === 0;
+  const parts = [title, el("p", {class: "quiet"}, `${setup.budget} The dose may only ${b.rising ? "rise" : "fall"} or stay level as the score goes up, as it does now, and it stays ${q.band ? `within ${percent(q.band)} of today’s` : "where the data have similar units with that dose"}.`)];
+  const spending = `${time ? "Average spending per unit (dose times weeks)" : `Average ${dose}`}: ${number(b.spend_now, 4)} now, ${number(b.spend, 4)} under the best curve.`;
+  parts.push(el("div", {class: "say"}, same ? el("p", {}, el("b", {}, "Today’s curve is kept."), " No other curve with the same spending that stays inside the data did better. ",
+      b.supported < .5 ? `Only ${percent(b.supported)} of the units have enough similar units near their dose, so there was little to choose from.` : "") :
+    [el("p", {}, el("b", {}, `Change in “${setup.outcome}”: ${show(b.gain)}`), sd ? ` (95% interval ${number(k * (sign * b.gain - 1.96 * sd))} to ${number(k * (sign * b.gain + 1.96 * sd))})` : "",
+      `. The average is ${number(k * setup.mean)}${res.binary ? "%" : ""} now. This is measured on units that were not used to choose the curve; on the units that chose it, it would look like ${show(b.own)}.`),
+    el("p", {}, `${plural(b.halvings, "random halving")} of the data: `, b.each.map(show).join("; "), "."),
+    el("p", {}, `The dose goes up for ${percent(b.raised)} of the units and down for ${percent(b.lowered)}. ${spending}`)],
+    b.explained < .95 ? el("p", {}, `The score explains ${percent(b.explained)} of today’s differences in the dose. Both curves give everyone with the same score the same dose, so the comparison is about the shape only. Against the doses people really got, the change is ${show(b.gain_actual)}.`) : ""));
+  parts.push(chart({title: `${setup.dose} by score (${setup.dose_unit}), same spending`, x: {label: setup.scores[0]}, y: {},
+    marks: [...b.halves.map(h => ({kind: "line", look: "split", points: b.x.map((x, j) => [x, h[j]])})), {kind: "line", look: "now", points: b.x.map((x, j) => [x, b.today[j]])}, {kind: "line", points: b.x.map((x, j) => [x, b.best[j]])}],
+    legend: [["key", "Best curve"], ["key split", "Chosen on each half"], ["key now", b.explained < .95 ? "Today, on average" : "Today"]], hover: b.x,
+    tip: j => [`Score ${number(b.x[j])}`, `Best ${number(b.best[j])}`, `Now ${number(b.today[j])}`]}));
+  const rows = b.steps ? b.groups.filter(g => Math.abs(g.best - g.now) > 1e-6) : b.groups;
+  if (!same) parts.push(el("div", {class: "wide"}, el("table", {class: "small"}, el("tr", {}, [setup.scores[0], "Share of units", "Now", "Best curve", `Change in the outcome for them${res.binary ? " (points)" : ""}`].map(h => el("th", {}, h))),
+      rows.map(g => el("tr", {}, el("td", {}, `${number(g.lo)} to ${number(g.hi)}`), el("td", {}, percent(g.share)), el("td", {}, number(g.now)), el("td", {}, number(g.best)), el("td", {}, number(sign * k * g.gain)))))),
+    rows.length < b.groups.length ? el("p", {class: "quiet fine"}, "Groups whose dose stays the same are left out.") : "");
+  parts.push(el("p", {class: "quiet fine"}, `The data are split in two at random. A curve is chosen on one half and checked on the other, both ways. The best curve is the average of the ${2 * b.halvings} curves chosen. The check guards against luck, not against a wrong model. Units without similar units in the data at their new dose count as unchanged.`));
+  return parts;
+}
+
 function doseEffects(res, setup, goal) {
   const k = res.binary ? 100 : 1, show = res.shown, few = (i, j) => res.covered[i][j] < .5, wild = (i, j) => res.widest && Math.abs(res.effect_by_dose[i][j]) > res.widest;
   return [el("h4", {}, `${goal === "higher" ? "Change" : "Reduction"} in “${setup.outcome}” against a dose of ${number(res.reference)}${res.binary ? " (percentage points)" : ""}`), el("div", {class: "wide"}, el("table", {class: "small"},
@@ -177,7 +205,8 @@ function report(t, setup, again) {
   parts.push(el("h3", {}, "How well the covariates predict the score"), el("p", {}, res.r2.map(r => `${r.score}: ${percent(r.r2)} of its variation.`).join(" ") + " The method compares units with the same unexplained part of the score, so it needs the covariates to move the score."));
   if (res.around) parts.push(el("h3", {}, "At the current threshold"), ...res.around.flatMap(a => threshold(a, k, res.binary ? " (points)" : "", setup.outcome)),
     setup.kind === "two" && res.around.length > 1 ? el("p", {class: "quiet fine"}, "Each threshold is checked among the units where the other score does not already decide the treatment.") : "");
-  parts.push(el("h3", {}, res.kind === "dose" ? "Effect and best dose" : "Effect and best threshold"), ...(res.kind === "dose" ? doseEffects(res, setup, q.goal || setup.goal) : []), ...answers(t, res, setup));
+  if (res.kind === "dose") parts.push(...budgetCurve(t, res, setup));
+  parts.push(el("h3", {}, res.kind === "dose" ? "Effect and best dose at a cost" : "Effect and best threshold"), ...(res.kind === "dose" ? doseEffects(res, setup, q.goal || setup.goal) : []), ...answers(t, res, setup));
   if (!res.intervals && again) parts.push(el("p", {}, again));
   if (res.rules) { const r = res.rules[0], ci = res.intervals, cell = s => s.map(x => number(x, 4)).join(" and ");
     parts.push(el("details", {}, el("summary", {}, "All numbers"), el("div", {class: "wide"}, el("table", {class: "small"}, el("tr", {}, ["Cost", "Best threshold", "Four splits", ci ? "95% interval" : "", "At an end", "Treated", "Net gain"].filter(Boolean).map(h => el("th", {}, h))),
@@ -200,18 +229,18 @@ function tester(r) {
   const input = (value, more = {}) => { const n = el("input", {type: "text", inputmode: "decimal", ...more}); n.value = value ?? ""; return n; };
   const value = n => n.value.trim().replace("−", "-").replace(/,(?=\d{3})/g, "");
 
-  const guess = draws => { const s = setup.seconds; if (!s) return ""; return sayTime(s.total + (draws ? draws * s.fit * 1.3 / s.workers + s.load : 0)); };
+  const guess = draws => { const s = setup.seconds; if (!s) return ""; return sayTime(s.total + (draws ? draws * (s.draw || s.fit) * 1.3 / s.workers + s.load : 0)); };
   function build() {
     const k = setup.binary ? 100 : 1, groups = setup.covariates.filter(c => !c.only_effect), pick = (chosen, list) => list.map(c => { const i = el("input", {type: "checkbox", value: c.name}); i.checked = chosen.includes(c.name); return [i, el("label", {class: "tick", title: c.name}, i, c.label)]; });
     const which = el("select", {onchange: ev => { setup = known.find(s => s.key === ev.target.value); build(); }}, known.map(s => el("option", {value: s.key}, s.label))); which.value = setup.key;
     const goal = el("select", {}, el("option", {value: "higher"}, "higher is better"), el("option", {value: "lower"}, "lower is better")); goal.value = setup.goal;
     const use = pick(groups.map(c => c.name), groups), vary = pick(setup.varies, setup.covariates), ranges = setup.ranges.map(g => [input(g.lo), input(g.hi)]), trim = input(setup.trim ? 100 * setup.trim : "");
-    const model = el("select", {}, setup.models.map(m => el("option", {value: m}, m === "logit" ? "Logit (for a yes/no outcome)" : "Linear"))), low = input(""), high = input(""), seed = input(setup.seed), draws = input(200);
+    const model = el("select", {}, setup.models.map(m => el("option", {value: m}, m === "logit" ? "Logit (for a yes/no outcome)" : "Linear"))), low = input(""), high = input(""), band = input(""), seed = input(setup.seed), draws = input(200);
     const tally = el("span", {}), retally = () => { tally.textContent = `${use.filter(([i]) => i.checked).length} of ${use.length}`; };
     use.forEach(([i]) => i.addEventListener("change", () => { retally(); const v = vary.find(([x]) => x.value === i.value); if (v) { v[0].disabled = !i.checked; if (!i.checked) v[0].checked = false; } })); retally();
     const pair = (name, [a, b], hint) => el("fieldset", {}, el("legend", {}, name), el("div", {class: "pair"}, a, el("span", {}, "to"), b), hint ? el("span", {class: "quiet fine"}, hint) : "");
     a11y(ranges, setup.ranges); low.setAttribute("aria-label", "Lowest cost"); high.setAttribute("aria-label", "Highest cost");
-    read = n => ({source: r.id, setup: setup.key, goal: goal.value, model: model.value, seed: value(seed), draws: n ? value(draws) : 0, trim: setup.trim ? String(Number(value(trim)) / 100) : null, range: ranges.map(p => p.map(value)),
+    read = n => ({source: r.id, setup: setup.key, goal: goal.value, model: model.value, seed: value(seed), draws: n ? value(draws) : 0, band: setup.budget && value(band) !== "" ? String(Number(value(band)) / 100) : null, trim: setup.trim ? String(Number(value(trim)) / 100) : null, range: ranges.map(p => p.map(value)),
       covariates: use.filter(([i]) => i.checked).map(([i]) => i.value), ...(setup.varies.length ? {varies: vary.filter(([i]) => i.checked).map(([i]) => i.value)} : {}),
       cost_lo: value(low) === "" ? null : String(Number(value(low)) / k), cost_hi: value(high) === "" ? null : String(Number(value(high)) / k)});
     const quick = guess(0), slow = () => { const n = Number(value(draws)) || 0, t = guess(n); go2.textContent = `Run with intervals${t ? ` (about ${t})` : ""}`; };
@@ -224,7 +253,7 @@ function tester(r) {
         el("button", {type: "button", class: "plain", onclick: () => { use.forEach(([i]) => { if (i.checked) { i.checked = false; i.dispatchEvent(new Event("change")); } }); }}, "Use none")), el("div", {class: "ticks"}, use.map(u => u[1])),
         setup.varies.length ? [el("p", {class: "quiet fine"}, "The effect may also change with:"), el("div", {class: "ticks"}, vary.map(u => u[1]))] : el("p", {class: "quiet fine"}, "The effect may change with every covariate used.")),
       el("details", {}, el("summary", {}, "More choices"), el("div", {class: "two"}, setup.models.length > 1 ? field("Outcome model", model) : "", pair(`Costs to cover${setup.binary ? " (percentage points)" : ""}`, [low, high], "Empty: chosen from the size of the effect."),
-        field("Random split", seed, "Another number splits the data differently."), field("Resamples for the intervals", draws, "200 for a look; the paper uses 999."))),
+        setup.budget ? field("Largest change from today’s dose (%)", band, "For the best curve under today’s budget. Empty: any dose inside the data.") : "", field("Random split", seed, "Another number splits the data differently."), field("Resamples for the intervals", draws, "200 for a look; the paper uses 999."))),
       el("div", {class: "go"}, go, go2));
   }
   const a11y = (ranges, labels) => ranges.forEach((p, j) => p.forEach((n, i) => n.setAttribute("aria-label", `${i ? "Highest" : "Lowest"} threshold, ${labels[j].label}`)));

@@ -10,6 +10,7 @@ from unittest import mock
 import numpy as np
 
 from experiments.scripts import page_test as T
+from experiments.scripts import page_test_budget as B
 from experiments.scripts import page_test_setups as S
 
 TOOL = pathlib.Path(__file__).resolve().parents[2] / "tools" / "data_tests.py"
@@ -45,6 +46,14 @@ class TestRequests(unittest.TestCase):
                     {"range": [["nan", 1]]}, {"range": [[0, 1], [0, 1]]}, {"model": "forest"}, {"goal": "sideways"}):
             with self.subTest(bad), self.assertRaises(ValueError):
                 self.check(**bad)
+
+    def test_the_limit_on_dose_changes_is_kept_only_where_there_is_a_budget_curve(self):
+        self.assertNotIn("band", self.check(band="0.2"))
+        with mock.patch.dict(SETUP, budget="The average dose stays what it is today."):
+            self.assertEqual(self.check(band="0.2")["band"], 0.2)
+            self.assertNotIn("band", self.check(band=""))
+            with self.assertRaises(ValueError):
+                self.check(band="20")
 
 
 class TestFiles(unittest.TestCase):
@@ -167,6 +176,99 @@ class TestDoses(unittest.TestCase):
         self.assertLess(np.abs(got).max(), 1)
 
 
+class TestBudget(unittest.TestCase):
+    """The best monotone curve at today's spending."""
+
+    def problem(self, turn=1.0, levels=None, seed=0, n=6000, budget=None, **cfg):
+        """Extra dose helps most at low eta (the effect of a unit of dose is 1 - 0.5 eta), so spending is best moved
+        from high to low scores. ``turn`` = -1: today's dose falls with the score."""
+        from experiments.methods import dose_schedule as ds
+        rng = np.random.default_rng(seed)
+        X, eta = rng.normal(size=(n, 2)), rng.normal(size=n)
+        Q = X @ [0.8, -0.6] + eta
+        A = np.clip(2 + 0.7 * turn * Q, 0, 4)
+        if levels is not None:
+            A = np.round(A)
+        Y = eta + X[:, 0] + A * (1 - 0.5 * turn * eta) + rng.normal(size=n)
+        basis = ds.DoseBasis(0.0, 4.0, levels=None if levels is None else np.asarray(levels, float))
+        return SimpleNamespace(prob=ds.DoseProblem(Q, X, A, Y, X[:, :1], basis, a_lo=0.0), cluster=None, Y=Y, edges=np.quantile(Q, np.linspace(0, 1, 6)),
+                               cfg={"levels": basis.levels, **cfg}, budget=budget or {})
+
+    def test_the_neighbour_rule_counts_units(self):
+        rng = np.random.default_rng(1)
+        eta, A, new, doses = rng.normal(size=800), rng.uniform(0, 4, 800), rng.normal(size=50), np.linspace(0, 4, 5)
+        lo, hi = np.quantile(A, [0.01, 0.99])
+        want = [[np.sum((np.abs(eta - e) <= 0.25 * eta.std()) & (np.abs(A - a) <= 0.05 * (hi - lo))) >= 25 for a in doses] for e in new]
+        np.testing.assert_array_equal(B.near_rule(eta, A, new, doses), want)
+
+    def test_an_unchanged_curve_changes_nothing(self):
+        for link in ("linear", "logit"):
+            P = self.problem()
+            if link == "logit":
+                P.prob.Y = (P.prob.Y > np.median(P.prob.Y)).astype(float)
+            data = B.Data(P, {"model": link})
+            shape = B.shape_of(P, {}, data)
+            units = B.units_of(shape, data, data.fits(0), 0)
+            value, groups = B.read(units, shape.today, P.edges)
+            self.assertLess(np.abs(groups[2]).max() + abs(value["gain"]), 1e-12)
+            self.assertEqual((value["raised"], value["lowered"]), (0, 0))
+            self.assertAlmostEqual(value["spend"], value["spend_now"])
+
+    def test_today_is_kept_exactly_when_nothing_is_better(self):
+        P = self.problem()
+        out = B.curve(P, {"model": "linear", "seed": 0, "band": 1e-12})      # no room to move
+        self.assertEqual((out["gain"], out["raised"], out["lowered"]), (0.0, 0, 0))
+        np.testing.assert_allclose(out["best"], out["today"], atol=1e-12)
+        line = T.headline({"kind": "dose", "budget": out, "best": [{"dose": [1.0]}], "costs": [0.0], "r2": [{"r2": 0.5}]}, {"goal": "higher", "kind": "dose"})[0]
+        self.assertEqual(line, "Best curve under today's budget: today's curve is kept.")
+
+    def test_money_moves_to_where_it_helps_within_the_rules(self):
+        for turn in (1.0, -1.0):
+            P = self.problem(turn, n=30_000)
+            with mock.patch.object(B, "halvings_for", lambda n: 2):
+                out = B.curve(P, {"model": "linear", "seed": 0})
+            eta = P.prob.Q - P.prob.X @ [0.8, -0.6]
+            best, now = (np.interp(P.prob.Q, out["x"], out[key]) for key in ("best", "today"))
+            truth = np.mean((best - now) * (1 - 0.5 * turn * eta))
+            with self.subTest(turn):
+                self.assertEqual(out["rising"], turn > 0)
+                self.assertTrue((turn * np.diff(out["best"]) >= -1e-9).all() and (turn * np.diff(out["today"]) >= -1e-9).all())
+                self.assertLess(abs(out["spend"] / out["spend_now"] - 1), 0.02)
+                self.assertTrue(0.6 * truth < out["gain"] < 1.05 * truth)      # units outside the data count as unchanged
+                self.assertGreater(truth, 0.2)                                 # of 0.31 for a flat curve, which leaves the data
+                self.assertGreater(min(out["raised"], out["lowered"]), 0.1)
+                first, last = (turn * (g["best"] - g["now"]) for g in (out["groups"][0], out["groups"][-1]))
+                self.assertGreater(first if turn > 0 else -last, 0)      # the low-dose end gains, the high-dose end gives
+
+    def test_a_limit_on_the_change_is_respected(self):
+        out = B.curve(self.problem(), {"model": "linear", "seed": 0, "band": 0.1})
+        now = np.array(out["today"])
+        self.assertLessEqual(np.max(np.abs(np.array(out["best"]) - now) - 0.1 * now), 1e-6)
+
+    def test_levels_are_kept_and_the_choice_is_the_best_one(self):
+        P = self.problem(levels=(1, 2, 3, 4), budget={"groups": np.linspace(-5, 5, 9)})
+        data = B.Data(P, {"model": "linear"})
+        shape = B.shape_of(P, {}, data)
+        units = B.units_of(shape, data, data.fits(0), 0)
+        h = B.best_steps(units)
+        self.assertTrue(np.isin(h, shape.steps).all() and (np.diff(h) >= 0).all())
+        gain = lambda c: np.mean([u.under(c)[1].mean() for u in units])
+        cost = lambda c: np.mean([u.under(c)[2].mean() for u in units])
+        self.assertLessEqual(abs(cost(h) - cost(shape.today)), B.NEAR_BUDGET * cost(shape.today) + 1e-9)
+        self.assertGreaterEqual(gain(h), gain(shape.today))
+
+    def test_ties_do_not_decide_the_direction(self):
+        q, A = np.arange(1000.0), np.where(np.arange(1000) < 100, 1.0, 0.0)
+        P = self.problem()
+        self.assertEqual(B.Shape(q, A, P.prob).sign, -1.0)
+        self.assertEqual(B.Shape(q, A[::-1], P.prob).sign, 1.0)
+
+    def test_repeated_units_stay_in_one_half(self):
+        ids = np.array([5, 3, 5, 8, 3, 5])
+        side = B.halves(ids, 0)
+        self.assertEqual(len({(i, s) for i, s in zip(ids, side)}), 3)
+
+
 class TestSetups(unittest.TestCase):
     def test_a_source_has_tests_or_a_reason(self):
         self.assertFalse(set(S.ALL) & set(S.NOT_CONNECTED))
@@ -202,6 +304,7 @@ class TestSetups(unittest.TestCase):
                     self.assertTrue(x["label"] and x["outcome"] and x["covariates"] and x["models"])
                     self.assertTrue(all(c["label"] for c in x["covariates"]))
                     self.assertTrue(all(r["min"] <= r["lo"] < r["hi"] <= r["max"] for r in x["ranges"]))
+                    self.assertEqual(x["kind"] == "dose", bool(x.get("budget") or x.get("no_budget")))
 
 
 if __name__ == "__main__":

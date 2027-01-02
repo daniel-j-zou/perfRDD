@@ -322,8 +322,8 @@ def check_request(data):
 
     for field, what, low, high in (("trim", "the smallest chance of treatment", 0.005, 0.4), ("cost_lo", "the lowest cost", -1e12, 1e12),
                                    ("cost_hi", "the highest cost", -1e12, 1e12), ("seed", "the split number", 0, 10 ** 9),
-                                   ("draws", "the number of resamples", 0, 999)):
-        value = data.get(field)
+                                   ("band", "the largest change from today's dose, as a share of it,", 0.01, 1), ("draws", "the number of resamples", 0, 999)):
+        value = data.get(field) if field != "band" or setup.get("budget") else None
         if value is not None and value != "":
             value = number(value, what, low, high)
             out[field] = int(value) if field in ("seed", "draws") else value

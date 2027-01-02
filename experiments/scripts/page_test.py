@@ -11,7 +11,8 @@ Estimators, used as they are:
   * one score:  the four-role estimator of ``binary_outcome_routes.py`` (linear, or a logit in
     each arm with empirical tails for a binary outcome);
   * a dose:     ``experiments.methods.dose_schedule`` with the settings of ``dose_schedule_apply.py`` or
-    of the data set's own script (linear, or the logit for a binary outcome).
+    of the data set's own script (linear, or the logit for a binary outcome), and the best monotone
+    curve under today's budget (``page_test_budget.py``).
 
 What can be tested, with the words the page shows, is in ``page_test_setups.py``.
 
@@ -562,7 +563,7 @@ def dose(P, req, say):
     say("Fitting the effect of the dose on three splits")
     t = time.time()
     est = dose_fit(P, req, req["seed"])
-    result["fit_seconds"] = time.time() - t
+    result["fit_seconds"] = result["draw_seconds"] = time.time() - t
     edges, zero = est["edges"], int(np.argmin(np.abs(a - a_ref)))
     effect = est["psi"] - est["psi"][:, [zero]]
     sd = (est["psi_rot"] - est["psi_rot"][:, :, [zero]]).std(0)
@@ -582,12 +583,22 @@ def dose(P, req, say):
                                                      for j, (d, y) in enumerate(zip(mean(A, given), mean(Y)))],
         effect_by_dose=effect, spread=sd, covered=cover, shown=[int(np.argmin(np.abs(a - x))) for x in P.coarse],
         best=[{"dose": np.mean(s, 0), "splits": s, "ends": [int(sum(v in (a[0], a[-1]) for v in col)) for col in zip(*s)]} for s in each])
+    if P.budget is not None:
+        from experiments.scripts import page_test_budget as B
+        say("Finding the best curve under today's budget")
+        t = time.time()
+        result["budget"] = B.curve(P, req, say)
+        result["draw_seconds"] += (time.time() - t) / result["budget"]["halvings"]
     return result
 
 
 def draw_dose(P, req, costs, idx, seed):
     each = dose_best(dose_fit(P, req, seed, idx), costs, P.doses)
-    return [np.mean(s, 0).tolist() for s in each], [int(sum(v in (P.doses[0], P.doses[-1]) for v in np.ravel(s))) for s in each]
+    out = [np.mean(s, 0).tolist() for s in each], [int(sum(v in (P.doses[0], P.doses[-1]) for v in np.ravel(s))) for s in each]
+    if P.budget is None:
+        return out
+    from experiments.scripts import page_test_budget as B
+    return (*out, B.draw(P, req, idx, seed))
 
 
 # ------------------------------------------------------------------ intervals
@@ -620,7 +631,7 @@ def workers_for(n):
 
 def intervals(P, req, costs, say):
     """Percentile intervals (95%) for the best threshold at each cost, by the bootstrap."""
-    draws, ends, failed = [], [], 0
+    draws, ends, gains, failed = [], [], [], 0
     workers, tasks = workers_for(len(P.Y)), [(b, costs) for b in range(req["draws"])]
     _W.update(P=P, req=req)
     with ProcessPoolExecutor(workers, initializer=_start, initargs=(req,)) if workers > 1 else contextlib.nullcontext() as pool:
@@ -630,15 +641,16 @@ def intervals(P, req, costs, say):
             results = (functools.partial(_one_draw, t) for t in tasks)
         for done, result in enumerate(results, 1):
             try:
-                theta, end = result()
-                draws.append(theta), ends.append(end)
+                theta, end, *gain = result()
+                draws.append(theta), ends.append(end), gains.extend(gain)
             except (np.linalg.LinAlgError, ValueError, FloatingPointError):
                 failed += 1
             say(f"Resampling for the intervals: {done} of {req['draws']} done")
     if len(draws) < 20:
         raise RuntimeError("too few resamples could be fitted for an interval")
     low, high = np.quantile(np.array(draws), [0.025, 0.975], axis=0)
-    return {"draws": len(draws), "failed": failed, "low": low, "high": high, "ends": np.mean(ends, 0), "by_cluster": P.cluster is not None}
+    more = {"budget_sd": np.std(gains, ddof=1)} if gains else {}        # of the change under the budget curve
+    return {"draws": len(draws), "failed": failed, "low": low, "high": high, "ends": np.mean(ends, 0), "by_cluster": P.cluster is not None, **more}
 
 
 # ------------------------------------------------------------------ loading
@@ -648,7 +660,7 @@ def complete(req):
     setup = next(s for s in json.loads(SETUPS.read_text())[req["source"]]["setups"] if s["key"] == req["setup"])
     names = [c["name"] for c in setup["covariates"]]
     usual = {"covariates": names, "varies": setup["varies"], "trim": setup["trim"], "seed": setup["seed"], "goal": setup["goal"],
-             "model": setup["models"][0], "range": [[r["lo"], r["hi"]] for r in setup["ranges"]], "draws": 0, "cost_lo": None, "cost_hi": None}
+             "model": setup["models"][0], "range": [[r["lo"], r["hi"]] for r in setup["ranges"]], "draws": 0, "cost_lo": None, "cost_hi": None, "band": None}
     return setup, {**usual, **{k: v for k, v in req.items() if v is not None}}
 
 
@@ -687,7 +699,7 @@ def num(x):
     return "none" if x is None else f"{x:,.0f}" if abs(x) >= 10_000 else f"{x:.3g}"
 
 
-def headline(result, setup):
+def headline(result, setup, goal=None):
     """Two or three sentences for the history. Numbers only."""
     out = []
     for a in result.get("around", []):
@@ -700,6 +712,13 @@ def headline(result, setup):
         for k in picks:
             b = result["best"][k]["dose"]
             out.append(f"Cost {num(costs[k])} per unit: best dose from {num(min(b))} to {num(max(b))} across the score.")
+        if result.get("budget"):
+            b = result["budget"]
+            sign = 1 if (setup["goal"] if goal is None else goal) == "higher" else -1
+            sd = (result.get("intervals") or {}).get("budget_sd")
+            out.insert(0, "Best curve under today's budget: today's curve is kept." if b["raised"] + b["lowered"] == 0 else
+                       f"Best curve under today's budget: the outcome changes by {num(sign * b['gain'])}{'' if sd is None else f' (95% interval +/- {num(1.96 * sd)})'} on the units "
+                       f"not used to choose it; the dose is raised for {100 * b['raised']:.0f}% and lowered for {100 * b['lowered']:.0f}%.")
     else:
         rule = result["rules"][0]
         for k in picks:
@@ -723,7 +742,8 @@ def compute(req, say=lambda step: None):
     if req.get("draws"):
         say("Resampling for the intervals")
         result["intervals"] = intervals(P, req, result["costs"], say)
-    result["seconds"] = {"load": loaded, "fit": result.pop("fit_seconds"), "total": time.time() - began}
+    fit = result.pop("fit_seconds")
+    result["seconds"] = {"load": loaded, "fit": fit, "draw": result.pop("draw_seconds", fit), "total": time.time() - began}
     return plain(result), setup
 
 
@@ -740,7 +760,7 @@ def run(name):
     put(pid=os.getpid(), code=code_version(data["request"]["source"]))
     try:
         result, setup = compute(data["request"], lambda step: put(step=step))
-        put(state="done", step="Done", result=result, headline=headline(result, setup))
+        put(state="done", step="Done", result=result, headline=headline(result, setup, data["request"].get("goal")))
     except Exception as exc:                          # the page shows the reason; the log has the details
         import traceback
         traceback.print_exc()
