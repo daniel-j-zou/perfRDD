@@ -338,3 +338,7 @@ row, exhausted: ID -1.4, LA -1.7, MO -0.3, NM -0.2. Figure: `simulations/dose_sc
 about 35% of the cap at 0.49 to 0.58 of the cap's earnings (today 49 to 58%) and the full cap from 0.77. Spending 10% more gives +0.37 pp, 10% less -3.70; with no budget the best curve is a cut for 88% of claimants.
 The budget search was corrected at the same time (log entry "UI schedule without the 20% limit"); with the 20% limit the rows above become -1.14 pp, -0.06 pp and, for the weeks-based curve, -0.31 weeks and -0.18 pp.
 Figures: `simulations/dose_schedule/reshape_ui_noband.png` and `reshape_ui_noband_spending.png`.
+
+**All settings, same spending, nondecreasing, doses inside the data (2027-01-02).** 33 setting-outcome pairs. Gains: UI in three data sets (fewer weeks, fewer exhausted, and +1.9 pp employed within a year in Washington, just
+clear of zero), Lending Club (-1.2 pp charged off) and Texas school meals (+0.65 pp participation); the last two have no placebo. Upjohn earnings fail an earlier placebo check. No gain for taxi, nursing homes, CHIP, the teaching
+add-on, Medicare Advantage and Title I; no other curve fits for MIPS, dialysis and Chapter 70; the rest cannot be told from zero. Table: `simulations/dose_schedule/reshape_all/RESHAPE_SUMMARY.md`; log entry of 2027-01-02.

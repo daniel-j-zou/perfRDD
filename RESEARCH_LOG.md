@@ -9,6 +9,47 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2027-01-02 - Every dose setting reshaped under today's budget, with monotonicity: UI, Lending Club and Texas meals gain; most others do not (Claude)
+
+Follow-up to "UI schedule without the 20% limit, and at other spending levels; the budget search corrected" (2027-01-01).
+
+**Decision (author):** "run on all the potential data sets": the same search (nondecreasing curve, today's spending, no 20% limit, doses inside the data) on every dose setting, also with spending free.
+
+- **Scope.** 33 setting-outcome pairs, 8 random splits by cluster, 24 cluster-bootstrap draws (16 for the large files), chosen on one half and evaluated on the other. Not run: FoodAPS, MIMIC (demo only),
+  Freddie Mac, SF parking, AZT1D, HRRP (six scores), Chile SEP. All 120 parts of the run finished. Held-out spending is within 1.3% of today's everywhere.
+- **Gain at the same spending, interval away from zero** (rough 95%):
+
+  | Setting | Today | Change | Who pays |
+  | --- | --- | --- | --- |
+  | UI, four states: benefits exhausted | 33.6% | -1.5 pp (-1.8 to -1.3); dedicated run -1.7 (-2.3 to -1.0) | claimants at about 0.35-0.65 of the cap's earnings |
+  | UI, four states: weeks paid | 14.2 | -0.54 (-0.66 to -0.42); dedicated run -0.59 (-1.30 to +0.12) | the same |
+  | UI, Washington: weeks paid | 17.0 | -0.21 (-0.40 to -0.02) | the same |
+  | UI, Washington: employed within a year | 77.5% | +1.9 pp (+0.1 to +3.7); placebo +0.2 (-0.7 to +1.2) | the same, and a little at the cap |
+  | UI, WA 1988 and IL 1984 experiments: weeks paid | 17.0 | -0.52 (-0.83 to -0.21) | the same |
+  | Lending Club: loan charged off | 12.3% | -1.2 pp (-1.8 to -0.6) | riskier borrowers: 6.5% for everyone now at 12.35% or less, 16-21% for most others |
+  | Free school meals, Texas: lunch participation | 59.2% | +0.65 pp (+0.39 to +0.92) | schools with the highest free-claiming shares (1.00 to 0.87-0.94); schools at 0.40-0.75 go to 0.77 |
+
+- **How far to trust these.** UI repeats in three separate data sets, always with the same shape: cut low earners, raise middle earners, a steep rise near 0.65 of the cap's earnings. Part of it is mechanical (log entry above).
+  The Washington employment gain only just clears zero, among 33 tests. Lending Club and Texas have no placebo; the Lending Club rate reflects private information about the borrower, and Texas districts choose to take part.
+- **Not credible:** UI experiments, quarterly earnings (+$250 on $2,422). The same model finds such gains in earnings *before* the claim (entry of 2026-12-06).
+- **No other curve spends the same inside the data:** MIPS, dialysis centers, Massachusetts Chapter 70.
+- **No gain, and the interval rules out more than 0.03 sd:** taxi tips, nursing homes (readmissions, nurse hours), CHIP (insured, public coverage), Medicare teaching add-on, Medicare Advantage, Title I.
+- **Cannot tell** (interval includes zero and a gain of 0.04 sd or more): Washington 90%-wage job and full quarter of work, DSH (cases, exit), LCFF (English, math), Canada Child Benefit (food, housing; for housing the
+  placebo moves, -2.3 pp, -4.1 to -0.6), ACA (insured, marketplace), E-Rate, wage index, Michigan. Workers' compensation gives no answer: some fits on its 7,135 claims are wild.
+- **With spending free** the UI and Lending Club curves cut almost everyone (86-99% of units), as before. The taxi curve raises the suggested tip by 48% for +$0.49, but both taxi placebos move with it.
+- **Method, new here:**
+  - *Two-sided support.* A new dose needs at least m fitting-fold units in the window of the local rule, and at least m/5 on each side of the dose and of the unit's eta. With the one-sided rule a dose inside a gap passed because of
+    a mass at the gap's edge (Texas +172 pp, Michigan +$25,000 per pupil in trial runs). Below 5,000 fitting-fold units the windows are wider (10 units, 0.5 sd of eta, 10% of the dose range).
+  - *The rule also narrows the UI interval:* on the same 24 draws the bootstrap sd is 0.13 pp with it and 0.22 without, the average nearly the same. Intervals from 16-24 draws are rough; for UI quote the dedicated run.
+  - *By score or by dose.* UI, taxi, DSH and LCFF: the curve is the schedule on the score. All others: everyone now at dose a moves to b(a), b nondecreasing, which keeps every state's or year's schedule monotone.
+  - *Spending* uses the quantity the dose is paid on where the data have it (weeks x benefit, loan amount, pupils, charges); otherwise the mean dose. The definition for each setting is in the summary's last table.
+  - Files above 240,000 rows use a random 240,000 per split.
+- **Checks:** four unit tests (finds a built-in gain; none for a constant effect; excludes gaps; agrees with the local rule inside the data), the six of `dose_reshape`, and the 27 of `page_test`. Placebos use the curve chosen for the
+  real outcome.
+- **Files:** `experiments/scripts/dose_reshape_all.py`, `experiments/tests/test_dose_reshape_all.py`, `simulations/dose_schedule/reshape_all/` (`RESHAPE_SUMMARY.md`, `reshape_all_gains`, `reshape_all_curves`, one JSON per setting).
+
+— Claude
+
 ## 2027-01-01 - UI schedule without the 20% limit, and at other spending levels; the budget search corrected (Claude)
 
 Follow-up to "Dose schedules: the goal is reshaping under today's budget, with monotonicity; first UI run" (2027-01-01).
