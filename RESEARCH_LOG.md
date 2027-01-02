@@ -9,6 +9,17 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2027-01-01 - Supplement: spline facts as Lemma A2, contents list removed (Claude)
+
+**Decision (author):** "Put it in": the five spline facts go into Appendix 1.3 as Lemma A2. "remove the table of contents in the appendix": no printed contents list; numbered parts and headings stay.
+
+- **Why:** the proofs used the approximation of derivatives, the size of the basis, and the rate at a jump with no statement or citation. Mukherjee et al. have a B-spline section in their supplement (Section 7); Wibisono et al. use no splines in their theory.
+- **Lemma A2:** stable basis; size of the basis and its derivatives; smooth functions; functions of bounded variation; projection. Lemmas B4, B5, B6(b), D1, D2 and the representer rate in Appendix 2.4 point to it. Lemma B4's jump argument is now a reference to parts (d) and (e).
+- **Review:** an independent agent checked the draft proof and every use and found no error, only small gaps, all closed. After that, parts (a) and the local approximation behind (c) and (d) were given direct proofs in place of citations; this last change was checked by Claude only, numerically (the constants do not change with K; `reviews/supplement_20270101/check_spline_*.py`).
+- **Not checked:** de Boor (2001) is cited for the local basis of cubics and Shadrin (2001) for the sup-norm bound, without page or theorem numbers; nobody opened either source.
+- **Still missing next to Mukherjee et al.:** an algorithm written as steps. Suggested to the author, not decided.
+- Manuscript 04295d4.
+
 ## 2027-01-01 - Weekly scope review (Claude)
 
 Started by the Monday reminder on 2026-12-28; the author answered between then and 2027-01-01. Drift check on
