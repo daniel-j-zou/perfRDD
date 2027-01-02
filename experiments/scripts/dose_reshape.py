@@ -6,20 +6,25 @@ monotonicity". Setting: UI benefits in four states (CWBH), dose = weekly benefit
 
 Problem. Over curves s on the score,
 
-    minimize E{Y(s(Q))}  subject to  E{weeks(s(Q)) s(Q)} <= today's,  s nondecreasing,
+    minimize E{Y(s(Q))}  subject to  E{weeks(s(Q)) s(Q)} = today's,  s nondecreasing,
     |s(q) - s0(q)| <= BAND s0(q),  s(q) inside the observed doses,
 
+without the third line's band when --band inf; then a segment of a curve is allowed only if MIN_SUPPORT of
+its claimants have neighbours in the data at the new dose (author, 2027-01-01: "I want the schedule
+monotonicity. What about without this 20% thing?").
+
 Y = weeks paid (linear model) or exhausted (logit, probability scale). s is linear in earnings
-x = exp(Q) between KNOTS, so a curve is its heights at the knots and today's schedule min(x, 1) is one of them. Spending uses predicted weeks, so it includes the
-response to the benefit. A claimant without neighbours in the data at both doses (dose_logit._local)
+x = exp(Q) between KNOTS, so a curve is its heights at the knots and today's
+schedule min(x, 1) is one of them. Spending uses predicted weeks, so it includes the response to the benefit. A claimant without neighbours in the data at both doses (dose_logit._local)
 keeps the observed outcome and weeks.
 
-Solver. For a price lam on spending the objective is a sum over segments between knots of a function
-of the two heights, so dynamic programming finds the best nondecreasing curve on a grid of heights
-exactly, whether or not the objective is convex. (With a convex objective that is separable over
-score groups, pool-adjacent-violators, the algorithm of isotonic regression, would give the same
-answer; the estimated response curves need not be convex.) lam is found by bisection, and the curves on either
-side of the budget are mixed: a mixture of two nondecreasing curves inside the band is one too.
+Solver. The objective and the spending are sums over the segments between knots of functions of the two
+heights, so dynamic programming on (height, money spent so far) finds the best nondecreasing curve on a grid
+of heights that meets the budget, whether or not the objective is convex. (Without the budget, and with a
+convex objective separable over score groups, pool-adjacent-violators, the algorithm of isotonic regression,
+would give the same answer.) The first version put a price on spending and averaged the curves on the two
+sides of the budget. With the 20% band that gave the same exhaustion curves, but without the band it lost
+up to 0.8 pp, because the problem is not convex.
 
 Evaluation. Claimants are split in two halves. The curve is chosen with the fits of one half and
 evaluated with the fits and claimants of the other half, both ways, then averaged over several random
@@ -31,7 +36,7 @@ extrapolation (held-out Missouri: -77 weeks each). Rules: "monotone"; "protect",
 also cuts nobody in the lowest third of scores; "free", without the monotonicity.
 
     python -m experiments.scripts.dose_reshape --splits 10 [--first S --tag T] [--boot B] [--states ID LA MO NM] [--pooled]
-    python -m experiments.scripts.dose_reshape --merge
+    python -m experiments.scripts.dose_reshape --merge [--band inf]
 """
 from __future__ import annotations
 
@@ -47,6 +52,9 @@ from experiments.scripts import dose_settings_figures as dsf
 
 KNOTS = 13          # quantiles of Q below the kink, the kink, and quantiles above it
 LEVELS = 17         # heights per knot inside the band
+STEP = 0.025        # spacing of the heights without a band
+TOL = 0.001         # tolerance of the budget, as a share of today's spending
+MIN_SUPPORT = 0.9   # without a band: share of a segment's claimants who must have neighbours at the new dose
 A_REF = 1.0
 OUTCOMES = ("weeks", "exhausted")
 
@@ -115,9 +123,10 @@ def respond(R, a1, sub=None):
 
 def tables(half, kn, grid):
     """Per segment and pair of heights: mean change in weeks, exhaustion and spending (sum over segments =
-    the mean over claimants), averaged over the rotations."""
+    the mean over claimants), and the share of the segment's claimants supported at today's dose who are
+    also supported at the new one; averaged over the rotations."""
     S, G = len(kn) - 1, grid.shape[1]
-    T = np.zeros((3, S, G, G))
+    T = np.zeros((4, S, G, G))
     for R in half:
         n = len(R["Q"])
         seg = np.clip(np.searchsorted(kn, R["Q"], side="right") - 1, 0, S - 1)
@@ -128,15 +137,15 @@ def tables(half, kn, grid):
             t = (np.exp(R["Q"][i]) - np.exp(kn[s])) / (np.exp(kn[s + 1]) - np.exp(kn[s]))
             # every claimant at every pair of heights: interpolate the response over a fine dose grid
             lo, hi = min(grid[s].min(), grid[s + 1].min()), max(grid[s].max(), grid[s + 1].max())
-            fine = np.linspace(lo, hi, 17)
-            F = np.array([respond(R, np.full(len(i), a), i)[:3] for a in fine])          # (17, 3, n_s)
+            fine = np.linspace(lo, hi, max(17, 1 + int(np.ceil((hi - lo) / 0.02))))
+            F = np.array([respond(R, np.full(len(i), a), i) for a in fine], float)       # (fine, 4, n_s)
             a = grid[s][:, None, None] * (1 - t) + grid[s + 1][None, :, None] * t         # (G, G, n_s)
             pos = (a - lo) / max(hi - lo, 1e-12) * (len(fine) - 1)
             j = np.clip(pos.astype(int), 0, len(fine) - 2)
             w = pos - j
             col = np.arange(len(i))
-            for o in range(3):
-                T[o, s] += (((1 - w) * F[j, o, col] + w * F[j + 1, o, col]).sum(-1)) / n / len(half)
+            for o, m in enumerate((n, n, n, max(R["ok0"][i].sum(), 1))):
+                T[o, s] += (((1 - w) * F[j, o, col] + w * F[j + 1, o, col]).sum(-1)) / m / len(half)
     return T
 
 
@@ -159,18 +168,38 @@ def best_curve(loss, cost, grid, lam, monotone=True, banned=None):
     return grid[np.arange(S + 1), j], j
 
 
-def choose(T, kn, grid, which, budget=0.0, monotone=True, banned=None):
-    """Budget-neutral curve: price on spending by bisection, then a mixture of the curves on both sides."""
-    loss, cost = T[which], T[2]
+def choose(loss, cost, grid, budget, width, monotone=True, banned=None):
+    """Curve with the smallest loss among those whose total cost is within width of budget.
 
-    def spend(j):
-        return sum(cost[s][j[s], j[s + 1]] for s in range(len(kn) - 1))
-    lo, hi = -500.0, 500.0                       # at price lo it overspends, at hi it saves
-    for _ in range(50):
-        lam = 0.5 * (lo + hi)
-        _, j = best_curve(loss, cost, grid, lam, monotone, banned)
-        lo, hi = (lam, hi) if spend(j) > budget else (lo, lam)
-    return best_curve(loss, cost, grid, lo, monotone, banned)[0], best_curve(loss, cost, grid, hi, monotone, banned)[0], hi
+    Dynamic programming on (height, money spent so far). For each height and each bin of width ``width`` the
+    best curve so far and its actual cost are kept. None if no curve meets the budget."""
+    S, G = loss.shape[:2]
+    wall = np.zeros((S + 1, G), bool) if banned is None else banned
+    least = np.append(np.cumsum(cost.min((1, 2))[::-1])[::-1], 0.0)          # what the remaining segments can cost
+    most = np.append(np.cumsum(cost.max((1, 2))[::-1])[::-1], 0.0)
+    i = np.where(~wall[0])[0]
+    V, C, steps = np.zeros(len(i)), np.zeros(len(i)), [(i, None)]
+    for s in range(S):
+        v, c = V[:, None] + loss[s][i], C[:, None] + cost[s][i]
+        ok = np.isfinite(v) & ~wall[s + 1][None, :]
+        ok &= (c + least[s + 1] <= budget + width) & (c + most[s + 1] >= budget - width)
+        if monotone:
+            ok &= grid[s + 1][None, :] >= grid[s][i][:, None] - 1e-12
+        a, j = np.where(ok)
+        if not len(a):
+            return None
+        v, c = v[a, j], c[a, j]
+        b = np.floor((c - c.min()) / width).astype(int)
+        key = j * (b.max() + 1) + b
+        order = np.lexsort((v, key))
+        first = order[np.r_[True, np.diff(key[order]) > 0]]
+        V, C, i = v[first], c[first], j[first]
+        steps.append((i, a[first]))
+    k, out = int(V.argmin()), []
+    for i, a in reversed(steps):
+        out.append(int(i[k]))
+        k = None if a is None else int(a[k])
+    return grid[np.arange(S + 1), out[::-1]]
 
 
 def evaluate(half, kn, h):
@@ -185,80 +214,91 @@ def evaluate(half, kn, h):
     return np.mean(out, 0)
 
 
-def settle(half, kn, h1, h0):
-    """Mixture of the two curves that spends exactly today's money on the claimants of ``half``."""
-    spend = lambda w: evaluate(half, kn, w * h1 + (1 - w) * h0)[2]      # w = weight on the dearer curve h1
-    (lo, slo), (hi, shi) = (0.0, spend(0.0)), (1.0, spend(1.0))
-    if shi <= 0 or slo >= 0:
-        return h1 if shi <= 0 else h0
-    for _ in range(4):                           # spending is close to linear in w: false position
-        w = lo - slo * (hi - lo) / (shi - slo)
-        s = spend(w)
-        if abs(s) < 1e-5:
-            break
-        lo, slo, hi, shi = (w, s, hi, shi) if s < 0 else (lo, slo, w, s)
-    return w * h1 + (1 - w) * h0
-
-
 def heights(kn, a_lo, band):
+    """Heights allowed at each knot (rows), today's among them. band = inf: every dose in [a_lo, 1]."""
     s0 = today(kn, a_lo)
+    if np.isinf(band):
+        g = np.tile(np.linspace(a_lo, 1.0, 1 + int(round((1.0 - a_lo) / STEP))), (len(kn), 1))
+        g[np.arange(len(kn)), np.abs(g - s0[:, None]).argmin(1)] = s0
+        return g
     return np.clip(s0[:, None] * (1 + band * np.linspace(-1, 1, LEVELS)[None, :]), a_lo, 1.0)
+
+
+def within_data(T, kn, grid, a_lo):
+    """Tables with the pairs of heights that leave the data priced out; today's schedule always stays."""
+    j = np.abs(grid - today(kn, a_lo)[:, None]).argmin(1)
+    ok = T[3] >= MIN_SUPPORT
+    ok[np.arange(len(kn) - 1), j[:-1], j[1:]] = True
+    return np.concatenate([np.where(ok, T[:2], np.inf), T[2:]])
+
+
+def name(band):
+    return "reshape_ui_noband" if np.isinf(band) else f"reshape_ui_band{band:g}"
 
 
 RULES = ("monotone", "protect", "free")
 
 
-def choose_all(half, kn, a_lo, band, outcomes):
-    """{outcome|rule: (heights, price)} chosen on the claimants and fits of ``half``."""
+def choose_all(half, kn, a_lo, band, outcomes, spend=()):
+    """{outcome|rule: heights} chosen on the claimants and fits of ``half``, at today's spending.
+    For each e in spend also outcome|monotone|e: spending changed by the share e, or free if e = "any"."""
     grid = heights(kn, a_lo, band)
     T = tables(half, kn, grid)
+    if np.isinf(band):
+        T = within_data(T, kn, grid, a_lo)
     low = (np.arange(len(kn)) <= (len(kn) - 1) // 3)[:, None] & (grid < today(kn, a_lo)[:, None] - 1e-9)
+    now = np.mean([np.mean(R["weeks"] * R["A"]) for R in half])
     out = {}
-    for rule in RULES:
-        for y in outcomes:
-            h1, h0, lam = choose(T, kn, grid, OUTCOMES.index(y), monotone=rule != "free", banned=low if rule == "protect" else None)
-            out[f"{y}|{rule}"] = settle(half, kn, h1, h0), lam
+    for y in outcomes:
+        loss = T[OUTCOMES.index(y)]
+        for rule in RULES:
+            out[f"{y}|{rule}"] = choose(loss, T[2], grid, 0.0, TOL * now, rule != "free", low if rule == "protect" else None)
+        for e in spend:
+            if e == "any":
+                out[f"{y}|monotone|any"] = best_curve(loss, T[2], grid, 0.0)[0]
+            else:
+                out[f"{y}|monotone|{float(e):+g}"] = choose(loss, T[2], grid, float(e) * now, TOL * now)
     return out
 
 
-def one_split(D, idx, seed, band, outcomes, kn):
+def one_split(D, idx, seed, band, outcomes, kn, spend=()):
     """Choose on one half, evaluate on the other, both ways. {outcome|rule: two rows}."""
     rng = np.random.default_rng(seed)
     side = rng.integers(0, 2, D["cluster"].max() + 1)[D["cluster"][idx]]
     halves = [half_fits(D, idx[side == s], seed) for s in (0, 1)]
     res = {}
     for a, b in ((0, 1), (1, 0)):
-        for key, (h, lam) in choose_all(halves[a], kn, D["a_lo"], band, outcomes).items():
-            res.setdefault(key, []).append(dict(h=h.tolist(), lam=lam, own=evaluate(halves[a], kn, h).tolist(),
+        for key, h in choose_all(halves[a], kn, D["a_lo"], band, outcomes, spend).items():
+            res.setdefault(key, []).append(dict(h=h.tolist(), own=evaluate(halves[a], kn, h).tolist(),
                                                 other=evaluate(halves[b], kn, h).tolist()))
     return res
 
 
-def leave_state_out(D, band, outcomes, kn, states, seed=0):
+def leave_state_out(D, band, outcomes, kn, states, seed=0, spend=()):
     """Choose in three states, evaluate with the fits and claimants of the fourth."""
     out = {}
     for s in states:
         here = D["state"] == s
         rest = half_fits(D, np.where(~here)[0], seed)
         own = half_fits(D, np.where(here)[0], seed)
-        for key, (h, lam) in choose_all(rest, kn, D["a_lo"], band, outcomes).items():
+        for key, h in choose_all(rest, kn, D["a_lo"], band, outcomes, spend).items():
             out.setdefault(key, {})[str(s)] = dict(h=h.tolist(), own=evaluate(rest, kn, h).tolist(),
                                                    other=evaluate(own, kn, h).tolist())
     return out
 
 
-def pooled(D, band, outcomes, kn, seed=0):
+def pooled(D, band, outcomes, kn, seed=0, spend=()):
     """The curve chosen with all claimants (read its value from ``one_split``, not from here)."""
     full = half_fits(D, np.arange(len(D["Q"])), seed)
-    return {key: dict(h=h.tolist(), lam=lam, own=evaluate(full, kn, h).tolist())
-            for key, (h, lam) in choose_all(full, kn, D["a_lo"], band, outcomes).items()}
+    return {key: dict(h=h.tolist(), own=evaluate(full, kn, h).tolist())
+            for key, h in choose_all(full, kn, D["a_lo"], band, outcomes, spend).items()}
 
 
 def merge(band):
-    """Join the part files of one band into reshape_ui_band<band>.json; without part files, read that file."""
-    out, parts = None, sorted(OUT.glob(f"reshape_ui_band{band:g}_part_*.json"))
+    """Join the part files of one band into <name(band)>.json; without part files, read that file."""
+    out, parts = None, sorted(OUT.glob(f"{name(band)}_part_*.json"))
     if not parts:
-        return json.load(open(OUT / f"reshape_ui_band{band:g}.json"))
+        return json.load(open(OUT / f"{name(band)}.json"))
     for f in parts:
         r = json.load(open(f))
         if out is None:
@@ -271,7 +311,7 @@ def merge(band):
             out.setdefault("states", {}).setdefault(key, {}).update(v)
         if "pooled" in r:
             out["pooled"] = r["pooled"]
-    json.dump(out, open(OUT / f"reshape_ui_band{band:g}.json", "w"), indent=1)
+    json.dump(out, open(OUT / f"{name(band)}.json", "w"), indent=1)
     return out
 
 
@@ -285,7 +325,7 @@ def show(rec):
     for key, v in rec.get("states", {}).items():
         print("states", key, {s: np.round(x["other"][:4], 4).tolist() for s, x in v.items()})
     for key, v in rec.get("pooled", {}).items():
-        print("pooled", key, np.round(v["h"], 3).tolist(), np.round(v["own"], 4).tolist(), "price", round(v["lam"], 3))
+        print("pooled", key, np.round(v["h"], 3).tolist(), np.round(v["own"], 4).tolist())
 
 
 def figure(rec, stem):
@@ -301,7 +341,9 @@ def figure(rec, stem):
         kn = np.array(rec["knots"])
         x = np.linspace(np.exp(kn[0]), 2.0, 600)
         s0 = np.interp(x, np.exp(kn), rec["today"])
-        ax[0].fill_between(x, 0.8 * s0, np.minimum(1.2 * s0, 1), color="#e9e8e4", lw=0, label="within 20% of today's")
+        if np.isfinite(rec["band"]):
+            ax[0].fill_between(x, (1 - rec["band"]) * s0, np.minimum((1 + rec["band"]) * s0, 1), color="#e9e8e4", lw=0,
+                               label=f"within {100 * rec['band']:g}% of today's")
         ax[0].plot(x, s0, color="black", lw=1.6, label="today")
         for key, (c, ls, mk, lab) in look.items():
             ax[0].plot(x, np.interp(x, np.exp(kn), rec["pooled"][key]["h"]), color=c, ls=ls, lw=1.6, label=lab)
@@ -324,6 +366,41 @@ def figure(rec, stem):
         plt.close(fig)
 
 
+def spending_figure(rec, stem):
+    """A: the curve with the fewest exhaustions at several spending levels. B: its change in exhaustion on the
+    other half against the change in spending (error bars where there are bootstrap draws)."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    tags = [("any", "no budget", 0.15), ("-0.2", "$-20\\%$", 0.35), ("-0.1", "$-10\\%$", 0.5), (None, "same as today", 0.68),
+            ("+0.1", "$+10\\%$", 0.84), ("+0.2", "$+20\\%$", 1.0)]
+    cmap = plt.get_cmap("viridis_r")
+    with plt.rc_context(dsf.RC):
+        fig, ax = plt.subplots(1, 2, figsize=(7.4, 3.2), gridspec_kw=dict(width_ratios=[1.35, 1]))
+        kn = np.array(rec["knots"])
+        x = np.linspace(np.exp(kn[0]), 2.5, 800)
+        ax[0].plot(x, np.interp(x, np.exp(kn), rec["today"]), color="black", lw=1.8, label="today")
+        for t, lab, c in tags:
+            key = "exhausted|monotone" + ("" if t is None else f"|{t}")
+            ax[0].plot(x, np.interp(x, np.exp(kn), rec["pooled"][key]["h"]), color=cmap(c), lw=1.5, label=lab)
+            m = np.mean([np.mean([r["other"] for r in s[key]], 0) for s in rec["splits"]], 0)
+            b = [np.mean([r["other"][1] for r in s[key]]) for s in rec["boot"] if key in s]
+            ax[1].errorbar(100 * m[2], 100 * m[1], yerr=196 * np.std(b, ddof=1) if b else None, color=cmap(c), marker="o", ms=6, capsize=3, lw=1.4)
+        ax[0].set(xlabel="earnings / earnings where the cap binds", ylabel="weekly benefit / cap", title="A. Schedules, by total spending")
+        ax[0].legend(frameon=False, loc="lower right", fontsize=8)
+        ax[1].plot(0, 0, color="black", marker="s", ms=6, ls="")
+        ax[1].annotate("today", (0, 0), xytext=(-5, 7), textcoords="offset points", ha="right", fontsize=9)
+        ax[1].axhline(0, color="black", lw=0.6)
+        ax[1].set(xlabel="change in spending (%)", ylabel="change in exhausted (pp)", title="B. Exhausted, other half")
+        for a in ax:
+            a.title.set_fontsize(10)
+            a.spines[["top", "right"]].set_visible(False)
+        fig.tight_layout()
+        for ext in ("pdf", "png"):
+            fig.savefig(OUT / f"{stem}.{ext}", dpi=200)
+        plt.close(fig)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--band", type=float, default=0.2)
@@ -331,21 +408,26 @@ def main():
     p.add_argument("--first", type=int, default=0, help="seed of the first split or bootstrap draw")
     p.add_argument("--boot", type=int, default=0)
     p.add_argument("--states", nargs="*", default=[], help="states to hold out, one at a time (ID LA MO NM)")
+    p.add_argument("--spend", nargs="*", default=[], help="other spending levels: shares such as 0.1 or m0.1 (= -0.1), or any")
     p.add_argument("--pooled", action="store_true")
     p.add_argument("--merge", action="store_true")
     p.add_argument("--tag", default="a")
     a = p.parse_args()
+    a.spend = [e if e == "any" else float(e.replace("m", "-")) for e in a.spend]
     if a.merge:
         rec = merge(a.band)
         show(rec)
-        return figure(rec, f"reshape_ui_band{a.band:g}")
+        figure(rec, name(a.band))
+        if "exhausted|monotone|any" in rec["pooled"]:
+            spending_figure(rec, name(a.band) + "_spending")
+        return
     D = load()
     kn = knots(D["Q"])
     rec = dict(band=a.band, knots=kn.tolist(), today=today(kn, D["a_lo"]).tolist(), n=len(D["Q"]), columns=COLUMNS,
                mean_weeks=float(D["weeks"].mean()), mean_exhausted=float(D["exhausted"].mean()))
     seeds = range(a.first, a.first + max(a.splits, a.boot))
     if a.splits:
-        rec["splits"] = [one_split(D, np.arange(len(D["Q"])), s, a.band, OUTCOMES, kn) for s in seeds]
+        rec["splits"] = [one_split(D, np.arange(len(D["Q"])), s, a.band, OUTCOMES, kn, a.spend) for s in seeds]
     if a.boot:
         order = np.argsort(D["cluster"], kind="stable")
         start = np.searchsorted(D["cluster"][order], np.arange(D["cluster"].max() + 2))
@@ -353,12 +435,12 @@ def main():
         for s in seeds:
             pick = np.random.default_rng(5000 + s).integers(0, len(start) - 1, len(start) - 1)
             idx = np.concatenate([order[start[c]:start[c + 1]] for c in pick])
-            rec["boot"].append(one_split(D, idx, 5000 + s, a.band, OUTCOMES, kn))
+            rec["boot"].append(one_split(D, idx, 5000 + s, a.band, OUTCOMES, kn, a.spend))
     if a.states:
-        rec["states"] = leave_state_out(D, a.band, OUTCOMES, kn, a.states)
+        rec["states"] = leave_state_out(D, a.band, OUTCOMES, kn, a.states, spend=a.spend)
     if a.pooled:
-        rec["pooled"] = pooled(D, a.band, OUTCOMES, kn)
-    json.dump(rec, open(OUT / f"reshape_ui_band{a.band:g}_part_{a.tag}.json", "w"), indent=1)
+        rec["pooled"] = pooled(D, a.band, OUTCOMES, kn, spend=a.spend)
+    json.dump(rec, open(OUT / f"{name(a.band)}_part_{a.tag}.json", "w"), indent=1)
     show(rec)
 
 

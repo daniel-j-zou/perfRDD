@@ -333,3 +333,8 @@ not used to choose the curve (95% intervals from 40 bootstrap draws).
 So today's UI schedule is only beaten by moving money from the lowest earners to middle earners. Held-out states for the first
 row, exhausted: ID -1.4, LA -1.7, MO -0.3, NM -0.2. Figure: `simulations/dose_schedule/reshape_ui_band0.2.png`; code:
 `experiments/scripts/dose_reshape.py`.
+
+**Without the 20% limit (2027-01-01, the author's choice; doses kept inside the data instead).** Exhausted -1.67 pp (-2.34 to -1.00), weeks -0.53; with the lowest third protected -0.04 pp (-0.61 to +0.53). The curve pays
+about 35% of the cap at 0.49 to 0.58 of the cap's earnings (today 49 to 58%) and the full cap from 0.77. Spending 10% more gives +0.37 pp, 10% less -3.70; with no budget the best curve is a cut for 88% of claimants.
+The budget search was corrected at the same time (log entry "UI schedule without the 20% limit"); with the 20% limit the rows above become -1.14 pp, -0.06 pp and, for the weeks-based curve, -0.31 weeks and -0.18 pp.
+Figures: `simulations/dose_schedule/reshape_ui_noband.png` and `reshape_ui_noband_spending.png`.

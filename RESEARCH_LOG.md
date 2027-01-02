@@ -9,6 +9,37 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2027-01-01 - UI schedule without the 20% limit, and at other spending levels; the budget search corrected (Claude)
+
+Follow-up to "Dose schedules: the goal is reshaping under today's budget, with monotonicity; first UI run" (2027-01-01).
+
+**Decision (author):** "I want the schedule monotonicity. What about without this 20% thing?": the schedule stays nondecreasing; the limit of 20% around today's dose is dropped.
+The author then asked "what if we dont need to spend the same?" (answered below).
+
+- **Without the limit** a stretch of the curve is allowed only if 90% of its claimants have neighbours in the data at the new dose (local rule of `dose_logit`).
+- **Correction of method.** The first version put a price on spending and averaged the two curves on either side of the budget. The problem is not convex, so that average can be worse than the
+  best curve: without the limit, one chosen curve did worse than today's on the very claimants it was chosen on. `dose_reshape.choose` now searches directly (dynamic programming on height and
+  money spent) for the best curve whose spending is within 0.1% of today's. Both versions were rerun. With the 20% limit the exhaustion result is unchanged (-1.14 pp; logged before: -1.15).
+- **Results on claimants not used to choose the curve** (128,232 claims; 10 random splits; 95%: 1.96 sd over 40 cluster-bootstrap draws; today 33.6% exhausted, 14.2 weeks):
+
+  | Curve, same spending | Exhausted (pp), no limit | Exhausted (pp), 20% limit | Weeks, no limit | Weeks, 20% limit |
+  | --- | --- | --- | --- | --- |
+  | fewest exhaustions | -1.67 (-2.34 to -1.00) | -1.14 (-1.86 to -0.42) | -0.53 (-0.79 to -0.26) | -0.33 (-0.62 to -0.04) |
+  | same, lowest third not cut | -0.04 (-0.61 to +0.53) | -0.06 (-0.61 to +0.49) | -0.01 (-0.24 to +0.22) | -0.01 (-0.28 to +0.26) |
+  | fewest weeks paid | -0.87 (-1.56 to -0.17) | -0.18 (-1.03 to +0.68) | -0.59 (-1.30 to +0.12) | -0.31 (-1.04 to +0.43) |
+
+- **The curve without the limit:** about 35% of the cap for earnings between 0.49 and 0.58 of the cap's (today 49 to 58%), then a steep rise to the full cap at 0.77. 30% of claimants are cut, 25% raised.
+  6.5% of spending leaves claimants below 0.67. For the lowest earners it stops where the data stop.
+- **Held-out states** (curve from the other three), exhausted: ID -1.9, LA -2.4, MO -0.35, NM -0.04 pp. In MO spending would be 3.5% above today's. The weeks-based curve is unusable: -43 weeks in held-out MO.
+- **Monotonicity** costs nothing for exhaustion (-1.66 without it). For weeks paid the curve without it goes up and down (100% of the cap at low earnings, 37% at the cap's), for no clear gain.
+- **Other spending levels** (fewest exhaustions, no limit): -20%: -5.72 pp; -10%: -3.70; same: -1.67; +10%: +0.37 (-0.26 to +0.99); +20%: +2.42. **With no budget** the best curve cuts 88% of claimants, raises none
+  and spends 39% less (-8.67 pp): the across-the-board cut the author does not want. Both outcomes count only the cost of benefits, so without a budget the problem needs a value for the money.
+- **For the data page** (`page_test_budget.py`, another session): it still uses the price-and-average step, and the local support rule without the two-sided condition described in the next entry on
+  all settings. Not changed here; its tests pass with the new `dose_reshape.py`.
+- **Files:** `experiments/scripts/dose_reshape.py` (`--band inf`, `--spend`), six tests, `simulations/dose_schedule/reshape_ui_{noband,band0.2}.{json,pdf,png}`, `reshape_ui_noband_spending.{pdf,png}`.
+
+— Claude
+
 ## 2027-01-01 - Data page: the best dose curve under today's budget (Claude)
 
 Follow-up to "Dose schedules: the goal is reshaping under today's budget, with monotonicity; first UI run" and "Data page: 22 more sources can be tested, 7 cannot" (2027-01-01).
