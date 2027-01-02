@@ -317,3 +317,19 @@ near-collinear columns, and the corrections above. The plausibility reviewer, fr
 literature, finds the exhaustion result believable but on the high side (elasticity about 1, part of it
 mechanical because a lower benefit lengthens the entitlement) and the Washington sizes 3 to 10 times too
 large. In UI the dose is a function of the score alone, so the effect is identified by functional form.
+
+## Budget-neutral reshaping with a monotone schedule (Claude, 2027-01-01)
+
+Author's goal (log, 2027-01-01): a schedule that improves on today's at today's spending, not a cut or a raise for everyone,
+and nondecreasing in the score. First run on the four-state UI data, each dose within 20% of today's, evaluated on claimants
+not used to choose the curve (95% intervals from 40 bootstrap draws).
+
+| Curve | Weeks paid (mean 14.2) | Exhausted, pp (mean 33.6) | What it does |
+|---|---|---|---|
+| fewest exhaustions | -0.34 (-0.63 to -0.04) | -1.15 (-1.9 to -0.4) | 15-17% less below 0.67 of the cap's earnings, 11% more at 0.67-1 |
+| same, lowest third not cut | -0.04 (-0.3 to +0.2) | +0.04 (-0.8 to +0.9) | nothing left |
+| fewest weeks paid | -0.31 (-1.0 to +0.4) | -0.28 (-1.1 to +0.5) | also trims the cap, where the effect is an extrapolation |
+
+So today's UI schedule is only beaten by moving money from the lowest earners to middle earners. Held-out states for the first
+row, exhausted: ID -1.4, LA -1.7, MO -0.3, NM -0.2. Figure: `simulations/dose_schedule/reshape_ui_band0.2.png`; code:
+`experiments/scripts/dose_reshape.py`.

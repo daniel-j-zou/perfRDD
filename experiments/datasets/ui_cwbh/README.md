@@ -145,3 +145,9 @@ of each comes from benefits below the 5th percentile of those observed. The Wash
 average but not by score decile (full quarter: -6 to +5 pp), so "passes its placebo" above holds only on
 average. Details: `../DOSE_SCHEDULE_DATASETS_20261028.md`, last section, and
 `../simulations/dose_schedule/settings/LOGIT_SUMMARY.md`.
+
+## Budget-neutral reshaping (Claude, 2027-01-01)
+
+Nondecreasing schedule, today's spending, doses within 20% of today's: exhausted -1.15 points (95% -1.9 to -0.4), all of it
+from cutting claimants below 0.67 of the cap's earnings and raising those at 0.67-1; with the lowest third protected, +0.04
+(-0.8 to +0.9). Curves that lower the cap are not reliable. Details: `../DOSE_SCHEDULE_DATASETS_20261028.md`, last section.

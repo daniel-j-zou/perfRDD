@@ -9,6 +9,26 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2027-01-01 - Dose schedules: the goal is reshaping under today's budget, with monotonicity; first UI run (Claude)
+
+**Decision (author):** "I dont want to say that reducing overall dose improves results. That's not the goal. The goal is to get a reasonable dose schedule curve that improves on the current, where its not just reduction or increase across the board." So dose schedules are judged by budget-neutral reshaping; a common cut or raise only shows the direction of the effect.
+
+**Decision (author):** "Yes, we need monotonicity": the dose may not fall as the score rises (UI).
+
+- **Problem:** minimize the mean outcome over nondecreasing curves with today's spending (predicted weeks x benefit), each dose within 20% of today's (the 20% is Claude's proposal, approved with the run). With a price on spending this is a separable problem under an order constraint: with quadratic loss, isotonic regression of each score group's own best dose. The estimated response need not be convex, so dynamic programming on a grid of heights replaces pool-adjacent-violators; a test shows the two agree for quadratic loss.
+- **Data:** four-state UI (`ui_cwbh`), 128,232 claims. The curve is chosen on half the claimants and evaluated on the other half, 10 splits; intervals are +-1.96 sd over 40 bootstrap draws of claimants.
+- **Fewest exhaustions:** exhausted -1.15 points of 33.6 (95% -1.9 to -0.4), weeks paid -0.34 of 14.2 (-0.63 to -0.04). The curve is the same in all 20 halves: about 15-17% less below 0.67 of the cap's earnings (32% of claimants), about 11% more at 0.67-1 (23%), nothing changed at the cap.
+- **It is a transfer from the lowest earners to middle earners.** With the lowest third not cut, nothing is left: exhausted +0.04 (-0.8 to +0.9), weeks -0.04 (-0.3 to +0.2).
+- **Held-out states** (curve from the other three): exhausted ID -1.4, LA -1.7, MO -0.3, NM -0.2.
+- **Fewest weeks paid:** -0.31 (-1.0 to +0.4), unusable: it trims the cap, and the effect of a small cut for high earners is an extrapolation (held-out Missouri gives -77 weeks each for them).
+- **Monotonicity does not bind for exhaustion** (same curve without it); the 20% limit and the budget shape the curve. It binds only near the cap, for weeks.
+- **Limits:** both halves use the same model, so the split guards against noise, not misspecification. About half the claimants below the cap have less than 26 potential weeks; for them a lower benefit stretches the same entitlement, so part of the exhaustion gain is mechanical.
+- **Literature** (abstracts and search summaries only): Kitagawa, Sakaguchi and Tetenov (arXiv 2106.12886) for monotone treatment rules, who gets treated; Westling, Gilbert and Carone (JRSSB 2020) for a monotone dose-response, a different monotonicity; Ai, Fang and Xie (arXiv 2402.02535) for continuous-dose policies with shape restrictions. No paper found that combines a continuous dose, a monotone schedule and a budget; not a checked novelty claim.
+- **MIPS rerun** (pushed in "MIPS: logit records"): still no effect; with the local support rule the sign turns (-0.7, rotations -4.5 to +2.0).
+- **Code:** `experiments/scripts/dose_reshape.py`, `experiments/tests/test_dose_reshape.py`; output `experiments/datasets/simulations/dose_schedule/reshape_ui_band0.2.{json,pdf,png}`.
+
+— Claude
+
 ## 2027-01-01 - Supplement: spline facts as Lemma A2, contents list removed (Claude)
 
 **Decision (author):** "Put it in": the five spline facts go into Appendix 1.3 as Lemma A2. "remove the table of contents in the appendix": no printed contents list; numbered parts and headings stay.

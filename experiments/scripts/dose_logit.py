@@ -131,8 +131,12 @@ def _local(prob, fits, e, r):
     lo, hi = np.quantile(prob.A[f], [0.01, 0.99])
     se, sa = LOCAL["eta_sd"] * eta[f].std(), LOCAL["dose_range"] * (hi - lo)
     tree = cKDTree(np.column_stack([eta[f] / se, prob.A[f] / sa]))
-    return lambda a: tree.query(np.column_stack([eta[e] / se, a / sa]), k=[LOCAL["m"]], p=np.inf,
-                                distance_upper_bound=1.0)[0][:, 0] <= 1.0
+
+    def near(a, i=slice(None)):
+        """Support at doses a of the evaluation units e[i] (all of them by default)."""
+        return tree.query(np.column_stack([eta[e][i] / se, a / sa]), k=[LOCAL["m"]], p=np.inf,
+                          distance_upper_bound=1.0)[0][:, 0] <= 1.0
+    return near
 
 
 def _cells(prob, fits, e, r):
