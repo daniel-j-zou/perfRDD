@@ -9,6 +9,36 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2027-01-01 - Data page: 22 more sources can be tested, 7 cannot (Claude)
+
+**Decision (author):** "Connect them": add a test on the data page for the sources that have files here but no test.
+
+- **Now testable:** 65 of 85 sources (was 43), 144 outcomes (was 85). All 59 new ones ran once without a failure; that output is not in the page's history.
+- **Correction to my entry of the same day:** "29 sources have data here but no test" counted any source with files. Seven of the 29 lack something a test needs,
+  and the page now says what:
+  - `adams`: only the authors' code; `fjc_bankruptcy`: only the table of state median incomes; `cejst_tracts`: no outcome after the designation;
+  - `brazil_vlbw`: births and deaths cannot be linked in the public files; `azt1d`: the dose cannot be worked out from the glucose reading;
+  - `chile_sep`: the file with the score of the rule was never obtained; `hmda`: the combined file is not built, an open author decision on the board.
+- **Recorded settings** (the seven `dose_config.py` files, ACA, CHIP, MIPS, SNF, CCB): 32 outcomes. Checks at the same seed:
+  - all 22 stored runs in `experiments/runs/dose_schedule/` with a page test are reproduced exactly (linear model; `_q_spline` files for ACA, CHIP and MIPS);
+  - SNF (4 outcomes) and CCB (3, linear and logit) agree with `dose_settings_figures.fits_for` up to rounding (largest difference 2e-7); they have no stored effects to compare with.
+  - Three outcomes have a recorded setting but no stored run: meals (CEP), wage growth (wage index), food away from home (SNAP).
+  - The seven older dose tests checked again after today's change to `dose_schedule.py` are still exact.
+- **Settings written for the page, not recorded before** (23 outcomes; each note says so): `epa_pm25`, `il_school_designations`, `chile_teacher_scholarship`, `hrsa_hpsa`, `cms_hrrp`,
+  `title1`, `wc_injury`, and two with no adapter, where I chose the covariates:
+  - `sfpark`: rate before, district, hour, weekend, round of changes. Dose = change in the hourly rate, score = occupancy in the period before. The published rule gives the actual change in 56% of these rows.
+  - `pop_eleches` (survey children): household head, mother, home, threshold level, number of schools, year; scores exactly at a threshold left out, as in the authors' code.
+- **Wikipedia** (4 lines): a sample of the edits since 2019-02-20, read by edit number (13 seconds and 1.2 GB instead of 188 seconds and 15 GB). The outcome is fitted only between the
+  neighbouring lines. The stored estimates used other samples, so there is no run to compare with; the 2026-12-16 finding (errors at false lines larger than the effect) stands and is in the note.
+- **Yes/no outcomes of a dose** (ACA, CHIP, MIPS, CCB) use the logit, with the linear model as a choice; effects are in percentage points.
+- **New limits on size:** above 2.2 million rows the intervals are resampled in one process, because several copies of the data do not fit in 16 GB. CHIP and MIPS take 1 to 5 minutes and up to 6.7 GB for one run;
+  their intervals would take many hours. The other new tests take under two minutes.
+- **Code:** `experiments/scripts/page_test_setups.py` (sources, `NOT_CONNECTED`), `page_test.py` (logit, flexible score term, region of the score), `tools/data_tests.js`.
+
+These are first runs at default settings, not results to cite, and no verdict in the catalogue changed.
+
+— Claude
+
 ## 2027-01-01 - Dose schedules: the goal is reshaping under today's budget, with monotonicity; first UI run (Claude)
 
 **Decision (author):** "I dont want to say that reducing overall dose improves results. That's not the goal. The goal is to get a reasonable dose schedule curve that improves on the current, where its not just reduction or increase across the board." So dose schedules are judged by budget-neutral reshaping; a common cut or raise only shows the direction of the effect.

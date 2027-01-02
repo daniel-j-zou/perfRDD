@@ -10,7 +10,8 @@ Estimators, used as they are:
   * two scores: ``experiments.methods.two_score`` with the settings of ``two_score_apply.py``;
   * one score:  the four-role estimator of ``binary_outcome_routes.py`` (linear, or a logit in
     each arm with empirical tails for a binary outcome);
-  * a dose:     ``experiments.methods.dose_schedule`` with the settings of ``dose_schedule_apply.py``.
+  * a dose:     ``experiments.methods.dose_schedule`` with the settings of ``dose_schedule_apply.py`` or
+    of the data set's own script (linear, or the logit for a binary outcome).
 
 What can be tested, with the words the page shows, is in ``page_test_setups.py``.
 
@@ -20,6 +21,7 @@ What can be tested, with the words the page shows, is in ``page_test_setups.py``
 from __future__ import annotations
 
 import contextlib
+import functools
 import json
 import math
 import os
@@ -204,10 +206,13 @@ def one_score_fits(P, req, seed, idx=None, keep_effect=True):
             data.X = np.zeros((len(idx), 1))
     route = "logit_emp" if req["model"] == "logit" else "lpm"
     grid = np.linspace(*design.policy, N_GRID)
+    rows = None if P.rows is None else P.rows if idx is None else P.rows[idx]
     blocks = np.array_split(np.random.default_rng(seed).permutation(len(data.Q)), 4)
     out = []
     for k in range(4):
         folds = {r: blocks[(j + k) % 4] for j, r in enumerate(M.ROLES)}
+        if rows is not None:                             # elsewhere another threshold changes the treatment
+            folds["outcome"] = folds["outcome"][rows[folds["outcome"]]]
         design.cost = 0.0
         rot = R.rotation(data, design, folds, route)
         u0 = np.array([rot.value(p) for p in grid])
@@ -245,7 +250,9 @@ def one_score_best(grid, fits, costs):
 def one_score(P, req, say):
     say("Looking at the data around the threshold")
     raw, now = P.raw, P.cut
-    result = {"kind": "one", "around": [around(P.setup["scores"][0], P.dist, lambda d: P.cut + P.sign * d, P)]}
+    near = np.ones(len(P.Y), bool) if P.rows is None else P.rows
+    part = SimpleNamespace(Y=P.Y[near], X=P.X[near], names=P.names, cluster=None if P.cluster is None else P.cluster[near])
+    result = {"kind": "one", "around": [around(P.setup["scores"][0], P.dist[near], lambda d: P.cut + P.sign * d, part)]}
     A = np.column_stack((np.ones(len(P.data.Q)), P.data.Z))
     res = P.data.Q - A @ np.linalg.lstsq(A, P.data.Q, rcond=None)[0]
     result["r2"] = [{"score": P.setup["scores"][0], "r2": 1 - res.var() / P.data.Q.var()}]
@@ -497,14 +504,44 @@ def draw_two(P, req, costs, idx, seed):
 
 # ------------------------------------------------------------------ a dose
 
+def probability_bins(fit, eta, X, Z, Q, edges, a, a_ref, extra=None):
+    """``dose_schedule.psi_bins`` for the logit: mean change in the probability at each dose, by score bin.
+    Every unit keeps its own covariates, as in ``dose_schedule.effect``."""
+    from scipy.special import expit
+    which = np.clip(np.searchsorted(edges, Q, side="right") - 1, 0, len(edges) - 2)
+    many = np.maximum(np.bincount(which, minlength=len(edges) - 1), 1)
+    u, W = fit.reference_index(eta, X, extra), fit.W(eta)
+    slope, base = Z @ fit.tau if Z.shape[1] else np.zeros(len(Q)), expit(u)
+    return np.column_stack([np.bincount(which, weights=expit(u + W @ b + (x - a_ref) * slope) - base, minlength=len(edges) - 1) / many
+                            for x, b in zip(a, fit.basis(a))])
+
+
 def dose_fit(P, req, seed, idx=None):
+    """The three rotations. Without the three additions below this is ``dose_schedule.estimate``: a logit
+    for a binary outcome, extra baseline columns (a spline in the score), and a region of the score that
+    is evaluated while every unit is used in the fit. The last two are the recorded settings of a few sources."""
     from dataclasses import replace
     from experiments.methods import dose_schedule as ds
-    prob, cluster = P.prob, P.cluster
+    prob, cluster, extra, region = P.prob, P.cluster, P.cfg.get("extra"), P.cfg.get("region")
     if idx is not None:
         prob = replace(prob, **{k: getattr(prob, k)[idx] for k in ("Q", "X", "A", "Y", "Z")})
-        cluster = None if cluster is None else cluster[idx]
-    return ds.estimate(prob, n_bins=P.cfg["n_bins"] or 10, seed=seed, a_grid=P.doses, score_edges=P.edges, cluster=cluster)
+        cluster, extra, region = (None if v is None else v[idx] for v in (cluster, extra, region))
+    link = "logit" if req["model"] == "logit" else "identity"
+    if link == "identity" and extra is None and region is None:
+        return ds.estimate(prob, n_bins=P.cfg["n_bins"] or 10, seed=seed, a_grid=P.doses, score_edges=P.edges, cluster=cluster)
+    fold = ds.make_folds(len(prob.Y), seed, cluster)
+    n_fit = (prob.in_range & (fold == 1)).sum()
+    K, k = max(3, int(round(n_fit ** 0.2))), max(3, int(round(n_fit ** (1 / 7))))
+    out, a_ref = [], prob.basis.a_ref
+    for r0, r1, r2 in ds.ROTATIONS:
+        _, eta, _ = ds.first_stage(prob.Q, prob.X, fold == r0)
+        fit = ds.outcome_fit(prob, eta, fold == r1, K, k, extra_cols=extra, link=link, extra_se=False)
+        ev = (fold == r2) if region is None else (fold == r2) & region
+        if link == "logit":
+            out.append(probability_bins(fit, eta[ev], prob.X[ev], prob.Z[ev], prob.Q[ev], P.edges, P.doses, a_ref, None if extra is None else extra[ev]))
+        else:
+            out.append(ds.psi_bins(fit, eta[ev], prob.Z[ev], prob.Q[ev], P.edges, P.doses, a_ref)[0])
+    return {"psi": np.mean(out, 0), "psi_rot": np.array(out), "edges": P.edges}
 
 
 def dose_best(est, costs, a):
@@ -518,6 +555,9 @@ def dose(P, req, say):
     a_ref = prob.basis.a_ref
     say("Looking at the score and the dose")
     _, eta, T = ds.first_stage(prob.Q, prob.X, np.ones(len(prob.Q), bool))
+    region, given = P.cfg.get("region"), P.cfg.get("defined")       # the scores evaluated; the units with a dose
+    given = np.ones(len(prob.Q), bool) if given is None else given
+    shown = P.cfg.get("display") or (lambda q: q)
     result = {"kind": "dose", "r2": [{"score": P.setup["scores"][0], "r2": np.var(T) / np.var(prob.Q)}]}
     say("Fitting the effect of the dose on three splits")
     t = time.time()
@@ -526,18 +566,20 @@ def dose(P, req, say):
     edges, zero = est["edges"], int(np.argmin(np.abs(a - a_ref)))
     effect = est["psi"] - est["psi"][:, [zero]]
     sd = (est["psi_rot"] - est["psi_rot"][:, :, [zero]]).std(0)
-    cover = ds.coverage(eta, prob.A, prob.Q, edges, a, a_ref, levels=P.cfg["levels"], band=0.04)
-    which = np.clip(np.searchsorted(edges, prob.Q, side="right") - 1, 0, len(edges) - 2)
+    use = np.ones(len(prob.Q), bool) if region is None else region
+    Q, A, Y, given = prob.Q[use], prob.A[use], P.Y[use], given[use]
+    cover = ds.coverage(eta[use], A, Q, edges, a, a_ref, levels=P.cfg["levels"], band=0.04 * np.ptp(A[given]) / np.ptp(A))
+    which = np.clip(np.searchsorted(edges, Q, side="right") - 1, 0, len(edges) - 2)
     many = np.bincount(which, minlength=len(edges) - 1)
-    mean = lambda v: np.bincount(which, weights=v, minlength=len(edges) - 1) / np.maximum(many, 1)
+    mean = lambda v, m=slice(None): np.bincount(which[m], weights=v[m], minlength=len(edges) - 1) / np.maximum(np.bincount(which[m], minlength=len(edges) - 1), 1)
     say("Finding the best dose at each cost")
     with np.errstate(divide="ignore", invalid="ignore"):
         slopes = (effect / (a - a_ref)[None, :])[:, np.abs(a - a_ref) > 0.2 * np.ptp(a)]
     costs = cost_grid(np.quantile(slopes[np.isfinite(slopes)], [0.05, 0.95]), req["cost_lo"], req["cost_hi"], 2 * np.std(P.Y) / np.ptp(a))
     each = dose_best(est, costs, a)
     result.update(
-        widest=np.ptp(np.quantile(P.Y, [0.001, 0.999])), costs=costs, reference=a_ref, doses=a, bins=[{"lo": edges[j], "hi": edges[j + 1], "n": int(many[j]), "dose": d, "y": y}
-                                                     for j, (d, y) in enumerate(zip(mean(prob.A), mean(P.Y)))],
+        widest=np.ptp(np.quantile(P.Y, [0.001, 0.999])), costs=costs, reference=a_ref, doses=a, bins=[{"lo": shown(edges[j]), "hi": shown(edges[j + 1]), "n": int(many[j]), "dose": d, "y": y}
+                                                     for j, (d, y) in enumerate(zip(mean(A, given), mean(Y)))],
         effect_by_dose=effect, spread=sd, covered=cover, shown=[int(np.argmin(np.abs(a - x))) for x in P.coarse],
         best=[{"dose": np.mean(s, 0), "splits": s, "ends": [int(sum(v in (a[0], a[-1]) for v in col)) for col in zip(*s)]} for s in each])
     return result
@@ -572,17 +614,23 @@ def _one_draw(task):
 
 
 def workers_for(n):
-    return max(1, min((os.cpu_count() or 2) - 2, 5 if n < 300_000 else 3 if n < 1_000_000 else 2))
+    """Processes for the resampling; each holds the data, so fewer for a large table and one for the largest."""
+    return max(1, min((os.cpu_count() or 2) - 2, 5 if n < 300_000 else 3 if n < 1_000_000 else 2 if n < 2_200_000 else 1))
 
 
 def intervals(P, req, costs, say):
     """Percentile intervals (95%) for the best threshold at each cost, by the bootstrap."""
     draws, ends, failed = [], [], 0
-    with ProcessPoolExecutor(workers_for(len(P.Y)), initializer=_start, initargs=(req,)) as pool:
-        jobs = [pool.submit(_one_draw, (b, costs)) for b in range(req["draws"])]
-        for done, job in enumerate(as_completed(jobs), 1):
+    workers, tasks = workers_for(len(P.Y)), [(b, costs) for b in range(req["draws"])]
+    _W.update(P=P, req=req)
+    with ProcessPoolExecutor(workers, initializer=_start, initargs=(req,)) if workers > 1 else contextlib.nullcontext() as pool:
+        if pool:
+            results = (job.result for job in as_completed([pool.submit(_one_draw, t) for t in tasks]))
+        else:                                            # in this process: no second copy of the data
+            results = (functools.partial(_one_draw, t) for t in tasks)
+        for done, result in enumerate(results, 1):
             try:
-                theta, end = job.result()
+                theta, end = result()
                 draws.append(theta), ends.append(end)
             except (np.linalg.LinAlgError, ValueError, FloatingPointError):
                 failed += 1
@@ -741,7 +789,8 @@ def _describe(task):
 def save_setups(data):
     """Write ``tests.json``, one test per line, so that a change shows as a short diff."""
     row = lambda x: json.dumps(x, ensure_ascii=False)
-    body = ",\n".join(f'{row(k)}: {{"setups": [\n' + ",\n".join("  " + row(x) for x in data[k]["setups"]) + "\n]}" for k in sorted(data))
+    tests = lambda d: '{"setups": [\n' + ",\n".join("  " + row(x) for x in d["setups"]) + "\n]}"
+    body = ",\n".join(f"{row(k)}: {tests(data[k]) if data[k]['setups'] else row(data[k])}" for k in sorted(data))
     SETUPS.write_text("{\n" + body + "\n}\n")
 
 
@@ -769,7 +818,7 @@ def describe(only):
                 rows.append(row)
         if rows:
             old[source] = {"setups": rows}
-    save_setups({k: old[k] for k in old if k in S.ALL})
+    save_setups({**{k: old[k] for k in old if k in S.ALL}, **{k: {"setups": [], "why_not": why} for k, why in S.NOT_CONNECTED.items()}})
     print(f"{len(new)} described, {failed} failed")
     return 1 if failed else 0
 

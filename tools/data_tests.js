@@ -162,10 +162,10 @@ function answers(t, res, setup) {
 }
 
 function doseEffects(res, setup, goal) {
-  const show = res.shown, few = (i, j) => res.covered[i][j] < .5, wild = (i, j) => res.widest && Math.abs(res.effect_by_dose[i][j]) > res.widest;
-  return [el("h4", {}, `${goal === "higher" ? "Change" : "Reduction"} in “${setup.outcome}” against a dose of ${number(res.reference)}`), el("div", {class: "wide"}, el("table", {class: "small"},
+  const k = res.binary ? 100 : 1, show = res.shown, few = (i, j) => res.covered[i][j] < .5, wild = (i, j) => res.widest && Math.abs(res.effect_by_dose[i][j]) > res.widest;
+  return [el("h4", {}, `${goal === "higher" ? "Change" : "Reduction"} in “${setup.outcome}” against a dose of ${number(res.reference)}${res.binary ? " (percentage points)" : ""}`), el("div", {class: "wide"}, el("table", {class: "small"},
     el("tr", {}, el("th", {}, setup.scores[0]), show.map(j => el("th", {}, `${number(res.doses[j])} ${setup.dose_unit === "%" ? "%" : ""}`))),
-    res.bins.map((b, i) => el("tr", {}, el("td", {}, `${number(b.lo)} to ${number(b.hi)}`), show.map(j => el("td", few(i, j) ? {class: "quiet"} : {}, `${number(res.effect_by_dose[i][j])} (${number(res.spread[i][j], 2)})${few(i, j) ? " *" : ""}${wild(i, j) ? " †" : ""}`)))))),
+    res.bins.map((b, i) => el("tr", {}, el("td", {}, `${number(b.lo)} to ${number(b.hi)}`), show.map(j => el("td", few(i, j) ? {class: "quiet"} : {}, `${number(k * res.effect_by_dose[i][j])} (${number(k * res.spread[i][j], 2)})${few(i, j) ? " *" : ""}${wild(i, j) ? " †" : ""}`)))))),
     el("p", {class: "quiet fine"}, `In brackets: spread over the three splits.${res.bins.some((b, i) => show.some(j => few(i, j))) ? " * For fewer than half of these units does the data have similar units that got this dose, so the number is an extrapolation." : ""}${res.bins.some((b, i) => show.some(j => wild(i, j))) ? " † Larger than the whole spread of the outcome in the data, so the fit is not reliable there." : ""}`)];
 }
 
@@ -190,8 +190,8 @@ function report(t, setup, again) {
 // ---------------------------------------------------------------- the form
 
 function tester(r) {
-  const box = el("div", {class: "tester"}), known = (D.tests[r.id] || {}).setups;
-  if (!known) { box.append(el("p", {}, r.disk.startsWith("archived") ? "The data were moved to Dropbox and are not on this computer. Ask Claude to fetch them and connect a test." :
+  const box = el("div", {class: "tester"}), {setups: known = [], why_not: why} = D.tests[r.id] || {};
+  if (!known.length) { box.append(el("p", {}, why ? `This source can’t be tested with the files on this computer. ${why}` : r.disk.startsWith("archived") ? "The data were moved to Dropbox and are not on this computer. Ask Claude to fetch them and connect a test." :
     r.has_data ? "The data are on this computer, but this source is not connected to a test yet. Ask Claude to connect it." : "There are no data for this source on this computer, so it can’t be tested here.")); return box; }
   if (!served) { box.append(el("p", {}, "Open this page from the status page (http://127.0.0.1:8780/data) to run a test.")); return box; }
   const form = el("div", {class: "form"}), progress = el("div", {"aria-live": "polite"}), past = el("div", {}), shown = el("div", {class: "report"});

@@ -4,6 +4,7 @@ import json
 import pathlib
 import tempfile
 import unittest
+from types import SimpleNamespace
 from unittest import mock
 
 import numpy as np
@@ -127,7 +128,55 @@ class TestEstimates(unittest.TestCase):
         self.assertEqual([(g["name"], len(g["columns"])) for g in T.grouped(names, X)], [("age", 1), ("state", 5), ("income", 2)])
 
 
+class TestDoses(unittest.TestCase):
+    """The page's own dose loop against the estimator's functions."""
+
+    @classmethod
+    def setUpClass(cls):
+        from experiments.methods import dose_schedule as ds
+        rng = np.random.default_rng(3)
+        n = 6000
+        X = rng.normal(size=(n, 3))
+        eta = rng.normal(size=n)
+        Q = X @ [0.6, -0.4, 0.2] + eta
+        A = np.clip(1.5 + 0.8 * Q + 0.5 * X[:, 0], 0, 4)
+        p = 1 / (1 + np.exp(1.2 - 0.4 * A - 0.3 * eta))
+        cls.prob = ds.DoseProblem(Q, X, A, (rng.random(n) < p).astype(float), X[:, :1], ds.DoseBasis(0.0, 4.0), a_lo=0.0)
+        cls.doses, cls.edges = np.linspace(0, 4, 9), np.quantile(Q, np.linspace(0, 1, 6))
+
+    def problem(self, **cfg):
+        return SimpleNamespace(prob=self.prob, cluster=None, cfg={"n_bins": None, **cfg}, doses=self.doses, edges=self.edges)
+
+    def test_the_loop_repeats_the_estimator(self):
+        usual = T.dose_fit(self.problem(), {"model": "linear"}, 0)["psi"]
+        everyone = T.dose_fit(self.problem(region=np.ones(len(self.prob.Y), bool)), {"model": "linear"}, 0)["psi"]
+        np.testing.assert_allclose(everyone, usual, atol=1e-10)
+
+    def test_a_logit_effect_is_a_change_in_the_probability(self):
+        from experiments.methods import dose_schedule as ds
+        got = T.dose_fit(self.problem(), {"model": "logit"}, 0)["psi_rot"][0]
+        fold, (r0, r1, r2) = ds.make_folds(len(self.prob.Y), 0, None), ds.ROTATIONS[0]
+        n_fit = (self.prob.in_range & (fold == 1)).sum()
+        eta = ds.first_stage(self.prob.Q, self.prob.X, fold == r0)[1]
+        fit = ds.outcome_fit(self.prob, eta, fold == r1, max(3, int(round(n_fit ** 0.2))), max(3, int(round(n_fit ** (1 / 7)))), link="logit")
+        ev = fold == r2
+        where = np.clip(np.searchsorted(self.edges, self.prob.Q[ev], side="right") - 1, 0, 4)
+        for j, a in enumerate(self.doses):
+            change = ds.effect(fit, eta[ev], self.prob.X[ev], self.prob.Z[ev], np.full(ev.sum(), a), np.zeros(ev.sum()), 0.0)[0]
+            np.testing.assert_allclose(got[:, j], [change[where == b].mean() for b in range(5)], atol=1e-10)
+        self.assertLess(np.abs(got).max(), 1)
+
+
 class TestSetups(unittest.TestCase):
+    def test_a_source_has_tests_or_a_reason(self):
+        self.assertFalse(set(S.ALL) & set(S.NOT_CONNECTED))
+        described = json.loads(T.SETUPS.read_text())
+        self.assertEqual(set(described), set(S.ALL) | set(S.NOT_CONNECTED))
+
+    def test_names_that_depend_on_the_source(self):
+        self.assertEqual(S.plain_name("ed"), "Low-income pupils")
+        self.assertEqual(S.plain_name("ed", "ccb"), "Main earner's education")
+
     def test_the_effect_changes_only_with_the_recorded_columns(self):
         groups = [{"name": "chain", "columns": ["chain_a", "chain_b", "chain_c"]}, {"name": "age", "columns": ["age"]}, {"name": "sex", "columns": ["sex"]}]
         self.assertEqual(S.with_effect_columns(groups, ["chain_a", "chain_b", "age"]), ["chain", "age"])
@@ -144,6 +193,9 @@ class TestSetups(unittest.TestCase):
         sources = {r["id"] for r in json.loads((T.SETUPS.parent / "sources.json").read_text())}
         self.assertLessEqual(set(described), sources)
         for source, row in described.items():
+            if source in S.NOT_CONNECTED:
+                self.assertEqual(row, {"setups": [], "why_not": S.NOT_CONNECTED[source]})
+                continue
             self.assertEqual([x["key"] for x in row["setups"]], [x["key"] for x in S.ALL[source]])
             for x in row["setups"]:
                 with self.subTest(source=source, key=x["key"]):

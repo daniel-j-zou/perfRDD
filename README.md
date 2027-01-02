@@ -49,8 +49,11 @@ Each source on the page has three views.
 
 A test is saved in `experiments/runs/page_tests/<source>/` (not in Git) with its settings and code version.
 The estimates come from `experiments/scripts/page_test.py`, which calls the same code as the recorded runs
-(`two_score_apply.py`, `binary_outcome_routes.py`, `taxi_section6.py`, `dose_schedule_apply.py`) with the same defaults.
-To connect a source, add it to `tests()` in `experiments/scripts/page_test_setups.py`, then run:
+(`two_score_apply.py`, `binary_outcome_routes.py`, `taxi_section6.py`, `dose_schedule_apply.py`, and the
+sources' own dose scripts) with the same defaults. Where the note calls the covariates and settings first or
+new choices, they were written for the page and no recorded run uses them.
+To connect a source, add it to `tests()` in `experiments/scripts/page_test_setups.py` (or, if its files cannot
+be tested, give the reason in `NOT_CONNECTED` there; the page shows it), then run:
 
 ```sh
 python -m experiments.scripts.page_test describe SOURCE   # loads the data, estimates nothing; updates catalog/tests.json
