@@ -71,5 +71,6 @@ Figures: `experiments/datasets/simulations/dose_schedule/settings/mips_present*.
 ## Logit refit (Claude, 2027-01-01)
 
 No payment adjustment: still in MIPS +1.3 pp (rotations -0.8 to +3.2; linear +0.8), without 2020-21 +0.4 (-1.0 to
-+1.8). No effect found; 52-55% of clinicians are supported. Details: `../DOSE_SCHEDULE_DATASETS_20261028.md`, last section, and
++1.8). No effect found; 52-55% of clinicians are supported. Counting only clinicians with neighbours in the data at both doses
+(all of them, with the local rule) the sign turns: -0.7 (-4.5 to +2.0) and -1.7 (-5.4 to +2.2). Two fold splits agree. Details: `../DOSE_SCHEDULE_DATASETS_20261028.md`, last section, and
 `../simulations/dose_schedule/settings/LOGIT_SUMMARY.md`.
