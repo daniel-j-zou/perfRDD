@@ -5,7 +5,7 @@ session by reading this file, then the newest entries in `RESEARCH_LOG.md` and
 `../manuscript/TODO.md`.
 
 - **Last reviewed with the author:** 2027-01-01, a full refresh pass (Claude; started 2026-12-28)
-- **Covers decisions up to:** research log entry of 2027-01-01 ("Rate of the threshold estimate when the spread of eta depends on X: the rerun")
+- **Covers decisions up to:** research log entry of 2027-01-01 ("Section 7 gets no remark on the rate without independence")
 
 This file holds author decisions only. Evidence and derivations stay in `RESEARCH_LOG.md`;
 tasks stay in `../manuscript/TODO.md`. Every item below can be traced through the
@@ -375,6 +375,13 @@ decision history at the end. How to change this file is described in "Updating t
 Discrete Q, online or adaptive thresholds, multiple scores, the Chile grade-retention
 application, and other candidate datasets. Nonparametric first stage or outcome in X.
 
+A remark in Section 7 on the convergence rate without independence of X and eta is left
+out unless a referee asks for it (author, 2027-01-01: "Not an important part unless a
+referee asks for it"). The evidence is kept: `experiments/scripts/ds_rate_no_independence.py`
+and the log entry "Rate of the threshold estimate when the spread of eta depends on X: the
+rerun" (RMSE falling like n^(-0.34) without a model for eta given X, like n^(-0.52) with a
+location-scale model).
+
 ## Side tracks (next paper)
 
 Groundwork for a later paper, outside this paper's scope (2026-11-04). Agents work on it
@@ -562,13 +569,6 @@ only when the author asks; it does not change the sections above.
 
 ## Open questions for the author
 
-- **Section 7: a remark on the rate without independence?** The rerun the author asked for
-  (2026-12-22: "Rerun first") is done (2027-01-01, script
-  `experiments/scripts/ds_rate_no_independence.py`, kept): with the spread of eta depending
-  on X and the nuisance quantities known, the plain estimate's RMSE falls like n^(-0.34)
-  and a location-scale version's like n^(-0.52), over n from 1,000 to 256,000 and 64,000.
-  One design, evidence and not a proof. The author decides on the remark; log "Rate of the
-  threshold estimate when the spread of eta depends on X: the rerun".
 - **Taxi rows at eps = 0.125 and 0.15: how to word them.** The run is done (2027-01-01):
   $12.31 [$11.79, $12.76] and $11.78 [$11.02, $12.41]. The second interval does not
   contain the main estimate $12.87, and the supplement says the eps rows' intervals all
@@ -632,6 +632,7 @@ asks whether to update the file first.
 
 | Date | Decision | Source |
 | --- | --- | --- |
+| 2027-01-01 | Section 7 gets no remark on the convergence rate without independence of X and eta, unless a referee asks for one; the rate check and its script are kept. Closes the open question of the 2026-12-22 review | Author: "Ignore the section 7 remark for now. Not an important part unless a referee asks for it"; log "Section 7 gets no remark on the rate without independence"; manuscript task closed |
 | 2027-01-01 | Supplement: the spline facts the proofs use are Lemma A2 in Appendix 1.3; no printed contents list (numbered parts stay) | Author: "Put it in" and "remove the table of contents in the appendix"; log "Supplement: spline facts as Lemma A2"; manuscript 04295d4 |
 | 2027-01-01 | Weekly review (started 2026-12-28): the paper's length is right with no page target, the author decides mark by mark; the Appendix 7.1 (then Appendix 6) simulation is rerun on a narrower candidate range so that (A2)(i) holds, the paper's table unchanged until the author decides; the taxi rows at eps = 0.125 and 0.15 and the Section 7 rate check are run now; goal, positioning, model, target, theory, estimator, inference, simulations, application, out of scope, side tracks and how we work confirmed unchanged; priorities: the read-through marks, this week's run results, side tracks | Author: "a,a,b (and run it and let me know), a (run now)" to the four round-1 questions; "Still right" for each section; log "Weekly scope review" (2027-01-01) |
 | 2027-01-01 | The main paper and the supplement are built in the RSS layout at the start of every day, from the manuscript's `origin/master`, into `_build/rss/` (`tools/build_rss.py`, scheduled task `perfrdd-daily-rss-render`) | Author: "at the start of every day, create the rendering of the differing slopes main paper and appendix into the rss format"; log "Weekly scope review" (2027-01-01); code ea0ec4a |

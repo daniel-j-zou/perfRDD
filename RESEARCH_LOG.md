@@ -9,6 +9,21 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2027-01-01 - Section 7 gets no remark on the rate without independence (Claude)
+
+Follow-up to "Rate of the threshold estimate when the spread of eta depends on X: the rerun" (2027-01-01).
+
+**Decision (author):** "Ignore the section 7 remark for now. Not an important part unless a referee asks for it", then
+"record it and close the task".
+
+- The Discussion keeps its present wording on X independent of eta; nothing is added on the rate.
+- The rate check stays available for a referee: `experiments/scripts/ds_rate_no_independence.py`, results in
+  `experiments/runs/ds_rate_no_independence/` (git-ignored), table in the entry named above.
+- `PROJECT_SCOPE.md`: the open question is removed, a line is added under "Out of scope", one decision-history row.
+  Task board: the Section 7 task is closed.
+
+— Claude
+
 ## 2027-01-01 - Rate of the threshold estimate when the spread of eta depends on X: the rerun (Claude)
 
 Follow-up to "Weekly scope review" (2027-01-01) and to the unsaved check of 2026-12-15 ("p_eps need not be a
