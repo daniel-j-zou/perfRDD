@@ -36,7 +36,7 @@ Follow-up to "UI schedule without the 20% limit, and at other spending levels; t
 - **No gain, and the interval rules out more than 0.03 sd:** taxi tips, nursing homes (readmissions, nurse hours), CHIP (insured, public coverage), Medicare teaching add-on, Medicare Advantage, Title I.
 - **Cannot tell** (interval includes zero and a gain of 0.04 sd or more): Washington 90%-wage job and full quarter of work, DSH (cases, exit), LCFF (English, math), Canada Child Benefit (food, housing; for housing the
   placebo moves, -2.3 pp, -4.1 to -0.6), ACA (insured, marketplace), E-Rate, wage index, Michigan. Workers' compensation gives no answer: some fits on its 7,135 claims are wild.
-- **With spending free** the UI and Lending Club curves cut almost everyone (86-99% of units), as before. The taxi curve raises the suggested tip by 48% for +$0.49, but both taxi placebos move with it.
+- **With spending free** the UI and Lending Club curves cut most units (78-99%), as before. The taxi curve raises the suggested tip by 48% for +$0.49, but both taxi placebos move with it.
 - **Method, new here:**
   - *Two-sided support.* A new dose needs at least m fitting-fold units in the window of the local rule, and at least m/5 on each side of the dose and of the unit's eta. With the one-sided rule a dose inside a gap passed because of
     a mass at the gap's edge (Texas +172 pp, Michigan +$25,000 per pupil in trial runs). Below 5,000 fitting-fold units the windows are wider (10 units, 0.5 sd of eta, 10% of the dose range).
