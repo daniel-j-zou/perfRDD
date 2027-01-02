@@ -194,12 +194,37 @@ class TestBudget(unittest.TestCase):
         return SimpleNamespace(prob=ds.DoseProblem(Q, X, A, Y, X[:, :1], basis, a_lo=0.0), cluster=None, Y=Y, edges=np.quantile(Q, np.linspace(0, 1, 6)),
                                cfg={"levels": basis.levels, **cfg}, budget=budget or {})
 
-    def test_the_neighbour_rule_counts_units(self):
-        rng = np.random.default_rng(1)
-        eta, A, new, doses = rng.normal(size=800), rng.uniform(0, 4, 800), rng.normal(size=50), np.linspace(0, 4, 5)
-        lo, hi = np.quantile(A, [0.01, 0.99])
-        want = [[np.sum((np.abs(eta - e) <= 0.25 * eta.std()) & (np.abs(A - a) <= 0.05 * (hi - lo))) >= 25 for a in doses] for e in new]
-        np.testing.assert_array_equal(B.near_rule(eta, A, new, doses), want)
+    def test_a_dose_inside_a_gap_of_the_data_is_not_used(self):
+        P = self.problem(n=12_000)
+        prob = P.prob
+        prob.A = np.where(prob.Q < 0, 0.0, np.clip(2 + prob.Q, 2, 4))         # nobody between 0 and 2, many just at 0
+        prob.Y = prob.Y + 50 * (np.abs(prob.A) < 1e-9)                          # a fit that bends in the gap
+        P.budget = {"kinks": (0.0,)}
+        data = B.Data(P, {"model": "linear"})
+        shape = B.shape_of(P, {}, data)
+        for u in B.units_of(shape, data, data.fits(0), 0):
+            allowed = u.ok[u.ok0].mean(0)
+            self.assertEqual(allowed[(shape.lattice > 0.01) & (shape.lattice < 1.99)].max(), 0)
+            self.assertGreater(min(allowed[0], allowed[np.abs(shape.lattice - 2.5).argmin()]), 0.5)
+
+    def test_the_search_finds_what_a_mixture_of_two_curves_misses(self):
+        """The gain is convex in the dose, so the best curves are steps, and an average of two steps is a poor curve."""
+        P = self.problem(n=8000)
+        data = B.Data(P, {"model": "linear"})
+        shape = B.shape_of(P, {}, data)
+        units = B.units_of(shape, data, data.fits(0), 0)
+        for u in units:
+            u.ok[:], u.ok0[:] = True, True
+            table = np.maximum(shape.lattice - 2.5, 0) ** 2
+            u.gain[:] = table[None] - np.interp(u.a0, shape.lattice, table)[:, None]
+        h = B.best_lines(units)
+        got, spend = (np.mean([u.under(h)[k].mean() for u in units]) for k in (1, 2))
+        now = np.mean([u.spend0.mean() for u in units])
+        self.assertLessEqual(abs(spend / now - 1), 2 * B.TOL)
+        self.assertTrue((np.diff(h) >= -1e-9).all())
+        every = [np.where(np.arange(len(h)) < k, low, 4.0) for k in range(1, len(h)) for low in np.linspace(0, 4, 81)]      # steps up to the top dose
+        value = [np.mean([u.under(c)[1].mean() for u in units]) for c in every if np.mean([u.under(c)[2].mean() for u in units]) <= now]
+        self.assertGreater(got, 0.97 * max(value))
 
     def test_an_unchanged_curve_changes_nothing(self):
         for link in ("linear", "logit"):
@@ -224,7 +249,7 @@ class TestBudget(unittest.TestCase):
 
     def test_money_moves_to_where_it_helps_within_the_rules(self):
         for turn in (1.0, -1.0):
-            P = self.problem(turn, n=30_000)
+            P = self.problem(turn, n=36_000)               # enough for the narrow windows of the data rule
             with mock.patch.object(B, "halvings_for", lambda n: 2):
                 out = B.curve(P, {"model": "linear", "seed": 0})
             eta = P.prob.Q - P.prob.X @ [0.8, -0.6]

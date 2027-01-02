@@ -9,6 +9,37 @@ Never edit or delete another agent's entry; add a follow-up when a conclusion ch
 
 ---
 
+## 2027-01-02 - Data page: the budget curve corrected (exact search, two-sided data rule) (Claude)
+
+Corrects "Data page: the best dose curve under today's budget" (2027-01-01) after the other session's "UI schedule without the 20% limit, and at other spending levels; the budget search corrected" (2027-01-01).
+
+- **What was wrong.** The page put a price on spending and averaged the two curves on either side of the budget. The problem is not convex, so without the 20% limit this lost about two thirds of the gain in weeks paid and length of the claim, a sixth in
+  benefits used up, and it kept today's curve for `snap_foodaps`, `ma_chapter70` and `medicare_wage_index` although other curves fit the budget and the data.
+- **Now.** The page uses `dose_reshape.choose` (spending within 0.1% of today's on the units that choose) and `dose_reshape_all.neighbours` (similar units on both sides of the new dose; wider windows below 5,000 fitted units).
+- **Checks.**
+  - With the one-sided rule and the 20% limit, as in `reshape_ui_band0.2.json` (seeds 0 and 1, both directions, weeks and benefits used up): five of eight curves are identical; held-out changes differ by at most 0.0005 (share of
+    claimants) and 0.06 weeks.
+  - Page settings against `reshape_all/` (other random splits and grids): benefits used up -1.64 points (-1.51 there), weeks paid -0.50 (-0.54), Upjohn weeks -0.56 (-0.52), Texas meals +1.7 points unweighted (+0.65 weighted by pupils).
+  - Simulated data with a known answer, 36,000 units: held-out value 73 to 77% of the true gain of the curve shown. With 6,000 units the wider windows now find a true gain of about 0.2 (0.02 to 0.03 with the narrow ones),
+    but single halvings can be badly off (one average was -0.36 with a true gain of +0.20).
+  - Two new unit tests (a dose inside a gap is not used; the search finds what the average of two curves misses). The old search fails the second.
+- **First runs again** (default settings, not results to cite, not in the page's history; they replace the list in the entry above). Every unit counts once outside UI.
+  - Better in every halving: `ui_cwbh` (benefits used up -1.64 points, weeks -0.50, length of the claim -0.53), `ui_upjohn` (weeks -0.56; quarterly earnings +$335, **not credible**, see the entry "Every dose setting reshaped"),
+    `cep_meals` (lunch +0.9, breakfast +0.5, all meals +1.7 points), `ca_lcff` (English +0.55, math +0.41 points), `erate` (+0.049), `cms_esrd_qip` total score (+0.06), `cms_hrrp` (-0.004), ACA marketplace plans (+0.11 points),
+    `medicare_dsh` (+0.006), `snf_vbp` nurse hours (+0.02).
+  - Worse in every halving: ACA coverage (-0.22 points).
+  - Halvings of both signs, or no change: everything else. `mi_proposal_a` almost always keeps today's curve.
+  - **Outcomes measured before the policy, or that it cannot change, also move:** `ccb` main earner has a university degree (-3.9 points, all ten halvings), `snf_vbp` earlier readmissions (-0.09, all five). So agreement between halvings is no evidence that the
+    model is right.
+  - The halvings reuse the same units, so "every halving" is not a test.
+  - `chip_premiums` and `mips_qpp`, run for the first time with the curve (one halving): insured +0.06 points, public coverage +0.60; still in MIPS -1.05 points, moved to another payment track +0.08, later score +0.26. One halving gives no
+    idea of the spread, and the CHIP curve raises the premiums of the poorest families while coverage goes up, which is not plausible. `reshape_all/` finds no gain for either source.
+- **Time and memory.** All run times on the page are now measured: most dose tests 2 to 30 seconds, `ui_cwbh` 1 to 2 minutes, CHIP, ACA and MIPS 2 to 8 minutes. MIPS peaks at 13.7 GB (memory footprint, with or without the curve) and CHIP at 10.2 GB,
+  so on a 16 GB machine they should run alone; "up to 6.7 GB" in "Data page: 22 more sources can be tested" is too low.
+- **Files:** `experiments/scripts/page_test_budget.py`, `experiments/tests/test_page_test.py`, run times in `experiments/datasets/catalog/tests.json`.
+
+— Claude
+
 ## 2027-01-02 - Every dose setting reshaped under today's budget, with monotonicity: UI, Lending Club and Texas meals gain; most others do not (Claude)
 
 Follow-up to "UI schedule without the 20% limit, and at other spending levels; the budget search corrected" (2027-01-01).
@@ -84,6 +115,8 @@ The author then asked "what if we dont need to spend the same?" (answered below)
 ## 2027-01-01 - Data page: the best dose curve under today's budget (Claude)
 
 Follow-up to "Dose schedules: the goal is reshaping under today's budget, with monotonicity; first UI run" and "Data page: 22 more sources can be tested, 7 cannot" (2027-01-01).
+
+**Corrected on 2027-01-02:** the search and the data rule described here were flawed; the results and run times below are replaced by "Data page: the budget curve corrected".
 
 **Decision (author):** "Add the budget curve": the dose tests on the data page also show the best curve under today's budget.
 

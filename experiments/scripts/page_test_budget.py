@@ -9,11 +9,14 @@ just reduction or increase across the board", and "we need monotonicity". This i
 over curves s of the score. w = 1 (the average dose stays what it is, every unit counted once), or the number
 of units of time the dose is paid, which may respond to the dose (weeks of benefits). Doses stay inside the
 data: a piece of a curve is allowed if 90% of its units have neighbours in the data at the new dose, by the
-local rule of ``dose_logit`` (25 fitted units within 0.25 sd of eta and 5% of the dose range). With ``band``, a dose
-may also move by at most that share of today's.
+two-sided rule of ``dose_reshape_all.neighbours`` (25 fitted units within 0.25 sd of eta and 5% of the dose range, and
+some on each side of the dose and of eta, so that a dose inside a gap does not count; wider windows for small
+sources). With ``band``, a dose may also move by at most that share of today's.
 
-Curves. A continuous dose: linear between knots at quantiles of the score and at the kinks of the schedule. A
-dose with a few levels: one level per score group, all monotone assignments tried.
+Curves. A continuous dose: linear between knots at quantiles of the score and at the kinks of the schedule, found
+by the search of ``dose_reshape.choose`` (until 2027-01-02 a price on spending and a mixture of two curves, which could
+miss most of the gain because the problem is not convex). A dose with a few levels: one level per score group, all
+monotone assignments tried.
 
 Today. Where today's dose also depends on other things than the score (year, state, family size), both curves
 give everyone at one score one dose, and the best curve is compared with today's average curve, so that the
@@ -35,9 +38,9 @@ HEIGHTS = 41                # doses a curve may take at a knot
 LATTICE = 81                # doses at which each unit's response is computed; linear in between
 CELLS = 8                   # cells per piece of the curve when the pieces are tabulated
 MIN_SUPPORT = 0.9
-LOCAL = dict(m=25, eta_sd=0.25, dose_range=0.05)            # the rule of dose_logit._local
 MOVED = 0.005               # a dose counts as changed beyond this share of the dose range
-NEAR_BUDGET = 0.01          # a dose with levels: spending this close to today's, as a share of it or of the dose range
+TOL = 0.001                 # spending this close to today's, as a share of it or of the dose range
+NEAR_BUDGET = 0.01          # the same for a dose with levels, which cannot be moved by small amounts
 UNITS = 20_000              # evaluated units per rotation, at most
 
 
@@ -125,30 +128,17 @@ class Shape:
 
 # ------------------------------------------------------------------ the response of each unit
 
-def near_rule(eta_fit, A_fit, eta, doses):
-    """(units, doses): has the unit LOCAL["m"] fitted units close in eta and in the dose? The neighbour count of
-    ``dose_logit._local`` at every dose, by sorting instead of a tree."""
-    lo, hi = np.quantile(A_fit, [0.01, 0.99])
-    se, sa = LOCAL["eta_sd"] * eta_fit.std(), LOCAL["dose_range"] * (hi - lo)
-    out, order, by_eta = np.zeros((len(eta), len(doses)), bool), np.argsort(eta), np.argsort(eta_fit)
-    eta, eta_fit, A_fit = eta[order], eta_fit[by_eta], A_fit[by_eta]        # sorted once, so that each search is fast
-    for j, a in enumerate(doses):
-        e = eta_fit[np.abs(A_fit - a) <= sa]
-        out[order, j] = np.searchsorted(e, eta + se, side="right") - np.searchsorted(e, eta - se, side="left") >= LOCAL["m"]
-    return out
-
-
 class Units:
     """The evaluated units of one rotation: change of the outcome from today's curve, spending and support at
     every dose of the lattice."""
 
     def __init__(self, shape, prob, fits, r, where, extra=None, pay=None, seed=0):
         from scipy.special import expit
-        fit, eta, ev, fitted = fits[r]
+        from experiments.scripts.dose_reshape_all import neighbours
+        fit, eta, ev, _ = fits[r]
         e = np.flatnonzero(ev & where)
         if len(e) > UNITS:
             e = np.sort(np.random.default_rng([seed, r]).choice(e, UNITS, replace=False))
-        f = fitted & prob.in_range
         a_ref = prob.basis.a_ref
         self.shape, self.Q, self.A, self.index = shape, prob.Q[e], prob.A[e], e
         L = shape.lattice
@@ -163,14 +153,16 @@ class Units:
         a0, new = shape.dose(self.Q, shape.today), response(fit)
         if fit.link == "logit":
             new = expit(new + fit.reference_index(eta[e], prob.X[e], None if extra is None else extra[e])[:, None])
-        ok = near_rule(eta[f], prob.A[f], eta[e], L)
-        inside = lambda a: self.at(ok.astype(float), a) > 1 - 1e-9
+        near = neighbours(prob, fits, e, r)
+        ok = np.column_stack([near(np.full(len(e), a)) for a in L])
+        inside = lambda a: self.at(ok.astype(float), a) > 1 - 1e-9          # both nearest doses, so that today's dose has gain exactly 0
         self.a0, self.ok0, have = a0, inside(a0), inside(a0) & inside(self.A)
         self.ok = ok & self.ok0[:, None]
         old = self.at(new, a0)
         self.gain = np.where(self.ok, new - old[:, None], 0.0)
         self.one_curve = np.where(have, old - self.at(new, self.A), 0.0)  # today's average curve against today's actual doses
-        if pay is None:                                                   # every unit counted once
+        self.timed = pay is not None
+        if not self.timed:                                                # every unit counted once
             self.spend, self.spend0, self.actual = np.broadcast_to(L[None], new.shape), a0, self.A
         else:                                                             # the time it is paid, which may respond to the dose
             time, paid = pay[0][e], response(pay[1][r][0])
@@ -231,11 +223,10 @@ def tables(units, grid):
 
 
 def best_lines(units):
-    """Continuous dose: dynamic programming at a price on spending, the price by bisection, then the mixture of
-    the curves on both sides of the budget (as in ``dose_reshape.choose`` and ``settle``). A mixture can pass through
-    doses outside the data, so today's curve is kept when the mixture is not better on these same units (by more
-    than rounding)."""
-    from experiments.scripts.dose_reshape import best_curve
+    """Continuous dose: the search of ``dose_reshape.choose`` (dynamic programming on the dose at a knot and the money
+    spent so far) for the best curve whose spending is within ``TOL`` of today's. Today's curve is kept when nothing is
+    better on these same units (by more than rounding)."""
+    from experiments.scripts.dose_reshape import choose
     sh = units[0].shape
     grid = sh.heights()
     T = tables(units, grid)
@@ -245,28 +236,20 @@ def best_lines(units):
         fine[np.arange(S), now[:-1], now[1:]] = True
     else:
         fine = np.ones_like(T[2], bool)
-    loss, cost = np.where(fine, -T[0], np.inf), T[1]
-    budget = sum(cost[s][now[s], now[s + 1]] for s in range(S))
-    spent = lambda j: sum(cost[s][j[s], j[s + 1]] for s in range(S))
-    size = lambda v: float(np.ptp(v[fine])) or 1.0
-    hi = 1e3 * size(T[0]) / size(cost)
-    lo = -hi
-    for _ in range(50):
-        lam = 0.5 * (lo + hi)
-        _, j = best_curve(loss, cost, sh.sign * grid, lam)
-        lo, hi = (lam, hi) if spent(j) > budget else (lo, lam)
-    dear, cheap = (sh.sign * best_curve(loss, cost, sh.sign * grid, lam)[0] for lam in (lo, hi))
-    over = lambda w: np.mean([u.under(w * dear + (1 - w) * cheap)[2].mean() - u.spend0.mean() for u in units])
-    a, b = 0.0, 1.0                                                   # weight on the dearer curve
-    if over(b) <= 0:
-        a = 1.0
-    elif over(a) < 0:
-        for _ in range(25):
-            w = 0.5 * (a + b)
-            a, b = (w, b) if over(w) < 0 else (a, w)
-    h = a * dear + (1 - a) * cheap
+    budget = sum(T[1][s][now[s], now[s + 1]] for s in range(S))
+    h = choose(np.where(fine, -T[0], np.inf), T[1], sh.sign * grid, budget, TOL * size_of(units))
+    if h is None:
+        return sh.today
+    h = sh.sign * h
     better = np.mean([u.under(h)[1].mean() for u in units]) > 1e-9 * np.mean([np.abs(u.gain).mean() for u in units])
     return h if better else sh.today
+
+
+def size_of(units):
+    """What a share of today's spending refers to. Where spending is the mean dose, at most the dose range (a dose
+    far from zero)."""
+    size, sh = np.mean([np.abs(u.spend0).mean() for u in units]), units[0].shape
+    return size if units[0].timed else min(size, sh.hi - sh.lo)
 
 
 @lru_cache(maxsize=2)
@@ -295,8 +278,7 @@ def best_steps(units):
     row = np.arange(B)
     every = every[fine[row, every].all(1)]
     value, spent, budget = T[0][row, every].sum(1), T[1][row, every].sum(1), T[1][row, now].sum()
-    size = min(np.mean([np.abs(u.spend0).mean() for u in units]), sh.hi - sh.lo)
-    value = np.where(np.abs(spent - budget) <= NEAR_BUDGET * size, value, -np.inf)
+    value = np.where(np.abs(spent - budget) <= NEAR_BUDGET * size_of(units), value, -np.inf)
     best = every[value.argmax()] if np.isfinite(value).any() and value.max() > T[0][row, now].sum() + 1e-12 else now
     return sh.steps[best]
 
